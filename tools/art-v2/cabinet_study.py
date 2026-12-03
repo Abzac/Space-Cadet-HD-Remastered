@@ -62,11 +62,32 @@ def paint(original, image):
     return Image.fromarray(np.uint8(np.clip(result, 0, 255)+.5))
 
 
+def sdr_paint(image):
+    """Reduce chroma and roll off the brightest printing in the SDR cabinet."""
+    rgb = np.asarray(image, dtype=np.float32)
+    h, w = rgb.shape[:2]
+    y, x = np.ogrid[:h, :w]
+    x, y = (x + .5) * 365 / w, (y + .5) * 470 / h
+    protect = np.ones((h, w), np.float32)
+    for cx, cy, rx, ry in [(286,174,25,23),(262,22,22,15),(274,33,12,10),
+                            (211,16,8,6),(76,55,9,7),(182,268,38,34)]:
+        protect *= ramp(((x-cx)/rx)**2 + ((y-cy)/ry)**2, 1, 1.4)
+    r,g,b = rgb.transpose(2,0,1)
+    light = .2126*r + .7152*g + .0722*b
+    peak = rgb.max(axis=2)
+    ink = ramp(peak-rgb.min(axis=2), 14, 70) * ramp(peak, 28, 90) * protect
+    chroma = (.17 + .13*ramp(peak, 75, 215))*ink
+    shoulder = (.035 + .105*ramp(light, 40, 175))*ink
+    result = (rgb + chroma[:,:,None]*(light[:,:,None]-rgb))*(1-shoulder[:,:,None])
+    return Image.fromarray(np.uint8(np.clip(result,0,255)+.5))
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("dat", type=Path)
     cli.add_argument("release_board", type=Path)
     cli.add_argument("output_board", type=Path)
+    cli.add_argument("--sdr", type=Path, help="Additional print plate for SDR presentation")
     args = cli.parse_args()
     if args.release_board.resolve() == args.output_board.resolve():
         cli.error("Supply the release plate and a separate experimental output path.")
@@ -75,4 +96,7 @@ if __name__ == "__main__":
     reference = read_palette(groups)[indices].astype(np.float32)
     with Image.open(args.release_board) as board:
         assert board.size == (4*indices.shape[1], 4*indices.shape[0])
-        paint(reference, board.convert("RGB")).save(args.output_board)
+        cabinet = paint(reference, board.convert("RGB"))
+        cabinet.save(args.output_board)
+        if args.sdr:
+            sdr_paint(cabinet).save(args.sdr)

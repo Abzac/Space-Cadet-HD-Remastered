@@ -134,6 +134,7 @@ void winmain::UpdateWindowTitle()
 constexpr const char* winmain::Version;
 
 SDL_Window* winmain::MainWindow = nullptr;
+float winmain::CabinetWearTime = 0.f;
 SDL_Renderer* winmain::Renderer = nullptr;
 ImGuiIO* winmain::ImIO = nullptr;
 
@@ -632,6 +633,7 @@ bool winmain::BackgroundArtVisible()
 
 void winmain::RenderFrame(float decorTime)
 {
+	CabinetWearTime=decorTime;
 	// A Windows placement change can reach the swap chain before the queued size event.
 	fullscrn::window_size_changed();
 	if (has_focus && Options.HideCursor && CursorIdleCounter <= 0)

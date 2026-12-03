@@ -7,6 +7,7 @@ namespace HdrOutput
 	// Diagnostic probe at normalized output coordinates. Returns Rec.709 luminance
 	// from the actual FP16 pixel under the site when measurePeak is requested.
 	struct LuminanceSite { float u, v, nits = -1.f; };
+	bool Prepare(SDL_Window* window, SDL_Renderer* renderer, bool enabled, bool testFloatBufferOnSDR=false);
 	bool Present(SDL_Window* window, SDL_Renderer* renderer, bool enabled, bool measurePeak=false,
 	             bool testFloatBufferOnSDR=false, LuminanceSite* sites=nullptr, unsigned siteCount=0);
 	const char* Status();

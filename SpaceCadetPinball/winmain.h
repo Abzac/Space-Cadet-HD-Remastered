@@ -69,6 +69,7 @@ public:
 	static constexpr const char* Version = "2.1.1 DEV";
 	static bool single_step;
 	static SDL_Window* MainWindow;
+	static float CabinetWearTime;
 	static SDL_Renderer* Renderer;
 	static ImGuiIO* ImIO;
 	static bool LaunchBallEnabled;

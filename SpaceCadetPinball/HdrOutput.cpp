@@ -370,8 +370,7 @@ float4 lampPS(Vertex v) : SV_Target {
 		return false;
 	}
 }
-bool HdrOutput::Present(SDL_Window* window, SDL_Renderer* renderer, bool enabled, bool measurePeak, bool testFloatBufferOnSDR,
-                        LuminanceSite* sites, unsigned siteCount)
+bool HdrOutput::Prepare(SDL_Window* window, SDL_Renderer* renderer, bool enabled, bool testFloatBufferOnSDR)
 {
 	if (!enabled) { if (output) Close(); return false; }
 	SDL_SysWMinfo info{}; SDL_VERSION(&info.version);
@@ -396,7 +395,12 @@ bool HdrOutput::Present(SDL_Window* window, SDL_Renderer* renderer, bool enabled
 		}
 		output->peakNits=peak;
 	}
-	if (!output) return false;
+	return !!output;
+}
+bool HdrOutput::Present(SDL_Window* window, SDL_Renderer* renderer, bool enabled, bool measurePeak, bool testFloatBufferOnSDR,
+                        LuminanceSite* sites, unsigned siteCount)
+{
+	if (!Prepare(window,renderer,enabled,testFloatBufferOnSDR)) return false;
 	if (output->Draw(renderer,measurePeak,sites,sites ? siteCount : 0))
 	{
 		status=testFloatBufferOnSDR ? "FP16 diagnostic frame" : "Active Windows HDR output";
@@ -413,6 +417,7 @@ HdrOutput::MatrixMeasurement HdrOutput::LastMatrix(unsigned index)
 const char* HdrOutput::Status() { return status; }
 void HdrOutput::Close() { output.reset(); nextProbe=0; lastMonitor=nullptr; }
 #else
+bool HdrOutput::Prepare(SDL_Window*, SDL_Renderer*, bool, bool) { return false; }
 bool HdrOutput::Present(SDL_Window*, SDL_Renderer*, bool, bool, bool, LuminanceSite*, unsigned) { return false; }
 float HdrOutput::LastPeak() { return 0; }
 HdrOutput::MatrixMeasurement HdrOutput::LastMatrix(unsigned) { return {}; }

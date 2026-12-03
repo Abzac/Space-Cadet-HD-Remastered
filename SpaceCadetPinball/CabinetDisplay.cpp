@@ -8,6 +8,7 @@
 #include "score.h"
 #include "GroupData.h"
 #include "fullscrn.h"
+#include "winmain.h"
 #include <array>
 #include <cmath>
 #include <climits>
@@ -449,7 +450,7 @@ namespace
         if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
         const float left=rect.x/scale.x, top=rect.y/scale.y;
         const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
-        const double t=ImGui::GetTime();
+        const double t=winmain::CabinetWearTime;
         auto draw=ImGui::GetBackgroundDrawList();
         draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
         for (const auto& p:sites) {
@@ -458,10 +459,12 @@ namespace
             const int type=key&15;
             if (type<5) continue;  // The fresher lenses retain the original peak.
             int shade=type<14 ? 2+int((key>>8)&3) : 11+int((key>>8)&7);
-            if ((key&63)==63) {
+            if (type>=14) {
                 const double phase=((key>>12)&255)*.0246;
-                const double cycle=t*(.95+.006*((key>>20)&127))+phase;
-                shade+=int(std::lround(4.0+2.7*std::sin(cycle)+1.3*std::sin(1.63*cycle+phase)));
+                const double cycle=t*(1.55+.010*((key>>20)&127))+phase;
+                const double wave=.5+.5*std::sin(cycle);
+                const double depth=29.0+7.0*std::sin(.43*cycle+phase);
+                shade+=int(std::lround(depth*wave*wave));
             }
             // Cover one diode (two native pixels), including its coloured shoulder.
             draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},

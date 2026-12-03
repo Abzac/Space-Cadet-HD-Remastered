@@ -68,9 +68,12 @@ namespace
     };
 
     Snapshot capture(const std::string& fileName, void (*drawUi)(), bool probeHdr, bool diagnosticHdr = false,
-                     const ImVec2* mousePosition = nullptr, bool mouseDown = false)
+                     const ImVec2* mousePosition = nullptr, bool mouseDown = false, float cabinetTime = -1.f)
     {
         SDL_PumpEvents();
+        // Keep the independent wear clock fixed in layout/geometry comparisons.
+        // The cabinet study supplies explicit presentation times for its sequence.
+        winmain::CabinetWearTime=std::max(cabinetTime,0.f);
         fullscrn::window_size_changed();
         ImGui_ImplSDL2_NewFrame();
         ImGui_Render_NewFrame();
@@ -84,7 +87,7 @@ namespace
         auto renderer = winmain::Renderer;
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
-        render::PresentVScreen(pb::time_now);
+        render::PresentVScreen(cabinetTime<0.f ? pb::time_now : cabinetTime);
         ImGui::Render();
         ImGui_Render_RenderDrawData(ImGui::GetDrawData());
 
@@ -203,13 +206,24 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             pb::InfoTextBox->Display(Msg::STRING127,-1.f);
             pb::MissTextBox->Clear();
             pb::MissTextBox->Display(Msg::STRING112,-1.f);
-            for (int i=0;i<5;++i) {
-                if (i) SDL_Delay(700);
-                const auto shot=capture(prefix+locale+"-"+std::to_string(i)+".bmp",drawUi,true);
+            const auto start=SDL_GetTicks64();
+            for (int i=0;i<40;++i) {
+                const auto due=start+100*i, now=SDL_GetTicks64();
+                if (due>now) SDL_Delay(Uint32(due-now));
+                const auto shot=capture(prefix+locale+"-"+std::to_string(i)+".bmp",drawUi,i==39,false,
+                    nullptr,false,float(SDL_GetTicks64()-start)*.001f);
                 passed &= shot.saved;
             }
             if (HdrOutput::Active())
                 check("cabinet study message and counter optics in HDR", matrixChecks61::compare(report));
+        }
+        if (HdrOutput::Active()) {
+            for (bool hdr : {true,false,true}) {
+                options::Options.AutoHDR=hdr;
+                capture(prefix+(hdr?"hdr-":"sdr-")+(hdr && !HdrOutput::Active()?"restored":"plate")+".bmp",
+                    drawUi,hdr,false,nullptr,false,1.f);
+                check("output mode follows HDR option",HdrOutput::Active()==hdr);
+            }
         }
         return fclose(report)==0 && passed;
     }

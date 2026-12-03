@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "HdRenderer.h"
+#include "HdrOutput.h"
 #include "DomeVeins.h"
 #include "RailReflections.h"
 #include "TableRelief.h"
@@ -48,6 +49,10 @@ struct SpringFrame
 };
 std::vector<SpringFrame> springFrames;
 std::vector<uint32_t> scene;
+struct InkDelta { int16_t r,g,b; };
+std::vector<InkDelta> sdrInk;
+int plateWidth{},plateHeight{},plateX{},plateY{};
+bool useSdrInk{};
 std::vector<uint16_t> sceneDepth, surfaceOwner;
 std::vector<uint8_t> tiles;
 int pitch, tileCols, tileRows;
@@ -138,6 +143,7 @@ struct Core
 struct Lamp
 {
 	SDL_Texture* texture{};
+	SDL_Texture* lensShade{};
 	float x{}, y{}, rx{}, ry{};
 	Rgb color{};
 	int pad{}, width{}, height{};
@@ -1249,6 +1255,21 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 	screen = native;
 	if (tableBmp && assets.count(tableBmp))
 	{
+		auto plate=assets[tableBmp].current().image;
+		auto sdr=plate ? readSurface(dir+"107-sdr.bmp",plate->w,plate->h) : nullptr;
+		if (sdr) {
+			plateWidth=plate->w; plateHeight=plate->h;
+			sdrInk.resize(plateWidth*plateHeight);
+			for (int y=0;y<plateHeight;++y) {
+				const auto a=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(plate->pixels)+y*plate->pitch);
+				const auto b=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(sdr->pixels)+y*sdr->pitch);
+				for (int x=0;x<plateWidth;++x) {
+					const auto diff=[&](int shift){return int16_t(int((b[x]>>shift)&255)-int((a[x]>>shift)&255));};
+					sdrInk[y*plateWidth+x]={diff(16),diff(8),diff(0)};
+				}
+			}
+			SDL_FreeSurface(sdr);
+		}
 		auto planetMap=readSurface(dir + "poster-planet.bmp",768,384);
 		CabinetEffects::Init(assets[tableBmp].current().image, cabinet.backglass, planetMap);
 		SDL_FreeSurface(planetMap);
@@ -1288,8 +1309,10 @@ void HdRenderer::Shutdown()
 	for (auto& it : assets)
 		for (auto& layer : it.second.frames)
 			SDL_FreeSurface(layer.image);
-	for (auto& it : lamps)
+	for (auto& it : lamps) {
 		if (it.second.texture) SDL_DestroyTexture(it.second.texture);
+		if (it.second.lensShade) SDL_DestroyTexture(it.second.lensShade);
+	}
 	for (auto tex : sphereTextures)
 		if (tex) SDL_DestroyTexture(tex);
 	assets.clear();
@@ -1299,6 +1322,7 @@ void HdRenderer::Shutdown()
 	litPoints.clear();
 	ballPoses.clear();
 	scene.clear();
+	sdrInk.clear(); useSdrInk=false;
 	sceneDepth.clear();
 	surfaceOwner.clear();
 	tiles.clear();
@@ -1386,6 +1410,7 @@ static void paintRegion(gdrv_bitmap8* dst, int w, int h, int x, int y, gdrv_bitm
 	const auto image = layer ? layer->image : nullptr;
 	const uint16_t owner = it == assets.end() ? 0 : uint16_t(it->second.group + 1);
 	const bool mapped = layer && !layer->depth.empty();
+	if (owner==108) { plateX=(x-sx)*S; plateY=(y-sy)*S; }
 	const uint32_t* motion = spring ? spring->pixels.data() : spinnerFrame < 0 ? nullptr :
 	    it->second.spinnerFrames.data() + spinnerFrame * bmp->Width * bmp->Height * S * S;
 	const int frameWidth=spring ? spring->box.Width : bmp->Width;
@@ -1484,7 +1509,7 @@ void HdRenderer::PaintPlunger(const render_sprite& sprite, const rectangle_type&
 static void uploadSceneRect(const SDL_Rect& rect)
 {
 	const auto original = scene.data() + rect.y*pitch + rect.x;
-	if (!edgeRadius)
+	if (!edgeRadius && !useSdrInk)
 	{
 		SDL_UpdateTexture(sceneTexture, &rect, original, pitch*sizeof(uint32_t));
 		return;
@@ -1501,7 +1526,7 @@ static void uploadSceneRect(const SDL_Rect& rect)
 		const auto row = original+y*pitch;
 		auto dst = resolved.data()+y*rect.w;
 		std::copy_n(row,rect.w,dst);
-		if (rect.y+y<r || rect.y+y>=screen->Height*S-r) continue;
+		if (!r || rect.y+y<r || rect.y+y>=screen->Height*S-r) continue;
 		const auto owners = surfaceOwner.data() + (rect.y+y)*pitch+rect.x;
 		for (int x=start; x<end; ++x)
 		{
@@ -1526,12 +1551,31 @@ static void uploadSceneRect(const SDL_Rect& rect)
 			dst[x]=0xff000000u | (resolve(red,dr)<<16) | (resolve(green,dg)<<8) | resolve(blue,db);
 		}
 	}
+	if (useSdrInk) {
+		const int begin=std::max(0,plateX-rect.x), end=std::min(rect.w,plateX+plateWidth-rect.x);
+		for (int y=0;y<rect.h;++y) {
+			const int py=rect.y+y-plateY;
+			if (py<0 || py>=plateHeight) continue;
+			for (int x=begin;x<end;++x) {
+				if (surfaceOwner[(rect.y+y)*pitch+rect.x+x]!=108) continue;
+				const auto d=sdrInk[py*plateWidth+rect.x+x-plateX];
+				auto& c=resolved[y*rect.w+x];
+				c=0xff000000u | (Clamp(int((c>>16)&255)+d.r,0,255)<<16) |
+					(Clamp(int((c>>8)&255)+d.g,0,255)<<8) | Clamp(int(c&255)+d.b,0,255);
+			}
+		}
+	}
 	SDL_UpdateTexture(sceneTexture,&rect,resolved.data(),rect.w*sizeof(uint32_t));
 }
 
 SDL_Texture* HdRenderer::Frame()
 {
 	if (!sceneTexture) return nullptr;
+	const bool sdr=!sdrInk.empty() && !HdrOutput::Prepare(winmain::MainWindow,winmain::Renderer,options::Options.AutoHDR);
+	if (sdr!=useSdrInk) {
+		useSdrInk=sdr;
+		std::fill(tiles.begin(),tiles.end(),1);
+	}
 	measureCabinet();
 	const int outputWidth=std::max(1,render::DestinationRect.w);
 	const float footprint=.66f*pitch/outputWidth;
@@ -1568,6 +1612,39 @@ SDL_Texture* HdRenderer::Frame()
 	return sceneTexture;
 }
 
+// Modulate the visible emitter face as well as its additive reflection. Use
+// the composited owner so a rail or foreground housing never darkens with it.
+static void shadeSocket(Lamp& lamp, int x, int y, int w, int h, unsigned owner,
+                        const SurfacePlacement& place, float loss)
+{
+	if (!lamp.lensShade) {
+		lamp.lensShade=SDL_CreateTexture(winmain::Renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,w*2,h*2);
+		if (!lamp.lensShade) return;
+		SDL_SetTextureBlendMode(lamp.lensShade,SDL_BLENDMODE_BLEND);
+		SDL_SetTextureScaleMode(lamp.lensShade,SDL_ScaleModeLinear);
+	}
+	void* pixels; int stride;
+	if (SDL_LockTexture(lamp.lensShade,nullptr,&pixels,&stride)!=0) return;
+	for (int j=0;j<h*2;++j) {
+		auto row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(pixels)+j*stride);
+		const int py=y*S+j*(S/2)+1;
+		for (int i=0;i<w*2;++i) {
+			const int px=x*S+i*(S/2)+1;
+			row[i]=0;
+			if (px<0 || px>=pitch || py<0 || py>=screen->Height*S) continue;
+			const int p=py*pitch+px;
+			if (surfaceOwner[p]!=owner) continue;
+			const auto c=scene[p];
+			const int peak=std::max(c&255,std::max((c>>8)&255,(c>>16)&255));
+			row[i]=Uint32(Clamp((peak-90)*2,0,255))<<24;
+		}
+	}
+	SDL_UnlockTexture(lamp.lensShade);
+	SDL_SetTextureAlphaMod(lamp.lensShade,Uint8(std::lround(loss*.80f*255)));
+	auto dst=place.rect(float(x),float(y),float(w),float(h));
+	SDL_RenderCopyF(winmain::Renderer,lamp.lensShade,nullptr,&dst);
+}
+
 void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::vector<render_sprite*>& balls,
 						 const zmap_header_type& z, int boardWidth, const SDL_FRect& dest, float decorTime)
 {
@@ -1597,19 +1674,26 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		// inserts, bumper strikes and the electric arcs continue on their own timers.
 		float loss=0.f;
 		const unsigned socket=unsigned(sprite->BmpRect.XPosition)*31u+unsigned(sprite->BmpRect.YPosition)*17u;
-		if (art.group>=108 && art.group<355 && lamp.cores.empty() && socket%7u==2u) {
+		// lite154 at the top of the orange rank ring and lite30 in the
+		// left return lane are two easy-to-find examples on a fresh table.
+		if (art.group>=115 && art.group<=260 && lamp.cores.empty() &&
+		    (art.group==205 || art.group==148 || socket%5u==2u)) {
 			const float phase=float(socket%181u)*.035f;
-			loss=.024f+.016f*sinf(decorTime*(.81f+.004f*(socket%83u))+phase)
-			           +.008f*sinf(decorTime*1.67f+2.f*phase);
+			const float cycle=winmain::CabinetWearTime*(1.47f+.009f*(socket%83u))+phase;
+			const float wave=.5f+.5f*sinf(cycle);
+			loss=.012f+(.14f+.026f*sinf(cycle*.47f+phase))*wave*wave;
 		}
 		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);
+		if (loss>0.f)
+			shadeSocket(lamp,sprite->BmpRect.XPosition,sprite->BmpRect.YPosition,
+				sprite->Bmp->Width,sprite->Bmp->Height,art.group+1,place,loss);
 		if (lamp.cores.empty())
 		{
 			litPoints.push_back({x + lamp.x, y + lamp.y, lamp.color, std::max(1.8f, std::min(lamp.rx, lamp.ry)), 1.f-loss,
 								 art.group + 1});
-			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1,loss);
+			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1,.35f*loss);
 		}
 		else
 			for (const auto& core : lamp.cores)
