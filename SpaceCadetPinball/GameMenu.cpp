@@ -39,9 +39,9 @@ namespace
 	const char* paintName(int index)
 	{
 		switch (index) {
-		case 0: return "1 · 7.2";
-		case 1: return "2 · Cabinet Study";
-		default: return tr("3 · Приглушённая","3 · Muted");
+		case 0: return tr("1 · Низкая","1 · Low");
+		case 1: return tr("2 · Средняя","2 · Medium");
+		default: return tr("3 · Высокая","3 · High");
 		}
 	}
 	void resume(bool keepPriorPause=false)
@@ -148,11 +148,11 @@ namespace
 			render::EnhancedGraphics=opt.EnhancedArt;
 		ImGui::BeginDisabled(!opt.EnhancedArt);
 		ImGui::Checkbox(tr("Сглаживание контуров","Smooth object edges"),&opt.SmoothSilhouettes.V);
-		ImGui::TextUnformatted(tr("Краска поля","Playfield paint"));
+		ImGui::TextUnformatted(tr("Насыщенность поля","Playfield saturation"));
 		ImGui::SetNextItemWidth(-1);
-		if (ImGui::BeginCombo("##cabinetPaint",paintName(opt.CabinetPaint.V))) {
+		if (ImGui::BeginCombo("##cabinetPaint",paintName(2-opt.CabinetPaint.V))) {
 			for (int i=0;i<3;++i)
-				if (ImGui::Selectable(paintName(i),i==opt.CabinetPaint.V)) GameMenu::SelectCabinetPaint(i);
+				if (ImGui::Selectable(paintName(i),i==2-opt.CabinetPaint.V)) GameMenu::SelectCabinetPaint(i);
 			ImGui::EndCombo();
 		}
 		ImGui::TextUnformatted(tr("Износ ламп","Lamp wear"));
@@ -377,7 +377,8 @@ namespace
 }
 void GameMenu::SelectCabinetPaint(int preset)
 {
-	options::Options.CabinetPaint = preset;
+	// Older study profiles store the release plate as 0 and muted as 2.
+	options::Options.CabinetPaint = 2-preset;
 	paintNoticeUntil = SDL_GetTicks64()+1100;
 }
 
@@ -460,7 +461,7 @@ bool GameMenu::IsOpen() { return open; }
 void GameMenu::Draw()
 {
 	if (!open && SDL_GetTicks64()<paintNoticeUntil) {
-		const char* text=paintName(options::Options.CabinetPaint.V);
+		const char* text=paintName(2-options::Options.CabinetPaint.V);
 		const auto size=ImGui::CalcTextSize(text);
 		const ImVec2 pos{ImGui::GetIO().DisplaySize.x-size.x-20,12};
 		auto draw=ImGui::GetForegroundDrawList();

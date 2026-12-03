@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "VerifyGame.h"
+#include "CabinetWear.h"
 #include "VerifyTrace.h"
 #include "PlungerTrace61.h"
 #include "FairChecks.h"
@@ -198,13 +199,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_CABINET_STUDY", SDL_FALSE))
     {
         freshBall();
+        check("fresh study selects low saturation", options::Options.CabinetPaint.V==2);
         const auto verifyPaints = [&](const char* output) {
             std::vector<unsigned> hashes;
             for (int i : {0,1,2,1}) {
                 inputChecks::tap(static_cast<SDL_Keycode>(SDLK_1+i));
                 const auto shot=capture(prefix+output+"-paint-"+std::to_string(i+1)+".bmp",
                     drawUi,true,false,nullptr,false,.85f);
-                passed &= options::Options.CabinetPaint.V==i && shot.saved;
+                passed &= options::Options.CabinetPaint.V==2-i && shot.saved;
                 hashes.push_back(shot.boardHash);
             }
             check("top-row 1/2/3 select distinct plates and return to the same paint",
@@ -229,6 +231,58 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             }
             if (HdrOutput::Active())
                 check("cabinet study message and counter optics in HDR", matrixChecks61::compare(report));
+        }
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_CONTACTS",SDL_FALSE)) {
+            step(120);
+            const auto wornCount=[]() {
+                return std::count_if(render::EmissiveRegions.begin(),render::EmissiveRegions.end(),
+                    [](const EmissiveRegion& r) { return r.emissionLoss>0; });
+            };
+            const bool film=SDL_GetHintBoolean("SPACECADET_RECORD_CONTACTS",SDL_FALSE);
+            for (int fps : {30,60}) {
+                int activeFrames=0;
+                bool correct=true;
+                for (int frame=0;frame<13*fps;++frame) {
+                    const float t=float(frame)/fps;
+                    const auto signal=cabinetWear::field(t);
+                    if (!signal.loss && !(film && fps==30) && frame%fps) continue;
+                    const auto file=film && fps==30 ? prefix+"contact-"+std::to_string(frame)+".bmp" : "";
+                    correct &= capture(file,drawUi,false,false,nullptr,false,t).saved;
+                    const int count=int(wornCount());
+                    correct &= signal.loss ? count==1 : count==0;
+                    if (count) ++activeFrames;
+                }
+                fprintf(report,"%d fps: %d frames with one affected insert in 13 seconds.\n",fps,activeFrames);
+                check("contact reaches exactly one steady lamp and the table is quiet between events",
+                    correct && activeFrames>=5 && activeFrames<fps/2);
+            }
+            const int amount=options::Options.CabinetWearAmount.V;
+            for (const char* lang : {"ru","en"}) {
+                GameMenu::SetLanguage(lang);
+                pb::InfoTextBox->Clear(); pb::InfoTextBox->Display(Msg::STRING127,-1.f);
+                pb::MissTextBox->Clear(); pb::MissTextBox->Display(Msg::STRING112,-1.f);
+                bool seen[6]{};
+                for (int f=0;f<120*60;++f) {
+                    const float t=f/60.f;
+                    const auto signal=cabinetWear::display(t);
+                    const auto index=(signal.seed>>12)%6;
+                    if (seen[index] || signal.loss<.3f) continue;
+                    seen[index]=true;
+                    for (int strength : {0,amount}) {
+                        options::Options.CabinetWearAmount=strength;
+                        const auto file=prefix+lang+"-site-"+std::to_string(index)+(strength?"-lit.bmp":"-ref.bmp");
+                        passed &= capture(file,drawUi,false,false,nullptr,false,t).saved;
+                    }
+                }
+            }
+            for (auto part:pb::MainTable->ComponentList)
+                if (auto light=dynamic_cast<TLight*>(part))
+                    light->Message(MessageCode::TLightFlasherStart,0);
+            const float edge=5.68f;
+            capture("",drawUi,false,false,nullptr,false,edge);
+            check("native flashers take priority even at a strong contact dip",
+                cabinetWear::field(edge).loss>.35f && wornCount()==0);
+            freshBall();
         }
         if (SDL_GetHintBoolean("SPACECADET_VERIFY_WEAR_PLAY",SDL_FALSE)) {
             freshBall();

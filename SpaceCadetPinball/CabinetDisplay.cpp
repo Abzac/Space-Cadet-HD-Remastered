@@ -453,21 +453,19 @@ namespace
         const float left=rect.x/scale.x, top=rect.y/scale.y;
         const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
         const float amount = options::Options.CabinetWearAmount.V / 100.f;
-        if (amount <= 0.f) return;
+        const auto event=cabinetWear::display(winmain::CabinetWearTime);
+        if (amount<=0.f || event.loss<=0.f) return;
+        const auto site=cabinetWear::displaySite(event.seed);
+        if (site.x<origin.x || site.x>=origin.x+width || site.y<origin.y || site.y>=origin.y+height) return;
         auto draw=ImGui::GetBackgroundDrawList();
         draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
         for (const auto& p:sites) {
-            uint32_t key=uint32_t(origin.x+p.x)*0x9e3779b1u ^ uint32_t(origin.y+p.y)*0x85ebca77u;
-            key ^= key>>16; key *= 0x7feb352du; key ^= key>>15;
-            const int type=key&15;
-            if (type<5) continue;
-            float attenuation = 3.f + ((key>>8)&7);
-            if (type>=10)
-                attenuation += (145.f + ((key>>20)&31)) * cabinetWear::sag(winmain::CabinetWearTime,key);
-            const int shade = int(std::lround(attenuation * amount));
+            if (origin.x+p.x!=site.x || origin.y+p.y!=site.y) continue;
+            const int shade=int(std::lround(255.f*.78f*event.loss*amount));
             // Cover one diode (two native pixels), including its coloured shoulder.
             draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
                                 {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));
+            break;
         }
         draw->PopClipRect();
     }
@@ -576,7 +574,8 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
 void CabinetDisplay::DrawCounterWear()
 {
     const auto table=pb::MainTable;
-    if (!table || pb::FullTiltMode) return;
+    if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V ||
+        cabinetWear::display(winmain::CabinetWearTime).loss<=0.f) return;
     std::vector<SDL_Point> sites;
     for (const auto counter:{table->CurScoreStruct,table->ScoreBallcount,table->ScorePlayerNumber1}) {
         if (!counter || counter->Score<0 || counter->Score>1000000000) continue;

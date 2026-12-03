@@ -8,6 +8,8 @@
 #include "CabinetEffects.h"
 #include "TPlunger.h"
 #include "TBall.h"
+#include "TLight.h"
+#include "TPinballTable.h"
 
 #include "GroupData.h"
 #include "loader.h"
@@ -160,6 +162,8 @@ struct LitPoint
 	unsigned owner{};
 };
 std::unordered_map<const Layer*, Lamp> lamps;
+uint32_t contactSlot=~0u;
+int contactGroup=-1;
 std::vector<LitPoint> litPoints;
 std::vector<SDL_Texture*> sphereTextures;
 
@@ -1324,6 +1328,8 @@ void HdRenderer::Shutdown()
 	assets.clear();
 	springFrames.clear();
 	lamps.clear();
+	contactSlot=~0u;
+	contactGroup=-1;
 	sphereTextures.clear();
 	litPoints.clear();
 	ballPoses.clear();
@@ -1660,6 +1666,34 @@ static void shadeSocket(Lamp& lamp, int x, int y, int w, int h, unsigned owner,
 	SDL_RenderCopyF(winmain::Renderer,lamp.lensShade,nullptr,&dst);
 }
 
+// Latch one steady, visible lamp for the burst. If the rules take it over, the
+// rest of that burst is dropped instead of passing to the next visible lamp.
+static const render_sprite* wornSocket(cabinetWear::Event event,const zmap_header_type& z)
+{
+	if (!event.loss || !pb::MainTable || !options::Options.CabinetWearAmount.V) return nullptr;
+	const bool pick=event.slot!=contactSlot;
+	contactSlot=event.slot;
+	if (pick) contactGroup=-1;
+	if (pb::MainTable->LightShowTimer) { contactGroup=-1; return nullptr; }
+	if (!pick && contactGroup<0) return nullptr;
+	uint32_t best=0;
+	const TLight* chosen=nullptr;
+	for (const auto part:pb::MainTable->ComponentList) {
+		if (!pick && part->GroupIndex!=contactGroup) continue;
+		const auto light=dynamic_cast<const TLight*>(part);
+		if (!light || !light->steady_for_wear()) continue;
+		const auto sprite=light->RenderSprite;
+		if (!sprite || !sprite->Bmp || !sprite->ZMap) continue;
+		const auto found=assets.find(sprite->Bmp);
+		if (found==assets.end() || found->second.group<115 || found->second.group>260 ||
+		    found->second.isArc() || !lampVisible(*sprite,z)) continue;
+		const auto rank=cabinetWear::mix(uint32_t(part->GroupIndex)^event.seed);
+		if (!chosen || rank>best) { best=rank; chosen=light; }
+	}
+	contactGroup=chosen ? chosen->GroupIndex : -1;
+	return chosen ? chosen->RenderSprite : nullptr;
+}
+
 void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::vector<render_sprite*>& balls,
 						 const zmap_header_type& z, int boardWidth, const SDL_FRect& dest, float decorTime)
 {
@@ -1668,6 +1702,8 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 	litPoints.clear();
 	std::vector<CabinetEffects::Light> discharge;
 	CabinetEffects::Draw(pb::time_now, decorTime, dest, screen->Width, screen->Height, surfaceOwner.data(), pitch, discharge);
+	const auto event=cabinetWear::field(winmain::CabinetWearTime);
+	const auto worn=wornSocket(event,z);
 	for (const auto& light : discharge)
 	{
 		litPoints.push_back({light.x, light.y, {148.f, 201.f, 255.f}, light.radius, 1.8f * light.intensity});
@@ -1685,15 +1721,7 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		if (!lamp.texture) continue;
 		float x = static_cast<float>(sprite->BmpRect.XPosition), y = static_cast<float>(sprite->BmpRect.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
-		// Stable sockets on the playfield. A native lamp must already be on.
-		float loss=0.f;
-		const auto socket=cabinetWear::mix(uint32_t(sprite->BmpRect.XPosition)*0x9e3779b1u ^
-		                                  uint32_t(sprite->BmpRect.YPosition)*0x85ebca77u);
-		if (options::Options.CabinetWearAmount.V && art.group>=115 && art.group<=260 && lamp.cores.empty() &&
-		    (socket%4!=0 || art.group==205 || art.group==148 || art.group==147)) {
-			const float depth=.68f+float((socket>>24)&255)*(.22f/255);
-			loss=depth*cabinetWear::sag(winmain::CabinetWearTime,socket)*options::Options.CabinetWearAmount.V/100.f;
-		}
+		const float loss=sprite==worn ? event.loss*options::Options.CabinetWearAmount.V/100.f : 0.f;
 		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);

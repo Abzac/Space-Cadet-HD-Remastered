@@ -4,6 +4,7 @@
 
 #include "control.h"
 #include "loader.h"
+#include "pb.h"
 #include "render.h"
 #include "timer.h"
 #include "TPinballTable.h"
@@ -326,6 +327,7 @@ void TLight::flasher_start(bool bmpIndex)
 
 void TLight::SetSpriteBmp(int index)
 {
+	if (index!=PreviousBitmap) LastBitmapChange=pb::time_now;
 	PreviousBitmap = index;
 	if (!TemporaryOverrideFlag)
 		SpriteSet(index);
@@ -348,4 +350,10 @@ void TLight::UndoTmpOverride(int timerId, void* caller)
 bool TLight::light_on() const
 {
 	return LightOnFlag || ToggledOnFlag || FlasherOnFlag;
+}
+
+bool TLight::steady_for_wear() const
+{
+	return LightOnFlag && !FlasherOnFlag && !ToggledOnFlag && !ToggledOffFlag &&
+	       !TemporaryOverrideFlag && !TimeoutTimer && pb::time_now-LastBitmapChange>=.6f;
 }

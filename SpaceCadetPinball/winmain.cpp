@@ -127,8 +127,8 @@ void winmain::SetWindowSize(int width, int height)
 
 void winmain::UpdateWindowTitle()
 {
-	SDL_SetWindowTitle(MainWindow, pb::FairMode ? wording("Space Cadet HD — Cabinet Study II · Медитативный режим","Space Cadet HD — Cabinet Study II · Meditative mode") :
-		wording("Space Cadet HD — Cabinet Study II · Классика","Space Cadet HD — Cabinet Study II · Classic"));
+	SDL_SetWindowTitle(MainWindow, pb::FairMode ? wording("Space Cadet HD — Cabinet Study III · Медитативный режим","Space Cadet HD — Cabinet Study III · Meditative mode") :
+		wording("Space Cadet HD — Cabinet Study III · Классика","Space Cadet HD — Cabinet Study III · Classic"));
 }
 
 constexpr const char* winmain::Version;
@@ -241,7 +241,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 
-	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD-CabinetStudy2");
+	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD-CabinetStudy3");
 	auto basePath = SDL_GetBasePath();
 	const std::string packagedData = std::string(basePath) + "Data" + PathSeparator;
 

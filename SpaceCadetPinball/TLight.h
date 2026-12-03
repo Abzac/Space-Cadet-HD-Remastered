@@ -22,6 +22,7 @@ public:
 	void flasher_start(bool bmpIndex);
 	void SetSpriteBmp(int index);
 	bool light_on() const;
+	bool steady_for_wear() const;
 
 	static void TimerExpired(int timerId, void* caller);
 	static void flasher_callback(int timerId, void* caller);
@@ -42,5 +43,6 @@ public:
 	int UndoOverrideTimer;
 	bool TemporaryOverrideFlag{};
 	int PreviousBitmap = -1;
+	float LastBitmapChange{};
 	TLight_player_backup PlayerData[4]{};
 };
