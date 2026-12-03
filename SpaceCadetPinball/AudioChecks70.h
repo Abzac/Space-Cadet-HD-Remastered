@@ -74,13 +74,17 @@ inline bool checkPosition(FILE* out, int hz)
 	const auto center = capture(.5f,.3f), far = capture(.5f,1.f);
 	const auto leftBat = capture(pb::MainTable->FlipperL->get_coordinates().X,.3f);
 	const auto rightBat = capture(pb::MainTable->FlipperR->get_coordinates().X,.3f);
+	const auto leftEdge = capture(0.f,.3f), rightEdge = capture(1.f,.3f);
 	const auto dry = capture(.05f,.3f,false);
 	auto near = [](float a, float b){ return std::abs(a-b) < .002f; };
-	const bool batBalance = near(leftBat.X,2.f*leftBat.Y) && near(rightBat.Y,2.f*rightBat.X) &&
+	const bool batBalance = near(leftBat.Y,.805f*leftBat.X) && near(rightBat.X,.805f*rightBat.Y) &&
 		near(std::hypot(leftBat.X,leftBat.Y),.25f) && near(std::hypot(rightBat.X,rightBat.Y),.25f);
 	fprintf(out,"Actual flipper pivots: left L/R %.4f/%.4f, right L/R %.4f/%.4f.\n",leftBat.X,leftBat.Y,rightBat.X,rightBat.Y);
+	const bool edgeBalance = near(leftEdge.Y,.63f*leftEdge.X) && near(leftEdge.X,rightEdge.Y) &&
+		near(leftEdge.Y,rightEdge.X) && near(std::hypot(leftEdge.X,leftEdge.Y),.25f);
+	fprintf(out,"Extreme rails: left L/R %.4f/%.4f, right L/R %.4f/%.4f.\n",leftEdge.X,leftEdge.Y,rightEdge.X,rightEdge.Y);
 	const bool mirrored = near(frontLeft.X,frontRight.Y) && near(frontLeft.Y,frontRight.X) &&
-		frontLeft.X > 2.8f*frontLeft.Y && frontLeft.X < 3.f*frontLeft.Y;
+		frontLeft.X > leftBat.X && frontLeft.X < leftEdge.X;
 	const bool depth = near(frontLeft.X,rearLeft.X) && near(frontLeft.Y,rearLeft.Y) &&
 		near(frontRight.X,rearRight.X) && near(frontRight.Y,rearRight.Y) &&
 		near(center.X,center.Y) && near(far.X,far.Y) && near(far.X,center.X);
@@ -89,7 +93,7 @@ inline bool checkPosition(FILE* out, int hz)
 	Mix_HaltChannel(0);
 	Mix_FreeChunk(tone);
 	options::Options.SoundStereo = oldStereo;
-	return mirrored && depth && batBalance && near(dry.X,.25f) && near(dry.Y,.25f);
+	return mirrored && depth && batBalance && edgeBalance && near(dry.X,.25f) && near(dry.Y,.25f);
 }
 
 inline bool checkRelease(FILE* out, int hz)

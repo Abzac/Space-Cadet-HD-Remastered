@@ -138,8 +138,9 @@ Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, cons
 		const auto position = soundSource->get_coordinates();
 		voice.Position = position;
 		const float pan=position.X>=0.f && position.X<=1.f ? (position.X-.5f)*2.f : 0.f;
-		// At a flipper (|pan| = 0.31) the far channel is 6 dB below the near one.
-		const float ratio=1.f/(1.f+3.2f*std::abs(pan));
+		// The opposite ear still gets 63% of the near level at the outer rail.
+		const float distanceFromEdge=1.f-std::abs(pan);
+		const float ratio=.63f+.37f*distanceFromEdge*distanceFromEdge;
 		const float nearGain=1.f/std::sqrt(1.f+ratio*ratio);
 		const Uint8 nearLevel=Uint8(std::lround(255.f*nearGain));
 		const Uint8 farLevel=Uint8(std::lround(255.f*nearGain*ratio));

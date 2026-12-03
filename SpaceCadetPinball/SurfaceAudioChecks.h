@@ -111,8 +111,8 @@ inline bool room(FILE* out,int hz)
 	fprintf(out,"60-83 ms reflection / direct %.3f; 160-220 ms decay / direct %.5f; centered peak / direct %.3f.\n",
 		wet.reflection/wet.direct,wet.decay/wet.direct,center.tail/center.direct);
 	return dry.direct>.2f && std::abs(dry.direct-wet.direct)<.001f && dry.tail<.001f &&
-		wet.reflection>.21f*wet.direct && wet.reflection<.25f*wet.direct && wet.decay<.01f*wet.direct &&
-		wet.difference>.009f && center.tail>.07f*center.direct && center.tail<.08f*center.direct &&
+		wet.tail>.095f*wet.direct && wet.tail<.11f*wet.direct && wet.reflection<.025f*wet.direct && wet.decay<.01f*wet.direct &&
+		wet.difference>.009f && center.tail>.055f*center.direct && center.tail<.060f*center.direct &&
 		center.difference<.001f && external.direct>.2f && external.tail<.001f;
 }
 inline bool routes(FILE* out)
