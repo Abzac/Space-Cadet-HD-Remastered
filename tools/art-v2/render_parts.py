@@ -226,18 +226,12 @@ def tri_points(mask):
     points=np.array(max(combinations(outline,3),key=area))
     center=points.mean(0); return center+(points-center)*1.13
 
-def shape_distance(gid,cv,mask):
+def shape_distance(gid,cv,mask,triangle=None):
     x0,y0,x1,y1=footprint(mask)
     cx=(x0+x1)/2; cy=(y0+y1)/2; rx=(x1-x0)/2; ry=(y1-y0)/2
     x=cv.x; y=cv.y
     if gid in (*range(116,125),143,144,147,148,*range(161,164),192,217,218,219,220,221,222,223,225,226,227,228):
-        if gid==228:
-            # lite196's native depth footprint includes its shadow and a piece
-            # of the red guide. Seat the glass inside the exposed black face.
-            p=np.array([(.24,9.2),(4.52,.68),(7.18,8.94)])
-            cx,cy=p.mean(axis=0)
-        else:
-            p=tri_points(mask)
+        p=tri_points(mask) if triangle is None else triangle
         # Half-plane field gives bevel normals aligned to each straight edge.
         vals=[]
         for a,b in zip(p,np.roll(p,-1,axis=0)):
@@ -282,16 +276,20 @@ def determine_hue(rgb8,mask):
     # Preserve orange/amber distinctions and maintain density through glass.
     return clamp((tint-.04)/.96)*.90+.027
 
-def lamp(w,h,gid,mask,hue,lit):
+def lamp(w,h,gid,mask,hue,lit,triangle=None):
     cv=Canvas(w,h)
-    d,u,v=shape_distance(gid,cv,mask)
+    d,u,v=shape_distance(gid,cv,mask,triangle)
     R=max(1.,min(w,h)*.44); rim=min(.69,.115*R)
     nx,ny=np.gradient(-d,1/RATE)
     # np.gradient returns image y then x
     ex,ey,ez=norm(ny,nx,.32+clamp(d/rim))
     edge=chromed(ex,ey,ez,.12)*.53+color([15,13,12])
     if gid==228:
-        edge*=.68  # Dark retaining lip recessed into the outlane panel.
+        # Penumbra cast by the round ramp lip across the top of the socket.
+        dx=cv.x-4
+        shade=clamp(.5+(4.2+.30*dx+.036*dx*dx-cv.y)/1.6)
+        shade=shade*shade*(3-2*shade)
+        edge*=rgb(.82-.47*shade)
     cv.layer(d>-.06,edge)
     cv.layer(d>rim*.60,color([13,16,21]))
     local=clamp((d-rim)/max(.7,R*.70))
@@ -301,6 +299,10 @@ def lamp(w,h,gid,mask,hue,lit):
     px=clamp((px*.47+u*.53+1)/2)*2-1
     py=clamp((py*.47+v*.53+1)/2)*2-1
     col=lens_color(px,py,pz,1-local,hue,lit)
+    if gid==228:
+        # The ramp blocks incident light. The diffuser keeps its own emission.
+        passive=lens_color(px,py,pz,1-local,hue,False) if lit else col
+        col=np.maximum(0,col-rgb(.72*shade)*passive)
     cv.layer(d>rim,col)
     return cv.output()
 
@@ -854,7 +856,7 @@ def write_asset(out,name,texture):
     albedo,coverage=texture
     albedo.save(out/f'{name}.bmp'); coverage.convert('RGB').save(out/f'{name}-mask.bmp')
 
-def seat_left_outlane(board, art, where):
+def seat_left_outlane(board, art, where, mount_x):
     # Remove just the embossed badge and tab in the registered source. The red
     # guide passes within a texel of its lower corner and must stay continuous.
     x,y=where
@@ -880,7 +882,7 @@ def seat_left_outlane(board, art, where):
     color=original.copy()
     color[inside]=np.clip(donor[inside]+correction[inside],0,255)
     board.paste(Image.fromarray(np.uint8(color+.5)),box[:2])
-    board.paste(art[0],where,art[1])
+    board.paste(art[0],(x+mount_x*S,y),art[1])
 
 def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=False,rollover_lane=None,right_bank=False):
     # The registered restoration can differ by around one native texel. Clean
@@ -955,6 +957,16 @@ def main():
     args=parser.parse_args()
     groups=read_groups(args.dat); palette=read_palette(groups)
     args.out.mkdir(parents=True,exist_ok=True)
+    # Mirror the sister socket under the big galaxy. Its projected footprint
+    # is readable in the DAT; the left one includes the ramp shadow and rail.
+    ref,refmask,_,_=read_bitmap(groups[227][1][0])
+    if refmask is None:refmask=z_mask(groups[227],ref.shape)
+    left_triangle=tri_points(refmask)
+    left_triangle[:,0]=ref.shape[1]-left_triangle[:,0]
+    left_triangle+=.5  # center the 9x10 reference in the left 10x11 carrier
+    left_mount_x=-4
+    if not args.switches_only:
+        (args.out/'228-mount-x.txt').write_text(str(left_mount_x)+'\n',encoding='ascii')
     if not args.switches_only:
         for f in args.base.glob('*.bmp'):
             if f.parent.resolve()!=args.out.resolve():shutil.copyfile(f,args.out/f.name)
@@ -1014,8 +1026,9 @@ def main():
                 # Clip their straight sides before reducing supersampled coverage.
                 art=route_insert(w,h,gid,hue,S)
             else:
-                art=lamp(w,h,gid,mask,hue,True)
-                visibility=mounting_visibility(fg,table_depth,mounting_art,x-bx,y-by,S,10,yellow_socket,214<=gid<=216)
+                art=lamp(w,h,gid,mask,hue,True,left_triangle if gid==228 else None)
+                mount_x=left_mount_x if gid==228 else 0
+                visibility=mounting_visibility(fg,table_depth,mounting_art,x-bx+mount_x,y-by,S,10,yellow_socket,214<=gid<=216)
             if visibility is not None:
                 aperture=visibility.crop((10,10,10+w*S,10+h*S))
                 alpha=np.uint16(art[1])*np.asarray(aperture,dtype=np.uint16)
@@ -1026,7 +1039,7 @@ def main():
                     old=palette[board_native[uy:uy+h,ux:ux+w]]
                     darkhue=determine_hue(old,mask)
                     if np.std(darkhue)<.18:darkhue=hue
-                    off=lamp(w,h,gid,mask,darkhue,False)
+                    off=lamp(w,h,gid,mask,darkhue,False,left_triangle if gid==228 else None)
         else:continue
         # Original target housings and ramp brackets stand in front of
         # these bumper feet, even when the head changes height after a hit.
@@ -1041,7 +1054,7 @@ def main():
             nearby_lane={180:(89,292,18,23),181:(261,292,17,23)}.get(gid)
             seat=((x-bx)*S,(y-by)*S)
             if gid==228:
-                seat_left_outlane(board,off,seat)
+                seat_left_outlane(board,off,seat,left_mount_x)
             elif 205<=gid<=213:
                 # The diffuser already replaces the old orange lamp print.
                 # Its dark glass reaches under each new bezel. Sampling an

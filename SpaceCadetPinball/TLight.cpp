@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "TLight.h"
+#include "HdRenderer.h"
 
 
 #include "control.h"
@@ -12,7 +13,10 @@
 TLight::TLight(TPinballTable* table, int groupIndex) : TPinballComponent(table, groupIndex, true)
 {
 	if (RenderSprite)
+	{
 		RenderSprite->Emissive = true;
+		HdRenderer::RegisterLampMount(*RenderSprite);
+	}
 	TimeoutTimer = 0;
 	FlasherOnFlag = false;
 	UndoOverrideTimer = 0;

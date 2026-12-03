@@ -38,6 +38,7 @@ struct SpriteArt
 	Layer frames[3];
 	std::vector<uint32_t> spinnerFrames;
 	unsigned group{}, frame{};
+	int mountX{};
 	float pulseStart{-1};
 	bool isArc() const { return group == 180 || group == 181; }
 	Layer& current() { return frames[frame]; }
@@ -320,9 +321,10 @@ Lamp bakeLamp(const render_sprite& sprite, int boardWidth, const SpriteArt& art)
 		for (int x = 0; x < lw; ++x)
 		{
 			auto c = output[y * lw + x];
-			int px = sprite.BmpRect.XPosition + x - lamp.pad, py = sprite.BmpRect.YPosition + y - lamp.pad;
+			const int originX=sprite.BmpRect.XPosition+sprite.HdMountX;
+			int px = originX + x - lamp.pad, py = sprite.BmpRect.YPosition + y - lamp.pad;
 			auto surface = sample(px + 0.5f, py + 0.5f, boardWidth);
-			float gain = surfaceResponse(px, py, sprite.BmpRect.XPosition + lamp.x,
+			float gain = surfaceResponse(px, py, originX + lamp.x,
 										 sprite.BmpRect.YPosition + lamp.y, surface);
 			// The pool belongs to the mounting face. Nearby raised steel can
 			// receive real reflected light in lightReceivers, below.
@@ -994,6 +996,11 @@ void lightReceivers(int boardWidth, const SurfacePlacement& place)
 				const float spec = std::min(4.f, (.065f + .17f * metal) * a2 / (d * d + .0001f));
 				const float vis = blockedByPart(p, dir, boardWidth) ? .10f : 1.f;
 				const float gain = flux * vis;
+				// Dark cabinet paint still reflects a little colored light close
+				// to a live insert. Preserve the grain and the foreground occlusion.
+				const bool onPaint = owner == 108 && light.owner >= 116 && light.owner <= 261;
+				const float matte = onPaint ? std::min(.006f, gain * .14f * radius2 /
+					(dist2 + radius2)) * (1.f - metal) : 0.f;
 				const int i = y * boardWidth + x;
 				if (receiverPixels[i] == 0)
 				{
@@ -1001,9 +1008,9 @@ void lightReceivers(int boardWidth, const SurfacePlacement& place)
 					receiverPixels[i] = 0xff000000u;
 				}
 				auto& e = receiverLight[i];
-				e.r += gain * light.radiance.r * (spec + .38f * c.r);
-				e.g += gain * light.radiance.g * (spec + .38f * c.g);
-				e.b += gain * light.radiance.b * (spec + .38f * c.b);
+				e.r += light.radiance.r * (gain * (spec + .38f * c.r) + matte);
+				e.g += light.radiance.g * (gain * (spec + .38f * c.g) + matte);
+				e.b += light.radiance.b * (gain * (spec + .38f * c.b) + matte);
 			}
 	}
 	for (auto i : litReceivers)
@@ -1231,6 +1238,17 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 					 kicker ? bmp->XPosition - tableBmp->XPosition : 0,
 					 kicker ? bmp->YPosition - tableBmp->YPosition : 0);
 		if (art.frames[0].image) ++render::HdAssetCount;
+		if (art.group == 228 && art.frames[0].authored)
+		{
+			size_t size{};
+			auto data=static_cast<char*>(SDL_LoadFile((stem+"-mount-x.txt").c_str(), &size));
+			if (data && size<=8)
+			{
+				int dx{};
+				if (SDL_sscanf(data,"%d",&dx)==1 && std::abs(dx)<=bmp->Width) art.mountX=dx;
+			}
+			SDL_free(data);
+		}
 		if ((art.group == 484 || art.group == 492) && art.frames[0].authored)
 			art.spinnerFrames = loadSpinnerFrames(dir + "spinner-" + std::to_string(art.group - 3), bmp->Width * S, bmp->Height * S);
 		if (art.group == 2) cabinet.backglass = art.frames[0].image;
@@ -1502,6 +1520,27 @@ void HdRenderer::UpdatePlunger(render_sprite& sprite)
 	}
 }
 
+void HdRenderer::RegisterLampMount(render_sprite& sprite)
+{
+	const auto it=assets.find(sprite.Bmp);
+	if (it==assets.end() || !it->second.mountX) return;
+	sprite.HdMountX=it->second.mountX;
+	auto mounted=sprite.BmpRect;
+	mounted.XPosition+=sprite.HdMountX;
+	maths::enclosing_box(sprite.BoundingRect,mounted,sprite.BoundingRect);
+}
+
+void HdRenderer::PaintMountedLamp(const render_sprite& sprite, const rectangle_type& dirty)
+{
+	auto mounted=sprite.BmpRect;
+	mounted.XPosition+=sprite.HdMountX;
+	rectangle_type clip{};
+	if (!maths::rectangle_clip(mounted,dirty,&clip)) return;
+	const int sx=clip.XPosition-mounted.XPosition, sy=clip.YPosition-mounted.YPosition;
+	Paint(screen,clip.Width,clip.Height,clip.XPosition,clip.YPosition,sprite.Bmp,sx,sy,
+		sprite.ZMap->ZPtr1+sy*sprite.ZMap->Stride+sx,sprite.ZMap->Stride);
+}
+
 void HdRenderer::PaintPlunger(const render_sprite& sprite, const rectangle_type& dirty)
 {
 	if (!screen || springFrames.empty()) return;
@@ -1719,14 +1758,15 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		if (it == lamps.end()) it = lamps.emplace(&art.current(), bakeLamp(*sprite, boardWidth, art)).first;
 		auto& lamp = it->second;
 		if (!lamp.texture) continue;
-		float x = static_cast<float>(sprite->BmpRect.XPosition), y = static_cast<float>(sprite->BmpRect.YPosition);
+		const int mountX=sprite->BmpRect.XPosition+sprite->HdMountX;
+		float x = static_cast<float>(mountX), y = static_cast<float>(sprite->BmpRect.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
 		const float loss=sprite==worn ? event.loss*options::Options.CabinetWearAmount.V/100.f : 0.f;
 		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);
 		if (loss>0.f)
-			shadeSocket(lamp,sprite->BmpRect.XPosition,sprite->BmpRect.YPosition,
+			shadeSocket(lamp,mountX,sprite->BmpRect.YPosition,
 				sprite->Bmp->Width,sprite->Bmp->Height,art.group+1,place,loss);
 		if (lamp.cores.empty())
 		{

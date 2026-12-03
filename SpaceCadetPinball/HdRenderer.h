@@ -21,6 +21,8 @@ void WallContact(const gdrv_bitmap8* bmp);
 void SetReceiverDiagnosticBypass(bool enabled);
 bool HasSpinnerFrames(const gdrv_bitmap8* carrier);
 bool HasPlungerMotion();
+void RegisterLampMount(render_sprite& sprite);
+void PaintMountedLamp(const render_sprite& sprite, const rectangle_type& dirty);
 void UpdatePlunger(render_sprite& sprite);
 void PaintPlunger(const render_sprite& sprite, const rectangle_type& dirty);
 void Fill(gdrv_bitmap8* dest, int width, int height, int x, int y, ColorRgba color);

@@ -25,6 +25,7 @@ struct render_sprite
 {
 	TFlagSpinner* Spinner{};
 	TPlunger* HdPlunger{};
+	int HdMountX{};
 	int PlungerPhase{-1};
 	rectangle_type BmpRect{};
 	gdrv_bitmap8* Bmp;

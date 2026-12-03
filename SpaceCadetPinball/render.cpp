@@ -167,7 +167,7 @@ void render::update()
 		switch (sprite->VisualType)
 		{
 		case VisualTypes::Sprite:
-			if (sprite->Spinner || sprite->HdPlunger)
+			if (sprite->Spinner || sprite->HdPlunger || sprite->HdMountX)
 				sprite->DirtyRect = sprite->BoundingRect;
 			else if (sprite->DirtyRectPrev.Width > 0)
 				maths::enclosing_box(sprite->DirtyRectPrev, sprite->BmpRect, sprite->DirtyRect);
@@ -250,6 +250,7 @@ void render::repaint(const render_sprite& sprite)
 		{
 			if (refSprite->Spinner) refSprite->Spinner->PaintHd(sprite.DirtyRect);
 			if (refSprite->HdPlunger) HdRenderer::PaintPlunger(*refSprite, sprite.DirtyRect);
+			if (refSprite->HdMountX) HdRenderer::PaintMountedLamp(*refSprite, sprite.DirtyRect);
 			if (maths::rectangle_clip(refSprite->BmpRect, sprite.DirtyRect, &clipRect))
 				zdrv::paint(
 					clipRect.Width,
@@ -266,7 +267,7 @@ void render::repaint(const render_sprite& sprite)
 					refSprite->ZMap,
 					clipRect.XPosition + refSprite->ZMapOffestY - refSprite->BmpRect.XPosition,
 					clipRect.YPosition + refSprite->ZMapOffestX - refSprite->BmpRect.YPosition,
-					!refSprite->Spinner && !refSprite->HdPlunger);
+					!refSprite->Spinner && !refSprite->HdPlunger && !refSprite->HdMountX);
 		}
 	}
 }

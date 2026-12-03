@@ -23,10 +23,12 @@ inline bool runHdr(FILE* report,bool leftTriangle=false)
 	// Take the brightest unlit bracket site so a dark, unreflective pixel cannot
 	// conceal a missing HDR mask. Use the identical output pixel for both states.
 	const HdrOutput::LuminanceSite locations[] = {
-		leftTriangle?site(45.75f,258.75f):site(52.875f,285.125f),
+		leftTriangle?site(43.25f,259.50f):site(52.875f,285.125f),
 		leftTriangle?site(50.75f,262.25f):site(57.00f,284.75f),
 		leftTriangle?site(51.25f,261.75f):site(57.05f,285.15f),
-		leftTriangle?site(52.00f,261.50f):site(57.35f,285.30f)};
+		leftTriangle?site(52.00f,261.50f):site(57.35f,285.30f),
+		leftTriangle?site(38.75f,259.75f):site(52.875f,285.125f),
+		leftTriangle?site(44.00f,255.75f):site(52.875f,285.125f)};
 	constexpr unsigned siteCount=sizeof(locations)/sizeof(*locations);
 	HdrOutput::LuminanceSite readings[2][siteCount]{};
 	const bool previous=lamp->LightOnFlag;
@@ -51,13 +53,20 @@ inline bool runHdr(FILE* report,bool leftTriangle=false)
 		return false;
 	}
 	unsigned bracket=1;
-	for (unsigned i=2;i<siteCount;++i)
+	for (unsigned i=2;i<4;++i)
 		if (readings[0][i].nits>readings[0][bracket].nits) bracket=i;
 	const float lensOff=readings[0][0].nits, lensOn=readings[1][0].nits;
 	const float frontOff=readings[0][bracket].nits, frontOn=readings[1][bracket].nits;
 	fprintf(report,"FP16 %s at %dx%d, lens off/on %.2f / %.2f nits; raised guide off/on %.2f / %.2f nits (pixel %d,%d).\n",
 	        name,width,height,lensOff,lensOn,frontOff,frontOn,int(locations[bracket].u*width),int(locations[bracket].v*height));
 	const float lensRise=lensOn-lensOff, guideRise=fabsf(frontOn-frontOff);
+	if (leftTriangle) {
+		const float panelRise=readings[1][4].nits-readings[0][4].nits;
+		const float tipRise=readings[1][5].nits-readings[0][5].nits;
+		fprintf(report,"Violet insert: adjacent dark paint %.2f / %.2f nits; glass under lip %.2f / %.2f nits.\n",
+			readings[0][4].nits,readings[1][4].nits,readings[0][5].nits,readings[1][5].nits);
+		if (panelRise<=.1f || panelRise>lensRise*.20f || tipRise<=5.f) return false;
+	}
 	return lensOn>160.f && lensRise>50.f && guideRise<20.f && guideRise<.16f*lensRise;
 }
 
@@ -81,7 +90,8 @@ inline bool run(FILE* report,const std::string& prefix)
 {
 	struct Study { SDL_Rect crop; const char* name; std::vector<const char*> lights; vector2 lens, bracket; };
 	const Study studies[] = {
-		{{25,241,40,37},"violet-outlane",{"lite196"},{20.75f,17.75f},{25.75f,21.25f}},
+		{{25,241,40,37},"violet-outlane",{"lite196"},{18.25f,18.50f},{25.75f,21.25f}},
+		{{272,196,32,31},"violet-galaxy",{"lite195"},{14.f,16.f},{29.f,26.f}},
 		{{29,247,54,52},"left-outlane",{"lite17"},{23.5f,37.8f},{29.9f,38.4f}},
 		{{270,251,49,48},"right-outlane",{"lite18"},{21.8f,34.3f},{16.f,34.3f}},
 		{{44,171,57,35},"ramp-guides",{"lite169","lite170","lite171"},{12.f,13.f},{16.5f,15.2f}},

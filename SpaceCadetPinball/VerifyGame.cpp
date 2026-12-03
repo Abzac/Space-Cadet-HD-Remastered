@@ -178,6 +178,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::finishResumeCountdown();
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_INSERT_OPTICS", SDL_FALSE))
+    {
+        freshBall();
+        check("both violet sockets and foreground hardware",insertChecks4::run(report,prefix));
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_INSERT_HDR",SDL_FALSE))
+            check("FP16 glass, paint and raised rail",insertChecks4::runHdr(report,true));
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_GALLERY", SDL_FALSE))
     {
         check("English release gallery from single-player rounds and their scores", cabinetScreenshots::take(report,
