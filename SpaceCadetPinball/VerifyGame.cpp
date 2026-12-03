@@ -72,7 +72,8 @@ namespace
     };
 
     Snapshot capture(const std::string& fileName, void (*drawUi)(), bool probeHdr, bool diagnosticHdr = false,
-                     const ImVec2* mousePosition = nullptr, bool mouseDown = false, float cabinetTime = -1.f)
+                     const ImVec2* mousePosition = nullptr, bool mouseDown = false, float cabinetTime = -1.f,
+                     const SDL_Rect* saveArea = nullptr)
     {
         SDL_PumpEvents();
         // Keep the independent wear clock fixed in layout/geometry comparisons.
@@ -102,7 +103,11 @@ namespace
         if (!surface) return result;
         if (SDL_RenderReadPixels(renderer, nullptr, surface->format->format, surface->pixels, surface->pitch) == 0)
         {
-            result.saved = fileName.empty() || SDL_SaveBMP(surface, fileName.c_str()) == 0;
+            if (saveArea && !fileName.empty()) {
+                auto crop = SDL_CreateRGBSurfaceWithFormat(0,saveArea->w,saveArea->h,32,surface->format->format);
+                result.saved = crop && SDL_BlitSurface(surface,saveArea,crop,nullptr)==0 && SDL_SaveBMP(crop,fileName.c_str())==0;
+                SDL_FreeSurface(crop);
+            } else result.saved = fileName.empty() || SDL_SaveBMP(surface, fileName.c_str()) == 0;
             auto info=pb::InfoTextBox, mission=pb::MissTextBox;
             auto score=pb::MainTable->CurScoreStruct;
             const SDL_Rect bounds{0,0,surface->w,surface->h};
@@ -382,7 +387,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                     const float t=f/60.f;
                     const auto signal=cabinetWear::display(t);
                     const auto index=(signal.seed>>12)%6;
-                    if (seen[index] || signal.loss<.3f) continue;
+                    if (seen[index] || signal.counterLoss<.3f) continue;
                     seen[index]=true;
                     for (int strength : {0,amount}) {
                         options::Options.CabinetWearAmount=strength;
@@ -395,8 +400,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 float burst=0.f;
                 for (int f=0;f<120*60;++f) {
                     const auto e=cabinetWear::display(f/60.f);
-                    if (e.loss>.5f && cabinetWear::counterSite(e.seed).x<0) {
-                        burst=f/60.f;
+                    if (e.counterLoss>.5f && cabinetWear::counterSite(e.seed).x<0) {
+                        burst=f/60.f-e.age;
                         break;
                     }
                 }
@@ -408,9 +413,16 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                     const auto stem=prefix+lang+"-density-"+std::to_string(int(message));
                     for (int strength : {0,amount}) {
                         options::Options.CabinetWearAmount=strength;
-                        passed &= capture(stem+(strength?"-lit.bmp":"-ref.bmp"),drawUi,false,false,nullptr,false,burst).saved;
+                        passed &= capture(stem+(strength?"-lit.bmp":"-ref.bmp"),drawUi,false,false,nullptr,false,burst+.12f).saved;
                     }
-                    passed &= capture(stem+"-quiet.bmp",drawUi,false,false,nullptr,false,burst+.35f).saved;
+                    passed &= capture(stem+"-quiet.bmp",drawUi,false,false,nullptr,false,burst+.85f).saved;
+                    if (SDL_GetHintBoolean("SPACECADET_RECORD_MATRIX",SDL_FALSE)) {
+                        auto box=pb::MissTextBox;
+                        const auto crop=fullscrn::GetScreenRectFromPinballRect({box->OffsetX,box->OffsetY,box->Width,box->Height});
+                        for (int i=0;i<53;++i)
+                            passed &= capture(stem+"-frame-"+std::to_string(i)+".bmp",drawUi,false,false,nullptr,false,
+                                              burst+(i-1)/60.f,&crop).saved;
+                    }
                 }
             }
             for (auto part:pb::MainTable->ComponentList)

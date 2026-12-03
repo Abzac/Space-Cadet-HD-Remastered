@@ -283,7 +283,7 @@ void gdrv::grtext_draw_ttext_in_box()
 	{
 		if (textBox)
 		{
-			// Share the four visible contacts between counters and text. Leave
+			// Share the contact budget between counters and text. Leave
 			// room for the mission message even during a lengthy status notice.
 			int available = remainingWearDots;
 			if (textBox == pb::InfoTextBox && pb::MissTextBox && pb::MissTextBox->CurrentMessage)

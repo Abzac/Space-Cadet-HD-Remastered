@@ -444,18 +444,21 @@ namespace
         return texture;
     }
 
-    void shadeDiodes(const SDL_Point* sites, int count, float loss, SDL_Rect rect, int width, int height)
+    struct WornDiode { SDL_Point position; float loss; };
+
+    void shadeDiodes(const WornDiode* sites, int count, SDL_Rect rect, int width, int height)
     {
         const auto scale=ImGui::GetIO().DisplayFramebufferScale;
         if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
         const float left=rect.x/scale.x, top=rect.y/scale.y;
         const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
         const float amount = options::Options.CabinetWearAmount.V / 100.f;
-        const int shade=int(std::lround(255.f*.78f*loss*amount));
         auto draw=ImGui::GetBackgroundDrawList();
         draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
         for (int i=0;i<count;++i) {
-            const auto& p=sites[i];
+            if (sites[i].loss<=0.f) continue;
+            const auto& p=sites[i].position;
+            const int shade=int(std::lround(255.f*.78f*sites[i].loss*amount));
             // Cover one diode (two native pixels), including its coloured shoulder.
             draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
                                 {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));
@@ -467,14 +470,15 @@ namespace
                         int width, int height, int available)
     {
         const auto event = cabinetWear::display(winmain::CabinetWearTime);
-        if (lit.empty() || available <= 0 || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || event.loss <= 0.f) return 0;
+        if (lit.empty() || available <= 0 || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || !event.active()) return 0;
         const int count = std::min(available, 1 + static_cast<int>(lit.size()/90));
-        SDL_Point selected[CabinetDisplay::MaxWearDots];
+        WornDiode selected[CabinetDisplay::MaxWearDots];
         // The sites are in reading order. Pick one lit diode per section so the
         // brief dips are spread over the words, including on multiline pages.
         for (int i = 0; i < count; ++i) {
             const size_t first = lit.size()*i/count, end = lit.size()*(i+1)/count;
             uint32_t best = UINT32_MAX;
+            uint32_t contact = 0;
             for (size_t j = first; j < end; ++j) {
                 const auto p = lit[j];
                 const uint32_t address = uint32_t(origin.y+p.y)*65536u + uint32_t(origin.x+p.x);
@@ -482,10 +486,15 @@ namespace
                 // A fixed subset of physical emitters is more prone to wear.
                 // The event seed chooses among them once for the whole burst.
                 const uint32_t rank = (wear & 0xe0000000u) | (cabinetWear::mix(wear ^ event.seed) >> 3);
-                if (rank <= best) { best = rank; selected[i] = p; }
+                if (rank <= best) {
+                    best = rank;
+                    selected[i].position = p;
+                    contact = wear;
+                }
             }
+            selected[i].loss = cabinetWear::textContactLoss(event.age,cabinetWear::mix(contact ^ event.seed ^ 0x854cd179u));
         }
-        shadeDiodes(selected,count,event.loss,rect,width,height);
+        shadeDiodes(selected,count,rect,width,height);
         return count;
     }
 }
@@ -594,7 +603,7 @@ int CabinetDisplay::DrawCounterWear()
 {
     const auto table=pb::MainTable;
     const auto event = cabinetWear::display(winmain::CabinetWearTime);
-    if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || event.loss<=0.f) return 0;
+    if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || !event.active()) return 0;
     const auto site = cabinetWear::counterSite(event.seed);
     if (site.x<0) return 0;
     for (const auto counter:{table->CurScoreStruct,table->ScoreBallcount,table->ScorePlayerNumber1}) {
@@ -612,7 +621,10 @@ int CabinetDisplay::DrawCounterWear()
             const auto row=bmp->IndexedBmpPtr+(bmp->Height-1-point.y)*bmp->IndexedStride;
             if (row[column]!=100) break;
             const auto rect=fullscrn::GetScreenRectFromPinballRect({counter->OffsetX,counter->OffsetY,counter->Width,counter->Height});
-            shadeDiodes(&point,1,event.loss,rect,counter->Width,counter->Height);
+            // Reserve this counter contact through the gaps too. Reassigning
+            // its slot would move the text contacts mid-burst.
+            const WornDiode diode{point,event.counterLoss};
+            shadeDiodes(&diode,1,rect,counter->Width,counter->Height);
             return 1;
         }
     }

@@ -42,15 +42,41 @@ inline float contactLoss(float age, uint32_t seed)
     return .58f*pulse(age,0,.054f+jitter,.019f)+second;
 }
 
-// One intermittent connection per circuit. Jitter the event inside each time
-// slot and occasionally skip one. Never consume the simulation's random stream.
-inline Event event(float seconds, uint32_t circuit, float spacing)
+struct DisplayEvent
 {
+    uint32_t seed;
+    float age, counterLoss;
+    // Covers the last possible rebound of a text contact.
+    bool active() const { return age >= 0.f && age < .82f; }
+};
+
+inline DisplayEvent display(float seconds)
+{
+    constexpr float spacing=7.f;
     const uint32_t slot=uint32_t(seconds/spacing);
-    const uint32_t seed=mix(slot^circuit);
+    const uint32_t seed=mix(slot^0x543aa51bu);
     const float start=.9f+((seed>>8)&255)*((spacing-2.7f)/255);
-    const float age=seconds-float(slot)*spacing-start;
-    return {slot,seed,seed%7==0 ? 0.f : contactLoss(age,seed)};
+    const float age=seed%7==0 ? -1.f : seconds-float(slot)*spacing-start;
+    return {seed,age,contactLoss(age,seed)};
+}
+
+// Each physical diode has its own contact chatter within a common burst.
+// Absolute time keeps its pulses stable across frame rates and window sizes.
+inline float textContactLoss(float age, uint32_t seed)
+{
+    float onset = (seed & 127) * .001f;
+    const int taps = 3 + int((seed >> 7) & 1);
+    for (int i=0; i<taps; ++i) {
+        if (age <= onset) break;
+        seed = mix(seed + 0x9e3779b9u);
+        const float hold = .044f + (seed & 31)*.001f;
+        const float recovery = .012f + ((seed >> 5) & 7)*.001f;
+        const float depth = .36f + ((seed >> 8) & 31)*.007f;
+        if (age < onset + hold + recovery)
+            return depth*pulse(age,onset,hold,recovery);
+        onset += hold + recovery + .039f + ((seed >> 16) & 63)*.001f;
+    }
+    return 0.f;
 }
 
 inline Event field(float seconds)
@@ -60,7 +86,6 @@ inline Event field(float seconds)
     const uint32_t seed=mix(slot^0x296bad51u);
     return {slot,seed,slot ? contactLoss(seconds-slot*period,seed) : 0.f};
 }
-inline Event display(float seconds) { return event(seconds,0x543aa51bu,7.f); }
 
 // The numeric counters keep their original three physical contact locations
 // and timing. In the other slots only the text panels participate.
