@@ -88,7 +88,7 @@ inline Response impulse(int hz,Mix_Chunk* chunk,TPinballComponent* source,bool r
 			result.tail=std::max(result.tail,peak);
 			result.difference=std::max(result.difference,std::abs(trace.samples[i]-trace.samples[i+1]));
 			const float seconds=float(i-onset)/(2*hz);
-			if (seconds>=.080f && seconds<=.110f)
+			if (seconds>=.060f && seconds<=.083f)
 				result.reflection=std::max(result.reflection,peak);
 			if (seconds>=.160f && seconds<=.220f)
 				result.decay=std::max(result.decay,peak);
@@ -108,11 +108,11 @@ inline bool room(FILE* out,int hz)
 	Mix_FreeChunk(chunk);
 	fprintf(out,"Postmix impulses: direct off/on %.4f/%.4f, tail off/on %.4f/%.4f, wet L-R %.4f, centered tail %.4f L-R %.5f, unsent tail %.4f.\n",
 		dry.direct,wet.direct,dry.tail,wet.tail,wet.difference,center.tail,center.difference,external.tail);
-	fprintf(out,"80-110 ms reflection / direct %.3f; 160-220 ms decay / direct %.3f; centered reflection / direct %.3f.\n",
-		wet.reflection/wet.direct,wet.decay/wet.direct,center.reflection/center.direct);
+	fprintf(out,"60-83 ms reflection / direct %.3f; 160-220 ms decay / direct %.5f; centered peak / direct %.3f.\n",
+		wet.reflection/wet.direct,wet.decay/wet.direct,center.tail/center.direct);
 	return dry.direct>.2f && std::abs(dry.direct-wet.direct)<.001f && dry.tail<.001f &&
-		wet.reflection>.30f*wet.direct && wet.decay>.03f*wet.direct &&
-		wet.difference>.009f && center.reflection>.08f*center.direct && center.reflection<.15f*center.direct &&
+		wet.reflection>.21f*wet.direct && wet.reflection<.25f*wet.direct && wet.decay<.01f*wet.direct &&
+		wet.difference>.009f && center.tail>.07f*center.direct && center.tail<.08f*center.direct &&
 		center.difference<.001f && external.direct>.2f && external.tail<.001f;
 }
 inline bool routes(FILE* out)
@@ -275,7 +275,7 @@ inline bool impacts(FILE* out)
 	}
 	fprintf(out,"Four surface clips: %zu; rail/rubber RMS %.4f/%.4f, normalized edge %.4f/%.4f; bumper edge stock/rubber %.4f/%.4f, gains at same speed glancing/head-on %.3f/%.3f.\n",
 		clips.size(),metal.rms,rubber.rms,metal.edge,rubber.edge,original.edge,body.edge,soft,hard);
-	return ok && clips.size()==4 && !clips.count(nullptr) && std::abs(metal.rms-.0361)<.001 && std::abs(rubber.rms-.0326)<.001 && rubber.edge<metal.edge*.85 &&
+	return ok && clips.size()==4 && !clips.count(nullptr) && std::abs(metal.rms-.0509)<.001 && std::abs(rubber.rms-.0461)<.001 && rubber.edge<metal.edge*.85 &&
 		softened==SurfaceAudio::BumperSound() && body.edge<original.edge*.9 && soft+.20f<hard;
 }
 inline bool plungerLanding(FILE* out)

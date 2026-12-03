@@ -13,7 +13,7 @@ Mix_Chunk* clips[4]{};
 Mix_Chunk* bumper{};
 
 // Give SDL_mixer the same input for its floating-point and S16 output paths.
-Mix_Chunk* loadMono(const std::vector<float>& samples,int rate)
+Mix_Chunk* loadMono(const std::vector<float>& samples,int rate,float gain=1.f)
 {
 	const Uint32 size=Uint32(samples.size()*2);
 	std::vector<Uint8> wav(44+size);
@@ -25,7 +25,7 @@ Mix_Chunk* loadMono(const std::vector<float>& samples,int rate)
 	SDL_WriteLE32(file,rate*2); SDL_WriteLE16(file,2); SDL_WriteLE16(file,16);
 	SDL_RWwrite(file,"data",1,4); SDL_WriteLE32(file,size);
 	for (float x:samples)
-		SDL_WriteLE16(file,Uint16(Sint16(std::lround(Clamp(x,-1.f,1.f)*32767.f))));
+		SDL_WriteLE16(file,Uint16(Sint16(std::lround(Clamp(x*gain,-1.f,1.f)*32767.f))));
 	SDL_RWseek(file,0,RW_SEEK_SET);
 	return Mix_LoadWAV_RW(file,1);
 }
@@ -84,9 +84,10 @@ void SurfaceAudio::Init()
 	if (pb::FullTiltMode || pb::quickFlag || pb::DatFileName.empty()) return;
 	int rate=0;
 	const auto tap=readSource("SOUND111.WAV",rate);
+	const float contactGain=std::pow(10.f,3.f/20.f);
 	if (!tap.empty())
 		for (auto m:{Material::Board,Material::Post,Material::Rail,Material::Rubber})
-			clips[static_cast<size_t>(m)]=loadMono(materialTone(tap,rate,m),rate);
+			clips[static_cast<size_t>(m)]=loadMono(materialTone(tap,rate,m),rate,contactGain);
 	auto pop=readSource("SOUND12.WAV",rate);
 	if (!pop.empty()) {
 		// Keep the pop mechanism audible above the softer rubber strike.

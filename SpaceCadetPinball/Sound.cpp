@@ -138,10 +138,8 @@ Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, cons
 		const auto position = soundSource->get_coordinates();
 		voice.Position = position;
 		const float pan=position.X>=0.f && position.X<=1.f ? (position.X-.5f)*2.f : 0.f;
-		// Widen the two flipper positions while conserving dry stereo power.
-		const float center=1.f-std::abs(pan);
-		const float square=center*center;
-		const float ratio=.09f+.91f*square*square*center;
+		// At a flipper (|pan| = 0.31) the far channel is 6 dB below the near one.
+		const float ratio=1.f/(1.f+3.2f*std::abs(pan));
 		const float nearGain=1.f/std::sqrt(1.f+ratio*ratio);
 		const Uint8 nearLevel=Uint8(std::lround(255.f*nearGain));
 		const Uint8 farLevel=Uint8(std::lround(255.f*nearGain*ratio));
