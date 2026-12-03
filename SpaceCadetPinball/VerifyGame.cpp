@@ -192,6 +192,27 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 pb::MissTextBox->Width, pb::MissTextBox->Height);
         return fclose(report)==0 && passed;
     }
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_CABINET_STUDY", SDL_FALSE))
+    {
+        freshBall();
+        score::set(pb::MainTable->CurScoreStruct, 120102);
+        score::update(pb::MainTable->CurScoreStruct);
+        for (const char* locale : {"ru","en"}) {
+            GameMenu::SetLanguage(locale);
+            pb::InfoTextBox->Clear();
+            pb::InfoTextBox->Display(Msg::STRING127,-1.f);
+            pb::MissTextBox->Clear();
+            pb::MissTextBox->Display(Msg::STRING112,-1.f);
+            for (int i=0;i<5;++i) {
+                if (i) SDL_Delay(700);
+                const auto shot=capture(prefix+locale+"-"+std::to_string(i)+".bmp",drawUi,true);
+                passed &= shot.saved;
+            }
+            if (HdrOutput::Active())
+                check("cabinet study message and counter optics in HDR", matrixChecks61::compare(report));
+        }
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_EDGES",SDL_FALSE))
     {
         check("HD silhouette coverage at different window sizes",silhouetteChecks701::run(report,prefix));

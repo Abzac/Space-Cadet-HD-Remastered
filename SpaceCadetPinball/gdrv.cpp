@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "gdrv.h"
 #include "HdRenderer.h"
+#include "CabinetDisplay.h"
 
 #include "GroupData.h"
 #include "partman.h"
@@ -277,6 +278,7 @@ void gdrv::ScrollBitmapHorizontal(gdrv_bitmap8* bmp, int xStart)
 
 void gdrv::grtext_draw_ttext_in_box()
 {
+	CabinetDisplay::DrawCounterWear();
 	for (const auto textBox : { pb::InfoTextBox, pb::MissTextBox })
 	{
 		if (textBox)

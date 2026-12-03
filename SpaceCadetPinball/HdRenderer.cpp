@@ -891,9 +891,9 @@ struct SurfacePlacement
 	{
 		return {x + left * sx, y + top * sy, w * sx, h * sy};
 	}
-	void emit(float cx, float cy, float rx, float ry, unsigned lensOwner = 0) const
+	void emit(float cx, float cy, float rx, float ry, unsigned lensOwner = 0, float emissionLoss = 0.f) const
 	{
-		EmissiveRegion region{(x + cx * sx) / outW, (y + cy * sy) / outH, rx * sx / outW, ry * sy / outH, {}};
+		EmissiveRegion region{(x + cx * sx) / outW, (y + cy * sy) / outH, rx * sx / outW, ry * sy / outH, {}, emissionLoss};
 		if (lensOwner)
 			for (int row=0; row<16; ++row)
 			{
@@ -1593,12 +1593,23 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		if (!lamp.texture) continue;
 		float x = static_cast<float>(sprite->BmpRect.XPosition), y = static_cast<float>(sprite->BmpRect.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
+		// Only a few illuminated single inserts soften. Native flashing, extinguished
+		// inserts, bumper strikes and the electric arcs continue on their own timers.
+		float loss=0.f;
+		const unsigned socket=unsigned(sprite->BmpRect.XPosition)*31u+unsigned(sprite->BmpRect.YPosition)*17u;
+		if (art.group>=108 && art.group<355 && lamp.cores.empty() && socket%7u==2u) {
+			const float phase=float(socket%181u)*.035f;
+			loss=.024f+.016f*sinf(decorTime*(.81f+.004f*(socket%83u))+phase)
+			           +.008f*sinf(decorTime*1.67f+2.f*phase);
+		}
+		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
+		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);
 		if (lamp.cores.empty())
 		{
-			litPoints.push_back({x + lamp.x, y + lamp.y, lamp.color, std::max(1.8f, std::min(lamp.rx, lamp.ry)), 1.f,
+			litPoints.push_back({x + lamp.x, y + lamp.y, lamp.color, std::max(1.8f, std::min(lamp.rx, lamp.ry)), 1.f-loss,
 								 art.group + 1});
-			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1);
+			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1,loss);
 		}
 		else
 			for (const auto& core : lamp.cores)

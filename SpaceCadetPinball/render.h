@@ -18,6 +18,7 @@ struct EmissiveRegion
 {
 	float x, y, rx, ry; // Center and radii in normalized renderer output coordinates
 	uint32_t covered[8]; // 16 x 16 footprint of foreground hardware masking an insert
+	float emissionLoss;   // Fraction of this insert's light lost above diffuse white.
 };
 
 struct render_sprite

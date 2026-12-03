@@ -7,6 +7,7 @@
 #include "pb.h"
 #include "score.h"
 #include "GroupData.h"
+#include "fullscrn.h"
 #include <array>
 #include <cmath>
 #include <climits>
@@ -398,7 +399,8 @@ namespace
     }
 
     constexpr int pageGuard = 2; // separate the filtered edges of neighboring pages
-    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool russianText, int& pageCount)
+    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool russianText,
+                           int& pageCount, std::vector<std::vector<SDL_Point>>& pageSites)
     {
 
         MatrixLetter hyphen;
@@ -411,6 +413,7 @@ namespace
         const int height=pages*pageStride;
         const int tw=width*texels, th=height*texels;
         std::vector<SDL_Color> pixels(tw*th,{0,0,0,0});
+        std::vector<std::vector<SDL_Point>> sites(pages);
         for (size_t i=0;i<lines.size();++i)
             for (const auto& at : lines[i])
                 for (const auto& p : at.letter->sites)
@@ -418,8 +421,10 @@ namespace
                     const int x=marginX+at.x+p.x;
                     const int rowY=1+(int(i)%rowsPerPage)*leading+p.y;
                     const int y=(int(i)/rowsPerPage)*pageStride+pageGuard+rowY;
-                    if (x<width && rowY<panelHeight)
+                    if (x<width && rowY<panelHeight) {
                         lightLens(pixels,tw,th,x*texels-lensInset,y*texels-lensInset);
+                        sites[i/rowsPerPage].push_back({x,rowY});
+                    }
                 }
 
         auto texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,tw,th);
@@ -432,7 +437,37 @@ namespace
         SDL_SetTextureBlendMode(texture,SDL_BLENDMODE_BLEND);
         SDL_SetTextureScaleMode(texture,SDL_ScaleModeLinear);
         pageCount=pages;
+        pageSites.swap(sites);
         return texture;
+    }
+
+    // Address the glass, in native table coordinates. A replacement character,
+    // a new page or a resized window still uses the same physical emitters.
+    void shadeDiodes(const std::vector<SDL_Point>& sites, SDL_Point origin, SDL_Rect rect, int width, int height)
+    {
+        const auto scale=ImGui::GetIO().DisplayFramebufferScale;
+        if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
+        const float left=rect.x/scale.x, top=rect.y/scale.y;
+        const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
+        const double t=ImGui::GetTime();
+        auto draw=ImGui::GetBackgroundDrawList();
+        draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
+        for (const auto& p:sites) {
+            uint32_t key=uint32_t(origin.x+p.x)*0x9e3779b1u ^ uint32_t(origin.y+p.y)*0x85ebca77u;
+            key ^= key>>16; key *= 0x7feb352du; key ^= key>>15;
+            const int type=key&15;
+            if (type<5) continue;  // The fresher lenses retain the original peak.
+            int shade=type<14 ? 2+int((key>>8)&3) : 11+int((key>>8)&7);
+            if ((key&63)==63) {
+                const double phase=((key>>12)&255)*.0246;
+                const double cycle=t*(.95+.006*((key>>20)&127))+phase;
+                shade+=int(std::lround(4.0+2.7*std::sin(cycle)+1.3*std::sin(1.63*cycle+phase)));
+            }
+            // Cover one diode (two native pixels), including its coloured shoulder.
+            draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
+                                {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));
+        }
+        draw->PopClipRect();
     }
 }
 
@@ -496,14 +531,14 @@ void CabinetDisplay::BeginMessage(int ticks)
 }
 
 void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth, int nativeHeight,
-                          const char* text, int endTicks)
+                          const char* text, int endTicks, SDL_Point panelOrigin)
 {
     if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return;
 
     const bool russianText = translations::GetCurrentLanguage()->Language == Lang::Russian;
     if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight)
     {
-        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, russianText, pages);
+        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, russianText, pages, pageSites);
         if (!replacement) return;
         if (cachedText != text) BeginMessage(pb::time_ticks);
         if (texture) SDL_DestroyTexture(texture);
@@ -533,4 +568,30 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
     const float bottom=float(page*stride+pageGuard+height)/(pages*stride);
     ImGui::GetBackgroundDrawList()->AddImage(texture, ImVec2(rect.x / scale.x, rect.y / scale.y),
         ImVec2((rect.x + rect.w) / scale.x, (rect.y + rect.h) / scale.y), {0,top}, {1,bottom});
+    shadeDiodes(pageSites[page],panelOrigin,rect,width,height);
+}
+
+void CabinetDisplay::DrawCounterWear()
+{
+    const auto table=pb::MainTable;
+    if (!table || pb::FullTiltMode) return;
+    std::vector<SDL_Point> sites;
+    for (const auto counter:{table->CurScoreStruct,table->ScoreBallcount,table->ScorePlayerNumber1}) {
+        if (!counter || counter->Score<0 || counter->Score>1000000000) continue;
+        sites.clear();
+        const auto digits=std::to_string(counter->Score);
+        int x=counter->Width;
+        for (auto it=digits.rbegin();it!=digits.rend();++it) {
+            const auto bmp=counter->CharBmp[*it-'0'];
+            if (!bmp || !bmp->IndexedBmpPtr) break;
+            x-=bmp->Width;
+            for (int y=0;y<bmp->Height;++y) {
+                const auto row=bmp->IndexedBmpPtr+(bmp->Height-1-y)*bmp->IndexedStride;
+                for (int col=0;col<bmp->Width;++col)
+                    if (row[col]==100) sites.push_back({x+col,y});
+            }
+        }
+        const auto rect=fullscrn::GetScreenRectFromPinballRect({counter->OffsetX,counter->OffsetY,counter->Width,counter->Height});
+        shadeDiodes(sites,{counter->OffsetX,counter->OffsetY},rect,counter->Width,counter->Height);
+    }
 }

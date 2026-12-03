@@ -153,7 +153,7 @@ void TTextBox::DrawImGui()
 	{
 		SDL_Rect aperture = fullscrn::GetScreenRectFromPinballRect({OffsetX, OffsetY, Width, Height});
 		displayPanel.Draw(winmain::Renderer, aperture, Width, Height, CurrentMessage->Text,
-			CurrentMessage->Time < 0 ? -1 : CurrentMessage->EndTicks);
+			CurrentMessage->Time < 0 ? -1 : CurrentMessage->EndTicks,{OffsetX,OffsetY});
 		return;
 	}
 	if (Font)

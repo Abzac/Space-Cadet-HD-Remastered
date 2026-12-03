@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include "SDL.h"
 
 // Pages are cached at the DAT panel's native dot pitch. The window scale
@@ -10,7 +11,8 @@ class CabinetDisplay
 public:
     ~CabinetDisplay();
     void Draw(SDL_Renderer* renderer, SDL_Rect aperture, int nativeWidth, int nativeHeight,
-              const char* text, int endTicks);
+              const char* text, int endTicks, SDL_Point panelOrigin);
+    static void DrawCounterWear();
     void BeginMessage(int ticks);
     static bool SupportsLanguage();
     static bool ExportFontSamples(const std::string& path);
@@ -22,4 +24,5 @@ private:
     int width = 0, height = 0, pages = 0, startTicks = 0;
     int pageDwellMs = 0;
     bool cachedRussianText=false;
+    std::vector<std::vector<SDL_Point>> pageSites;
 };

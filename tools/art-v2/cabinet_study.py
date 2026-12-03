@@ -1,0 +1,78 @@
+"""Regrade the finished HD playfield using the original Windows table as a colour reference."""
+from pathlib import Path
+import argparse
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from upscale import read_bitmap, read_groups, read_palette
+
+
+def ramp(x, low, high):
+    t = np.clip((x - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def resize(plane, size):
+    return np.asarray(Image.fromarray(plane.astype(np.float32)).resize(size, Image.Resampling.BILINEAR))
+
+
+def paint(original, image):
+    h, w = original.shape[:2]
+    r, g, b = original.transpose(2, 0, 1)
+    # Native palette families of navy ink and slate/blue wisps on the backing.
+    ink = ((b - r >= 16) & (b - g >= 8) & (g >= r - 2) &
+           (g - r <= 50) & (b - g <= 48) & (b <= 148) & (r >= 16)).astype(np.float32)
+    size = image.size
+    rgb = np.asarray(image, dtype=np.float32)
+    hd = np.asarray(image.resize((w, h), Image.Resampling.BOX), dtype=np.float32)
+    r, g, b = rgb.transpose(2, 0, 1)
+    y, x = np.ogrid[:h, :w]
+    keep = np.ones((h, w), np.float32)
+    # Keep the moving prints and the central illuminated lens on their own grades.
+    for cx, cy, rx, ry in [(286,174,25,23),(262,22,22,15),(274,33,12,10),
+                            (211,16,8,6),(76,55,9,7),(182,268,39,35)]:
+        keep *= ramp(((x-cx)/rx)**2 + ((y-cy)/ry)**2, 1, 1.45)
+
+    weight = gaussian_filter(ink, 1.8)
+    backing = resize(ramp(weight, .12, .68)*keep, size)
+    wet = (backing *
+           ramp(g-r, 2, 17) * ramp(b-g, 10, 25) *
+           (1-ramp(b, 127, 185)) * (1-ramp(b-2*g, 19, 53)))
+    result = rgb.copy()
+    for channel in range(3):
+        # Transfer the broad, location-specific paint colour. Preserve the HD grain.
+        delta = gaussian_filter((original[:,:,channel]-hd[:,:,channel])*ink, 1.8)
+        delta /= np.maximum(weight, .06)
+        result[:,:,channel] += .72 * wet * resize(np.clip(delta, -42, 48), size)
+
+    # Quiet the *printed* cyan branches where they run through the navy ink.
+    # Electrical pulses are drawn later by the game and retain their highlights.
+    cyan = backing*ramp(g-r, 26, 78)*ramp(b, 115, 177)*ramp(b-g, 10, 25)
+    luminance = .2126*r + .7152*g + .0722*b
+    result += cyan[:,:,None]*(.23*(luminance[:,:,None]-rgb) - .12*rgb)
+
+    # A gentler pass on the violet star printed between the flippers.
+    star = ramp((y-310)/80, 0, 1) * (1-ramp(abs(x-182), 57, 91))
+    violet = resize(star, size)*ramp(r-g, 23, 58)*ramp(b-g, 24, 55)
+    result += .13 * violet[:,:,None] * (luminance[:,:,None]-rgb)
+    return Image.fromarray(np.uint8(np.clip(result, 0, 255)+.5))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("dat", type=Path)
+    cli.add_argument("release_board", type=Path)
+    cli.add_argument("output_board", type=Path)
+    args = cli.parse_args()
+    if args.release_board.resolve() == args.output_board.resolve():
+        cli.error("Supply the release plate and a separate experimental output path.")
+    groups = read_groups(args.dat)
+    indices, _, _, _ = read_bitmap(groups[107][1][0])
+    reference = read_palette(groups)[indices].astype(np.float32)
+    with Image.open(args.release_board) as board:
+        assert board.size == (4*indices.shape[1], 4*indices.shape[0])
+        paint(reference, board.convert("RGB")).save(args.output_board)

@@ -39,6 +39,7 @@ namespace
 		Rect displays[MatrixCount];
 		float white, peak, pad[2];
 		uint32_t covered[MaxRegions][8];
+		float emissionLoss[MaxRegions];
 	};
 	// DAT owns the apertures. The two message panels are followed by score, ball and player.
 	void displayRects(SDL_Rect (&rects)[MatrixCount])
@@ -66,7 +67,7 @@ namespace
 	// The first draw converts the whole SDR frame to linear scRGB. The second
 	// draws only the small ellipses corresponding to live lamps and the ball.
 	const char shader[] = R"(
-cbuffer Frame : register(b0) { float4 regions[256]; float4 displays[5]; float white; float peak; float2 pad; uint4 covered[512]; };
+cbuffer Frame : register(b0) { float4 regions[256]; float4 displays[5]; float white; float peak; float2 pad; uint4 covered[512]; float4 emissionLoss[64]; };
 Texture2D scene : register(t0);
 struct Vertex { float4 pos : SV_Position; float2 local : TEXCOORD0; nointerpolation uint instance : TEXCOORD1; };
 Vertex baseVS(uint i : SV_VertexID) {
@@ -104,7 +105,7 @@ float4 lampPS(Vertex v) : SV_Target {
     float2 pos=(v.local+1)*8-.5; int2 q=int2(floor(pos)); float2 f=frac(pos);
     float coverage=lerp(lerp(visibleSite(q,v.instance),visibleSite(q+int2(1,0),v.instance),f.x),
                         lerp(visibleSite(q+int2(0,1),v.instance),visibleSite(q+int2(1,1),v.instance),f.x),f.y);
-    float emission = smoothstep(0.14,0.90,value)*lens*coverage;
+    float emission = smoothstep(0.14,0.90,value)*lens*coverage*(1-emissionLoss[v.instance>>2][v.instance&3]);
     return float4(c*lerp(white,peak,emission),1);
 })";
 
@@ -240,6 +241,7 @@ float4 lampPS(Vertex v) : SV_Target {
 				const auto& r=render::EmissiveRegions[i];
 				frame.regions[i]={r.x,r.y,r.rx,r.ry};
 				std::copy_n(r.covered,8,frame.covered[i]);
+				frame.emissionLoss[i]=r.emissionLoss;
 			}
 			frame.white = 160.f / 80.f; frame.peak = peakNits / 80.f;
 			ComPtr<ID3DDeviceContextState> sdlState;

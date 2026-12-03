@@ -24,6 +24,7 @@ from route_inserts import route_insert
 from purple_ramp import finish_ramp
 from cabinet_sky import finish_left_galaxy
 from lane_detectors import material as detector_material, seat as seat_detector
+from cabinet_study import paint as grade_cabinet_paint
 
 RATE=12
 S=4
@@ -1013,6 +1014,7 @@ def main():
     if not args.switches_only:
         for where,w,h,gid in detector_seats:
             seat_detector(board,where,w,h,gid,S)
+        board=grade_cabinet_paint(palette[board_native].astype(np.float32),board)
         board.save(args.out/'107.bmp')
         table_coverage(z_mask(groups[107],board_native.shape)).convert('RGB').save(args.out/'107-mask.bmp')
     print(f'{len(updated)} reauthored group frames; {len(off_coords)} registered unlit surfaces; {len(list(args.out.glob("*-mask.bmp")))} coverage files.')
