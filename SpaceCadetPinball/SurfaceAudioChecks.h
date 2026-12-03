@@ -70,7 +70,7 @@ inline Response impulse(int hz,Mix_Chunk* chunk,TPinballComponent* source,bool r
 {
 	Mix_HaltChannel(-1);
 	Sound::SetReverb(false);
-	SDL_Delay(55);
+	SDL_Delay(140); // Let the limiter recover from the preceding busy table mix.
 	Sound::SetReverb(reverb);
 	Recording trace;
 	trace.samples.resize(hz);
@@ -311,6 +311,31 @@ inline bool plungerLanding(FILE* out)
 		fprintf(out,"Plunger feed at tick %d, first contact %d, option %d, %d quiet clicks, gain %.3f, pan X %.3f.\n",
 			feed,land,enabled,clicks,gain,x);
 		ok &= feed>=0 && land>feed && ball->AwaitingPlungerStrike && clicks==(enabled?1:0);
+		// Send the same ball partway up the lane and listen through its return and settling.
+		const auto key=options::Options.Key[~GameBindings::Plunger].Inputs[0];
+		pb::InputDown(key);
+		for (int i=0;i<13;++i) pb::frame(1000.f/120.f);
+		pb::InputUp(key);
+		int launch=ball->AwaitingPlungerStrike ? -1 : 0, returned=-1, returnClicks=0;
+		for (int tick=0;tick<360;++tick) {
+			const bool waiting=ball->AwaitingPlungerStrike;
+			pb::frame(1000.f/120.f);
+			if (waiting && !ball->AwaitingPlungerStrike) launch=tick;
+			if (!waiting && ball->AwaitingPlungerStrike) returned=tick;
+			const auto previous=last;
+			for (const auto& voice:Sound::Channels) {
+				if (voice.StartOrder<=previous) continue;
+				last=std::max(last,voice.StartOrder);
+				if (voice.Positioned && voice.Position.X>.8f && voice.Gain<=.301f && launch>=0 && tick>launch) {
+					++returnClicks;
+					ok &= tick==returned;
+					gain=voice.Gain;
+				}
+			}
+		}
+		fprintf(out,"Weak launch at tick %d, returned at %d, option %d, %d landing clicks, gain %.3f.\n",
+			launch,returned,enabled,returnClicks,returnClicks?gain:0.f);
+		ok &= launch>=0 && returned>launch && returnClicks==(enabled?1:0);
 	}
 	options::Options.ContactAudio=contacts;
 	return ok;

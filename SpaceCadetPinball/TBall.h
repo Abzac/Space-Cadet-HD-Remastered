@@ -34,6 +34,7 @@ public :
 	float Speed;
 	float RayMaxDistance;
 	float TimeDelta;
+	float WallContactOffset{}; // Seconds from frame start to the current wall contact.
 	vector2 RampFieldForce{};
 	TCollisionComponent* CollisionComp;
 	int CollisionMask;

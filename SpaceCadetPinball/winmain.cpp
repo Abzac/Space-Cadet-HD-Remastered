@@ -810,6 +810,10 @@ int winmain::event_handler(const SDL_Event* event)
 	    (pb::game_mode == GameModes::GameOver || pb::MainTable->LightShowTimer))
 	{
 		new_game();
+		// Holding the Space that starts play can also draw the bound plunger.
+		const auto bindings=options::MapGameInput(input);
+		if (bindings.size()==1 && bindings.front()==GameBindings::Plunger)
+			options::RouteInput(input,device,true,true);
 		return 1;
 	}
 	if (input.Type != InputTypes::None)

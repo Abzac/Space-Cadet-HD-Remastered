@@ -63,31 +63,22 @@ int timer::kill(int timerId)
 
 int timer::kill(void(* callback)(int, void*))
 {
-	auto count = 0;
-	timer_struct* current = ActiveList, * prev = nullptr;
-	for (auto index = 0; index < Count; index++)
+	int removed = 0;
+	auto link = &ActiveList;
+	while (auto current = *link)
 	{
-		if (current->Callback == callback)
+		if (current->Callback != callback)
 		{
-			count++;
-			if (prev)
-				prev->NextTimer = current->NextTimer;
-			else
-				ActiveList = current->NextTimer;
-			current->NextTimer = FreeList;
-			FreeList = current;
-			if (--Count == index)
-				break;
-			current = current->NextTimer;
+			link = &current->NextTimer;
+			continue;
 		}
-		else
-		{
-			prev = current;
-			current = current->NextTimer;
-		}
+		*link = current->NextTimer;
+		current->NextTimer = FreeList;
+		FreeList = current;
+		--Count;
+		++removed;
 	}
-
-	return count;
+	return removed;
 }
 
 int timer::set(float time, void* caller, void (* callback)(int, void*))

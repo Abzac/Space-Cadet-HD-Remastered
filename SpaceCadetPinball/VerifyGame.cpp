@@ -3,6 +3,7 @@
 #include "CabinetWear.h"
 #include "VerifyTrace.h"
 #include "PlungerTrace61.h"
+#include "PlungerChecks.h"
 #include "FairChecks.h"
 #include "RuleChecks.h"
 #include "InputChecks.h"
@@ -201,10 +202,11 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             check("recorded game impacts",surfaceChecks::listen(prefix+"impacts.f32",hz,mode!="dry",mode=="stereo"));
             return fclose(report)==0 && passed;
         }
-        check("one quiet right-side click on each fresh landing",surfaceChecks::plungerLanding(report));
+        check("one quiet right-side click on each feed or weak-shot return",surfaceChecks::plungerLanding(report));
         check("mechanical and cosmic sample routing",surfaceChecks::routes(report));
         check("surface timbre, unchanged rebound and dynamic bumper impacts",surfaceChecks::impacts(report));
         check("live room tail, centered cosmic return and dry bypass",surfaceChecks::room(report,hz));
+        if (!personal) check("held, resting, falling and returning manual shots",checkManualPlunger(report));
         return fclose(report)==0 && passed;
     }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_LAMP_COUNT",SDL_FALSE))

@@ -31,4 +31,8 @@ public:
 	bool AnalogPull{};
 	float AnalogPeak{};
 	int SomeCounter{};
+private:
+	double manualStrokeEndMs = -1.0;
+	void ReleaseStroke(bool manual);
+	void StrikeRestingBall();
 };

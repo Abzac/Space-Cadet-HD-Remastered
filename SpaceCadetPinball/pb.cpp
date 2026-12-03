@@ -376,8 +376,9 @@ float sphereContactTime(const MovingBall& a, const MovingBall& b)
 	return discriminant >= 0.f ? gap / (approach + std::sqrt(discriminant)) : 1e9f;
 }
 
-void advanceBalls(MovingBall* balls, size_t count, float remaining)
+void advanceBalls(MovingBall* balls, size_t count, float sliceStart, float sliceDuration)
 {
+	float remaining = sliceDuration;
 	for (size_t i = 0; i < count; ++i) balls[i].contacts = 0;
 	// Even an out-of-range boost must make representable time progress. At
 	// that extreme use a longer swept ray, still testing its full length.
@@ -454,6 +455,7 @@ void advanceBalls(MovingBall* balls, size_t count, float remaining)
 			// have overwritten it since selection.
 			if (count > 1) hit.wall->FindCollisionDistance(hit.ray);
 			a.ball->RayMaxDistance = hit.ray.MaxDistance;
+			a.ball->WallContactOffset = sliceStart + (sliceDuration - remaining);
 			hit.wall->EdgeCollision(a.ball, hit.distance);
 		}
 		else
@@ -531,9 +533,10 @@ void pb::timed_frame(float timeDelta)
 		flipper->FrameSweep = deltaAngle * steps;
 		slices = std::max(slices, steps);
 	}
+	const float sliceDuration = timeDelta / slices;
 	for (int step = 0; step < slices; ++step)
 	{
-		advanceBalls(freeBalls.data(), count, timeDelta / slices);
+		advanceBalls(freeBalls.data(), count, step * sliceDuration, sliceDuration);
 		for (auto flipper : MainTable->FlipperList)
 			if (flipper->FrameSweep != 0.f) flipper->FlipperCollision(flipper->FrameSweep / slices);
 	}

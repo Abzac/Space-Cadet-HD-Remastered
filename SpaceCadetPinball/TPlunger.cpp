@@ -10,6 +10,8 @@
 #include "pb.h"
 #include "render.h"
 #include "TBall.h"
+#include "TDemo.h"
+#include "TLine.h"
 #include "SurfaceAudio.h"
 #include "timer.h"
 #include "TPinballTable.h"
@@ -57,21 +59,70 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		ball->AwaitingPlungerStrike = false;
 		if (SomeCounter)
 			SomeCounter--;
-		Message(MessageCode::PlungerInputReleased, 0.0);
+		ReleaseStroke(false);
 	}
 	else 
 	{
-		auto boost = RandFloat() * Boost * 0.1f + Boost;
+		float charge = Boost;
+		if (Threshold == 0.f && manualStrokeEndMs >= 0.0) {
+			const double contactMs = pb::time_ticks + double(pb::time_ticks_remainder) + 1000.0 * ball->WallContactOffset;
+			const float fraction = float((manualStrokeEndMs - contactMs) / (1000.0 * PullbackDelay));
+			charge *= Clamp(fraction,0.f,1.f);
+		}
+		const float boost = RandFloat() * charge * 0.1f + charge;
 		const float rebound = maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, Threshold, boost);
 		// A missed release still leaves a ball to shoot. A weak shot can
 		// return and physically land on the resting plunger for another try.
+		const bool arriving = ball->PendingPlungerLanding || !ball->AwaitingPlungerStrike;
 		ball->AwaitingPlungerStrike = !(rebound >= Threshold && boost > 0.f);
-		if (ball->PendingPlungerLanding && ball->AwaitingPlungerStrike)
+		if (arriving && ball->AwaitingPlungerStrike)
 			SurfaceAudio::PlungerLanding(*ball,rebound);
-		else if (!ball->AwaitingPlungerStrike)
+		else if (!ball->AwaitingPlungerStrike) {
 			SurfaceAudio::Impact(SurfaceAudio::Material::Rail,*ball,this,boost*.25f,true);
+			if (manualStrokeEndMs >= 0.0) manualStrokeEndMs=0.0;
+		}
 	}
 	ball->PendingPlungerLanding=false;
+}
+
+void TPlunger::ReleaseStroke(bool manual)
+{
+	if (!PullbackStartedFlag || SomeCounter) return;
+	PullbackStartedFlag=false;
+	Threshold=0.f;
+	if (PullbackTimer_) timer::kill(PullbackTimer_);
+	PullbackTimer_=0;
+	loader::play_sound(SoundIndexP2,this,"TPlunger3");
+	SpriteSet(0);
+	manualStrokeEndMs=manual ? pb::time_ticks+double(pb::time_ticks_remainder)+1000.0*PullbackDelay : -1.0;
+	if (manual) StrikeRestingBall();
+	// Timers truncate deadlines to integer milliseconds. The collision itself
+	// uses the exact endpoint, even during the last fractional millisecond.
+	timer::set(manual ? PullbackDelay+.001f : PullbackDelay,this,ReleasedTimer);
+}
+
+void TPlunger::StrikeRestingBall()
+{
+	for (auto ball : PinballTable->BallList) {
+		if (!ball->ActiveFlag || !ball->AwaitingPlungerStrike || ball->PendingPlungerLanding ||
+		    ball->CollisionComp || ball->Speed >= .8f) continue;
+		// Gravity leaves a resting ball oscillating within solver tolerance
+		// of the shelf. Resolve that contact now, with the full released charge.
+		ray_type probe{};
+		probe.Origin=ball->Position;
+		probe.Direction={0.f,1.f};
+		probe.MinDistance=.002f;
+		probe.MaxDistance=std::max(.002f,.01f*ball->Radius);
+		for (auto edge : EdgeList) {
+			auto shelf=dynamic_cast<TLine*>(edge);
+			if (!shelf || !(shelf->CollisionGroup & ball->CollisionMask)) continue;
+			const float gap=shelf->FindCollisionDistance(probe);
+			if (gap>probe.MaxDistance) continue;
+			ball->WallContactOffset=0.f;
+			shelf->EdgeCollision(ball,gap);
+			return;
+		}
+	}
 }
 
 bool TPlunger::SetAnalogPull(float amount)
@@ -129,6 +180,7 @@ int TPlunger::Message(MessageCode code, float value)
 		if (!PullbackStartedFlag && (!pb::FullTiltMode || PinballTable->MultiballCount > 0 && !PinballTable->
 			TiltLockFlag))
 		{
+			timer::kill(ReleasedTimer);
 			PullbackStartedFlag = true;
 			Boost = 0.0;
 			Threshold = 1000000000.0;
@@ -166,7 +218,14 @@ int TPlunger::Message(MessageCode code, float value)
 	case MessageCode::PlungerLaunchBall:
 		PullbackStartedFlag = true;
 		Boost = MaxPullback;
-		Message(MessageCode::PlungerInputReleased, 0.0f);
+		ReleaseStroke(false);
+		break;
+	case MessageCode::PlungerInputReleased:
+		ReleaseStroke(!pb::FullTiltMode && !PinballTable->TiltLockFlag && !(PinballTable->Demo && PinballTable->Demo->ActiveFlag));
+		break;
+	case MessageCode::Resume:
+	case MessageCode::LooseFocus:
+		ReleaseStroke(false);
 		break;
 	case MessageCode::PlungerRelaunchBall:
 		SomeCounter++;
@@ -189,21 +248,6 @@ int TPlunger::Message(MessageCode code, float value)
 		ManualFeedPending = false;
 		SomeCounter = 0;
 		timer::kill(BallFeedTimer);
-		break;
-	case MessageCode::PlungerInputReleased:
-	case MessageCode::Resume:
-	case MessageCode::LooseFocus:
-		if (PullbackStartedFlag && !SomeCounter)
-		{
-			PullbackStartedFlag = false;
-			Threshold = 0.0;
-			if (PullbackTimer_)
-				timer::kill(PullbackTimer_);
-			PullbackTimer_ = 0;
-			loader::play_sound(SoundIndexP2, this, "TPlunger3");
-			SpriteSet(0);
-			timer::set(PullbackDelay, this, ReleasedTimer);
-		}
 		break;
 	case MessageCode::Reset:
 	{
