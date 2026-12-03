@@ -43,6 +43,7 @@ std::string pb::DatFileName, pb::BasePath;
 ImU32 pb::TextBoxColor;
 int pb::quickFlag = 0;
 TTextBox *pb::InfoTextBox, *pb::MissTextBox;
+SDL_Rect pb::BackglassRect{};
 
 
 int pb::init()
@@ -66,6 +67,7 @@ int pb::init()
 	gdrv::display_palette(plt);
 
 	auto backgroundBmp = record_table->GetBitmap(record_table->record_labeled("background"));
+	BackglassRect = {backgroundBmp->XPosition, backgroundBmp->YPosition, backgroundBmp->Width, backgroundBmp->Height};
 	auto cameraInfoId = record_table->record_labeled("camera_info") + fullscrn::GetResolution();
 	auto cameraInfo = (float*)record_table->field(cameraInfoId, FieldTypes::FloatArray);
 

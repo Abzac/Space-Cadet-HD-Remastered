@@ -57,6 +57,7 @@ public:
 	static ImU32 TextBoxColor;
 	static int quickFlag;
 	static TTextBox *InfoTextBox, *MissTextBox;
+	static SDL_Rect BackglassRect;
 
 	static int init();
 	static int uninit();

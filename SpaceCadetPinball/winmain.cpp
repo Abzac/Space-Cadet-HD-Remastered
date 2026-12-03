@@ -656,16 +656,15 @@ void winmain::RenderFrame(float decorTime)
 void winmain::RenderUi()
 {
 	gdrv::grtext_draw_ttext_in_box();
-	auto panel = pb::MissTextBox;
-	if (panel && !pb::FullTiltMode && !GameMenu::IsOpen())
+	if (pb::MissTextBox && !pb::FullTiltMode && !GameMenu::IsOpen())
 	{
-		// The original Windows cabinet ends ten native pixels above the bottom
-		// of the framebuffer. The strip below its metal bezel belongs to the hints.
-		const int bottom = render::vscreen->Height;
-		const int left=pb::MainTable->Width;
-		const auto strip = fullscrn::GetScreenRectFromPinballRect({left,bottom-10,panel->OffsetX+panel->Width-left,10});
+		const auto& bezel = pb::BackglassRect;
+		const int bottom = bezel.y + bezel.h;
+		constexpr int inset = 1; // One cabinet pixel inside each outer edge.
+		const auto strip = fullscrn::GetScreenRectFromPinballRect(
+			{bezel.x + inset, bottom, bezel.w - 2*inset, render::vscreen->Height - bottom});
 		const auto scale = ImGui::GetIO().DisplayFramebufferScale;
-		if (strip.h > 0 && scale.x > 0.f && scale.y > 0.f)
+		if (strip.w > 0 && strip.h > 0 && scale.x > 0.f && scale.y > 0.f)
 		{
 			auto font = ImGui::GetFont();
 			const auto bound=[](GameBindings action, SDL_Keycode key) {
@@ -673,21 +672,31 @@ void winmain::RenderUi()
 				return std::find(std::begin(slots),std::end(slots),GameInput{InputTypes::Keyboard,key})!=std::end(slots);
 			};
 			const bool m=bound(GameBindings::ToggleMusic,SDLK_m), s=bound(GameBindings::ToggleSounds,SDLK_s);
-			std::string text=wording("F1 Помощь   Esc Меню   F4/F7 Экран","F1 Help   Esc Menu   F4/F7 Display");
-			if (m && s) text+=wording("   M/S — Музыка/Звук","   M/S — Music/Sound");
-			else if (m) text+=wording("   M — Музыка","   M — Music");
-			else if (s) text+=wording("   S — Звук","   S — Sound");
-			const auto hint=text.c_str();
-			const float width = strip.w / scale.x;
-			const float height = strip.h / scale.y;
-			const float natural = font->CalcTextSizeA(1.f, FLT_MAX, 0.f, hint).x;
-			const float size = std::min(height * .98f, (width - 2.f) / natural);
-			const auto right = (strip.x + strip.w) / scale.x;
-			const auto top = strip.y / scale.y;
+			const char* hints[] = {wording("F1 Помощь", "F1 Help"), wording("Esc Меню", "Esc Menu"),
+			                       wording("F4/F7 Экран", "F4/F7 Display"), nullptr};
+			if (m && s) hints[3] = wording("M/S — Музыка/Звук", "M/S — Music/Sound");
+			else if (m) hints[3] = wording("M — Музыка", "M — Music");
+			else if (s) hints[3] = wording("S — Звук", "S — Sound");
+			const int count = hints[3] ? 4 : 3;
+			float widths[4]{}, total = 0.f;
+			for (int i = 0; i < count; ++i)
+			{
+				widths[i] = font->CalcTextSizeA(1.f, FLT_MAX, 0.f, hints[i]).x;
+				total += widths[i];
+			}
+			const float width = strip.w / scale.x, height = strip.h / scale.y;
+			const float minGap = font->CalcTextSizeA(1.f, FLT_MAX, 0.f, "  ").x;
+			const float size = std::min(height * .98f, width / (total + (count - 1) * minGap));
+			const float gap = (width - size * total) / (count - 1);
+			const float left = strip.x / scale.x, top = strip.y / scale.y;
+			float x = left;
 			auto draw = ImGui::GetBackgroundDrawList();
-			draw->PushClipRect({strip.x / scale.x, top}, {right, top + height}, true);
-			draw->AddText(font, size, {floorf(right - natural * size), top + (height - size) * .5f},
-			              IM_COL32(181, 193, 206, 235), hint);
+			draw->PushClipRect({left, top}, {left + width, top + height}, true);
+			for (int i = 0; i < count; ++i)
+			{
+				draw->AddText(font, size, {x, top + (height - size) * .5f}, IM_COL32(181, 193, 206, 235), hints[i]);
+				x += size * widths[i] + gap;
+			}
 			draw->PopClipRect();
 		}
 	}

@@ -45,16 +45,22 @@ bool awaiting(FILE* report,const std::string& prefix,Capture capture)
     SDL_GetWindowSize(winmain::MainWindow,&initialWidth,&initialHeight);
     const std::string language=options::Options.Language.V;
     bool ok=true;
-    for (int width : {600,900,1200})
+    for (int width : {600,900,1200,2560})
     {
-        winmain::SetWindowSize(width);
+        if (width==2560) {
+            // Exercise a letterboxed 1440p framebuffer on a headless display.
+            if (strcmp(SDL_GetCurrentVideoDriver(),"dummy")!=0) continue;
+            SDL_SetWindowSize(winmain::MainWindow,width,1440);
+        }
+        else winmain::SetWindowSize(width);
         for (const char* locale : {"ru","en"})
         {
             GameMenu::SetLanguage(locale);
             const std::string label=std::string("cabinet61-")+locale+"-"+std::to_string(width);
             capture("",false); // refresh SDL framebuffer and font-size state
             auto frame=capture(prefix+label+".bmp",true);
-            ok &= frame.saved && frame.width>0;
+            ok &= frame.saved && frame.width>0 && frame.hintsAligned;
+            if (width==2560) ok &= frame.width==width && frame.height==1440;
             if (HdrOutput::Active())
             {
                 fprintf(report,"%s, %d x %d:\n",label.c_str(),frame.width,frame.height);

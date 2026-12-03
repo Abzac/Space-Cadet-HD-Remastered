@@ -65,6 +65,7 @@ namespace
         int countdownLensPixels = 0;
         int litPixels = 0;
         int hintPixels = 0;
+        bool hintsAligned = false;
         float displayGreenOverBlue[3]{};
         int width = 0, height = 0;
         bool saved = false;
@@ -105,15 +106,19 @@ namespace
             auto info=pb::InfoTextBox, mission=pb::MissTextBox;
             auto score=pb::MainTable->CurScoreStruct;
             const SDL_Rect bounds{0,0,surface->w,surface->h};
+            const auto& bezel=pb::BackglassRect;
+            const auto outer=fullscrn::GetScreenRectFromPinballRect(bezel);
+            const int below=bezel.y+bezel.h+1;
             const SDL_Rect apertures[]={{score->OffsetX,score->OffsetY,score->Width,score->Height},
                 {info->OffsetX,info->OffsetY,info->Width,info->Height},
                 {mission->OffsetX,mission->OffsetY,mission->Width,mission->Height},
-                {mission->OffsetX,render::vscreen->Height-9,mission->Width,9}};
+                {bezel.x-12,below,bezel.w+24,render::vscreen->Height-below}};
             for (int i=0;i<4;++i)
             {
                 auto box=fullscrn::GetScreenRectFromPinballRect(apertures[i]);
                 if (!SDL_IntersectRect(&bounds,&box,&box)) continue;
                 unsigned green=0,blue=0;
+                int firstInk=box.x+box.w,lastInk=-1;
                 for (int y=box.y;y<box.y+box.h;++y)
                 {
                     auto row=reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(surface->pixels)+y*surface->pitch);
@@ -121,11 +126,22 @@ namespace
                     {
                         const Uint32 rgb=row[x];
                         const int r=(rgb>>16)&255,g=(rgb>>8)&255,b=rgb&255;
-                        if (i==3) { if (r>28 && g>28 && b>28) ++result.hintPixels; }
+                        if (i==3) {
+                            if (r>28 && g>28 && b>28) {
+                                ++result.hintPixels;
+                                firstInk=std::min(firstInk,x);
+                                lastInk=std::max(lastInk,x);
+                            }
+                        }
                         else if (b>40 && b>1.14*g && b>1.24*r) { green+=g; blue+=b; }
                     }
                 }
                 if (i<3 && blue) result.displayGreenOverBlue[i]=float(green)/blue;
+                if (i==3) {
+                    const int tolerance=std::max(3,int(std::ceil(4.f*outer.w/bezel.w)));
+                    result.hintsAligned=firstInk>=outer.x && firstInk<=outer.x+tolerance &&
+                        lastInk<outer.x+outer.w && lastInk>=outer.x+outer.w-1-tolerance;
+                }
             }
             // Ignore window chrome and scoreboard text in comparisons.
             for (int y = surface->h / 8; y < surface->h * 7 / 8; y += 2)
@@ -748,7 +764,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     // release can miss the ball during the stock 25 ms plunger strike window.
     step(360);
     check("a fed ball gets the launch light rhythm",starStripChecks63::deployment(report,prefix,true));
-    check("cabinet message and numeric lenses across three window sizes",
+    check("cabinet displays and left-aligned shortcut legend in English and Russian across window sizes",
           matrixChecks61::awaiting(report,prefix,[&](const std::string& f,bool hdr){return capture(f,drawUi,hdr);}));
     const auto startY = ball->Position.Y;
     GameMenu::SetLanguage("en");
@@ -902,6 +918,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::finishResumeCountdown();
     inputChecks::tap(SDLK_F4);
     const bool fullscreen = (SDL_GetWindowFlags(winmain::MainWindow) & SDL_WINDOW_FULLSCREEN) != 0;
+    const auto fullscreenLanguage=options::Options.Language.V;
+    for (const char* locale : {"ru","en"}) {
+        GameMenu::SetLanguage(locale);
+        const auto shot=capture(prefix+"shortcuts-fullscreen-"+locale+".bmp",drawUi,false);
+        check((std::string("fullscreen shortcut legend fits the metal bezel in ")+locale).c_str(),
+              fullscreen && shot.saved && shot.hintsAligned);
+    }
+    GameMenu::SetLanguage(fullscreenLanguage.c_str());
     if (nativeHdr)
     {
         auto full = capture("", drawUi, true);
