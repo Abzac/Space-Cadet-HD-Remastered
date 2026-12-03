@@ -62,12 +62,12 @@ inline Event field(float seconds)
 }
 inline Event display(float seconds) { return event(seconds,0x543aa51bu,7.f); }
 
-// Six physical emitters on the Windows backglass, in native table coordinates.
-// An unlit site simply misses the event, even if a neighbouring glyph is lit.
+// The numeric counters keep their original three physical contact locations
+// and timing. In the other slots only the text panels participate.
 struct Site { int x,y; };
-inline Site displaySite(uint32_t seed)
+inline Site counterSite(uint32_t seed)
 {
-    constexpr Site sites[]={{407,248},{433,312},{425,336},{561,202},{561,155},{409,208}};
+    constexpr Site sites[]={{-1,-1},{-1,-1},{-1,-1},{561,202},{561,155},{409,208}};
     return sites[(seed>>12)%6];
 }
 }

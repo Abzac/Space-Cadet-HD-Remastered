@@ -390,6 +390,28 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                         passed &= capture(file,drawUi,false,false,nullptr,false,t).saved;
                     }
                 }
+                // Compare actual pixels at a text burst, with the counters
+                // quiet. Keep the table and caption frozen for each pair.
+                float burst=0.f;
+                for (int f=0;f<120*60;++f) {
+                    const auto e=cabinetWear::display(f/60.f);
+                    if (e.loss>.5f && cabinetWear::counterSite(e.seed).x<0) {
+                        burst=f/60.f;
+                        break;
+                    }
+                }
+                passed &= burst>0.f;
+                pb::InfoTextBox->Clear();
+                for (const auto message : {Msg::STRING136,Msg::STRING151,Msg::STRING205}) {
+                    pb::MissTextBox->Clear();
+                    pb::MissTextBox->Display(message,-1.f);
+                    const auto stem=prefix+lang+"-density-"+std::to_string(int(message));
+                    for (int strength : {0,amount}) {
+                        options::Options.CabinetWearAmount=strength;
+                        passed &= capture(stem+(strength?"-lit.bmp":"-ref.bmp"),drawUi,false,false,nullptr,false,burst).saved;
+                    }
+                    passed &= capture(stem+"-quiet.bmp",drawUi,false,false,nullptr,false,burst+.35f).saved;
+                }
             }
             for (auto part:pb::MainTable->ComponentList)
                 if (auto light=dynamic_cast<TLight*>(part))

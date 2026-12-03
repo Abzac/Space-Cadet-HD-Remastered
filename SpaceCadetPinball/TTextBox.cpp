@@ -145,19 +145,18 @@ void TTextBox::Display(const CabinetText& text, float time, bool lowPriority)
 	}
 }
 
-void TTextBox::DrawImGui()
+int TTextBox::DrawImGui(int availableWearDots)
 {
 	if (!CurrentMessage)
-		return;
+		return 0;
 	if (CabinetDisplay::SupportsLanguage())
 	{
 		SDL_Rect aperture = fullscrn::GetScreenRectFromPinballRect({OffsetX, OffsetY, Width, Height});
-		displayPanel.Draw(winmain::Renderer, aperture, Width, Height, CurrentMessage->Text,
-			CurrentMessage->Time < 0 ? -1 : CurrentMessage->EndTicks,{OffsetX,OffsetY});
-		return;
+		return displayPanel.Draw(winmain::Renderer, aperture, Width, Height, CurrentMessage->Text,
+			CurrentMessage->Time < 0 ? -1 : CurrentMessage->EndTicks,{OffsetX,OffsetY},availableWearDots);
 	}
 	if (Font)
-		return;
+		return 0;
 
 	char windowName[64];
 	SDL_Rect rect;
@@ -190,6 +189,7 @@ void TTextBox::DrawImGui()
 		ImGui::PopStyleColor();
 	}
 	ImGui::End();
+	return 0;
 }
 
 void TTextBox::Draw()

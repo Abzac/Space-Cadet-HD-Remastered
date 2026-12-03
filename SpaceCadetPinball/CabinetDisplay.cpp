@@ -444,30 +444,49 @@ namespace
         return texture;
     }
 
-    // Address the glass, in native table coordinates. A replacement character,
-    // a new page or a resized window still uses the same physical emitters.
-    void shadeDiodes(const std::vector<SDL_Point>& sites, SDL_Point origin, SDL_Rect rect, int width, int height)
+    void shadeDiodes(const SDL_Point* sites, int count, float loss, SDL_Rect rect, int width, int height)
     {
         const auto scale=ImGui::GetIO().DisplayFramebufferScale;
         if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
         const float left=rect.x/scale.x, top=rect.y/scale.y;
         const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
         const float amount = options::Options.CabinetWearAmount.V / 100.f;
-        const auto event=cabinetWear::display(winmain::CabinetWearTime);
-        if (amount<=0.f || event.loss<=0.f) return;
-        const auto site=cabinetWear::displaySite(event.seed);
-        if (site.x<origin.x || site.x>=origin.x+width || site.y<origin.y || site.y>=origin.y+height) return;
+        const int shade=int(std::lround(255.f*.78f*loss*amount));
         auto draw=ImGui::GetBackgroundDrawList();
         draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
-        for (const auto& p:sites) {
-            if (origin.x+p.x!=site.x || origin.y+p.y!=site.y) continue;
-            const int shade=int(std::lround(255.f*.78f*event.loss*amount));
+        for (int i=0;i<count;++i) {
+            const auto& p=sites[i];
             // Cover one diode (two native pixels), including its coloured shoulder.
             draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
                                 {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));
-            break;
         }
         draw->PopClipRect();
+    }
+
+    int shadeTextDiodes(const std::vector<SDL_Point>& lit, SDL_Point origin, SDL_Rect rect,
+                        int width, int height, int available)
+    {
+        const auto event = cabinetWear::display(winmain::CabinetWearTime);
+        if (lit.empty() || available <= 0 || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || event.loss <= 0.f) return 0;
+        const int count = std::min(available, 1 + static_cast<int>(lit.size()/90));
+        SDL_Point selected[CabinetDisplay::MaxWearDots];
+        // The sites are in reading order. Pick one lit diode per section so the
+        // brief dips are spread over the words, including on multiline pages.
+        for (int i = 0; i < count; ++i) {
+            const size_t first = lit.size()*i/count, end = lit.size()*(i+1)/count;
+            uint32_t best = UINT32_MAX;
+            for (size_t j = first; j < end; ++j) {
+                const auto p = lit[j];
+                const uint32_t address = uint32_t(origin.y+p.y)*65536u + uint32_t(origin.x+p.x);
+                const uint32_t wear = cabinetWear::mix(address);
+                // A fixed subset of physical emitters is more prone to wear.
+                // The event seed chooses among them once for the whole burst.
+                const uint32_t rank = (wear & 0xe0000000u) | (cabinetWear::mix(wear ^ event.seed) >> 3);
+                if (rank <= best) { best = rank; selected[i] = p; }
+            }
+        }
+        shadeDiodes(selected,count,event.loss,rect,width,height);
+        return count;
     }
 }
 
@@ -530,16 +549,16 @@ void CabinetDisplay::BeginMessage(int ticks)
     pageDwellMs=0;
 }
 
-void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth, int nativeHeight,
-                          const char* text, int endTicks, SDL_Point panelOrigin)
+int CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth, int nativeHeight,
+                         const char* text, int endTicks, SDL_Point panelOrigin, int availableWearDots)
 {
-    if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return;
+    if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return 0;
 
     const bool russianText = translations::GetCurrentLanguage()->Language == Lang::Russian;
     if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight)
     {
         auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, russianText, pages, pageSites);
-        if (!replacement) return;
+        if (!replacement) return 0;
         if (cachedText != text) BeginMessage(pb::time_ticks);
         if (texture) SDL_DestroyTexture(texture);
         texture = replacement;
@@ -548,7 +567,7 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
         width = nativeWidth; height = nativeHeight;
     }
     const ImVec2 scale = ImGui::GetIO().DisplayFramebufferScale;
-    if (scale.x <= 0 || scale.y <= 0) return;
+    if (scale.x <= 0 || scale.y <= 0) return 0;
     const int elapsed=std::max(0, pb::time_ticks-startTicks);
     if (!pageDwellMs)
     {
@@ -568,31 +587,34 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
     const float bottom=float(page*stride+pageGuard+height)/(pages*stride);
     ImGui::GetBackgroundDrawList()->AddImage(texture, ImVec2(rect.x / scale.x, rect.y / scale.y),
         ImVec2((rect.x + rect.w) / scale.x, (rect.y + rect.h) / scale.y), {0,top}, {1,bottom});
-    shadeDiodes(pageSites[page],panelOrigin,rect,width,height);
+    return shadeTextDiodes(pageSites[page],panelOrigin,rect,width,height,availableWearDots);
 }
 
-void CabinetDisplay::DrawCounterWear()
+int CabinetDisplay::DrawCounterWear()
 {
     const auto table=pb::MainTable;
-    if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V ||
-        cabinetWear::display(winmain::CabinetWearTime).loss<=0.f) return;
-    std::vector<SDL_Point> sites;
+    const auto event = cabinetWear::display(winmain::CabinetWearTime);
+    if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || event.loss<=0.f) return 0;
+    const auto site = cabinetWear::counterSite(event.seed);
+    if (site.x<0) return 0;
     for (const auto counter:{table->CurScoreStruct,table->ScoreBallcount,table->ScorePlayerNumber1}) {
         if (!counter || counter->Score<0 || counter->Score>1000000000) continue;
-        sites.clear();
+        const SDL_Point point{site.x-counter->OffsetX,site.y-counter->OffsetY};
+        if (point.x<0 || point.x>=counter->Width || point.y<0 || point.y>=counter->Height) continue;
         const auto digits=std::to_string(counter->Score);
         int x=counter->Width;
         for (auto it=digits.rbegin();it!=digits.rend();++it) {
             const auto bmp=counter->CharBmp[*it-'0'];
             if (!bmp || !bmp->IndexedBmpPtr) break;
             x-=bmp->Width;
-            for (int y=0;y<bmp->Height;++y) {
-                const auto row=bmp->IndexedBmpPtr+(bmp->Height-1-y)*bmp->IndexedStride;
-                for (int col=0;col<bmp->Width;++col)
-                    if (row[col]==100) sites.push_back({x+col,y});
-            }
+            const int column=point.x-x;
+            if (column<0 || column>=bmp->Width || point.y>=bmp->Height) continue;
+            const auto row=bmp->IndexedBmpPtr+(bmp->Height-1-point.y)*bmp->IndexedStride;
+            if (row[column]!=100) break;
+            const auto rect=fullscrn::GetScreenRectFromPinballRect({counter->OffsetX,counter->OffsetY,counter->Width,counter->Height});
+            shadeDiodes(&point,1,event.loss,rect,counter->Width,counter->Height);
+            return 1;
         }
-        const auto rect=fullscrn::GetScreenRectFromPinballRect({counter->OffsetX,counter->OffsetY,counter->Width,counter->Height});
-        shadeDiodes(sites,{counter->OffsetX,counter->OffsetY},rect,counter->Width,counter->Height);
     }
+    return 0;
 }

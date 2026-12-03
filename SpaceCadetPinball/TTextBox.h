@@ -23,7 +23,7 @@ public:
 	int Message(MessageCode code, float value) override;
 	void Clear(bool lowPriorityOnly = false);
 	void Display(const CabinetText& text, float time, bool lowPriority = false);
-	void DrawImGui();
+	int DrawImGui(int availableWearDots);
 
 private:
     CabinetDisplay displayPanel;

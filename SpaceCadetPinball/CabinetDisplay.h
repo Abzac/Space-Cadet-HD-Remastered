@@ -10,9 +10,10 @@ class CabinetDisplay
 {
 public:
     ~CabinetDisplay();
-    void Draw(SDL_Renderer* renderer, SDL_Rect aperture, int nativeWidth, int nativeHeight,
-              const char* text, int endTicks, SDL_Point panelOrigin);
-    static void DrawCounterWear();
+    int Draw(SDL_Renderer* renderer, SDL_Rect aperture, int nativeWidth, int nativeHeight,
+             const char* text, int endTicks, SDL_Point panelOrigin, int availableWearDots);
+    static int DrawCounterWear();
+    static constexpr int MaxWearDots = 4;
     void BeginMessage(int ticks);
     static bool SupportsLanguage();
     static bool ExportFontSamples(const std::string& path);

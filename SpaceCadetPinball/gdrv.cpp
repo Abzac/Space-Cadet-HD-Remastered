@@ -278,12 +278,17 @@ void gdrv::ScrollBitmapHorizontal(gdrv_bitmap8* bmp, int xStart)
 
 void gdrv::grtext_draw_ttext_in_box()
 {
-	CabinetDisplay::DrawCounterWear();
+	int remainingWearDots = CabinetDisplay::MaxWearDots - CabinetDisplay::DrawCounterWear();
 	for (const auto textBox : { pb::InfoTextBox, pb::MissTextBox })
 	{
 		if (textBox)
 		{
-			textBox->DrawImGui();
+			// Share the four visible contacts between counters and text. Leave
+			// room for the mission message even during a lengthy status notice.
+			int available = remainingWearDots;
+			if (textBox == pb::InfoTextBox && pb::MissTextBox && pb::MissTextBox->CurrentMessage)
+				available = std::min(available, 2);
+			remainingWearDots -= textBox->DrawImGui(available);
 		}
 	}
 }
