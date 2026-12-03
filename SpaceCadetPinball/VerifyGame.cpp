@@ -197,7 +197,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             check("stereo mixer opened",false); fclose(report); return false;
         }
         if (const char* demo=SDL_getenv("SPACECADET_RECORD_IMPACTS")) {
-            check("recorded game impacts",surfaceChecks::listen(prefix+"impacts.f32",hz,std::string(demo)=="stereo"));
+            const std::string mode(demo);
+            check("recorded game impacts",surfaceChecks::listen(prefix+"impacts.f32",hz,mode!="dry",mode=="stereo"));
             return fclose(report)==0 && passed;
         }
         check("one quiet right-side click on each fresh landing",surfaceChecks::plungerLanding(report));

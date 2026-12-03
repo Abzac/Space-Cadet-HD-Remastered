@@ -6,6 +6,7 @@
 #include "options.h"
 #include "pb.h"
 #include "TBall.h"
+#include "TFlipper.h"
 #include "TPinballTable.h"
 #include <set>
 
@@ -71,8 +72,13 @@ inline bool checkPosition(FILE* out, int hz)
 	const auto frontLeft = capture(.2f,.3f), frontRight = capture(.8f,.3f);
 	const auto rearLeft = capture(.2f,-.3f), rearRight = capture(.8f,-.3f);
 	const auto center = capture(.5f,.3f), far = capture(.5f,1.f);
+	const auto leftBat = capture(pb::MainTable->FlipperL->get_coordinates().X,.3f);
+	const auto rightBat = capture(pb::MainTable->FlipperR->get_coordinates().X,.3f);
 	const auto dry = capture(.05f,.3f,false);
 	auto near = [](float a, float b){ return std::abs(a-b) < .002f; };
+	const bool batBalance = leftBat.X>leftBat.Y*4 && rightBat.Y>rightBat.X*4 &&
+		near(std::hypot(leftBat.X,leftBat.Y),.25f) && near(std::hypot(rightBat.X,rightBat.Y),.25f);
+	fprintf(out,"Actual flipper pivots: left L/R %.4f/%.4f, right L/R %.4f/%.4f.\n",leftBat.X,leftBat.Y,rightBat.X,rightBat.Y);
 	const bool mirrored = near(frontLeft.X,frontRight.Y) && near(frontLeft.Y,frontRight.X) &&
 		frontLeft.X > frontLeft.Y * 4.f && frontRight.Y > frontRight.X * 4.f;
 	const bool depth = near(frontLeft.X,rearLeft.X) && near(frontLeft.Y,rearLeft.Y) &&
@@ -83,7 +89,7 @@ inline bool checkPosition(FILE* out, int hz)
 	Mix_HaltChannel(0);
 	Mix_FreeChunk(tone);
 	options::Options.SoundStereo = oldStereo;
-	return mirrored && depth && near(dry.X,.25f) && near(dry.Y,.25f);
+	return mirrored && depth && batBalance && near(dry.X,.25f) && near(dry.Y,.25f);
 }
 
 inline bool checkRelease(FILE* out, int hz)

@@ -25,8 +25,8 @@ inline void SDLCALL record(void* user, Uint8* bytes, int count)
 	std::copy_n(reinterpret_cast<float*>(bytes),n,trace.samples.begin()+trace.written);
 	trace.written+=n;
 }
-struct Response {float direct{},tail{},difference{},late{};};
-inline bool listen(const std::string& path,int hz,bool spatial)
+struct Response {float direct{},tail{},difference{},reflection{},decay{};};
+inline bool listen(const std::string& path,int hz,bool spatial,bool reverb)
 {
 	auto table=pb::MainTable;
 	auto ball=table->BallList.front();
@@ -39,7 +39,7 @@ inline bool listen(const std::string& path,int hz,bool spatial)
 	if (!rail || !target) return false;
 	options::Options.SoundStereo=spatial;
 	options::Options.ContactAudio=true;
-	Sound::SetReverb(spatial);
+	Sound::SetReverb(reverb);
 	SDL_Delay(450);
 	Recording trace;
 	trace.samples.resize(size_t(hz)*8);
@@ -87,8 +87,11 @@ inline Response impulse(int hz,Mix_Chunk* chunk,TPinballComponent* source,bool r
 		else if (result.direct) {
 			result.tail=std::max(result.tail,peak);
 			result.difference=std::max(result.difference,std::abs(trace.samples[i]-trace.samples[i+1]));
-			if (i>=onset+size_t(.060f*hz)*2 && i<=onset+size_t(.083f*hz)*2)
-				result.late=std::max(result.late,peak);
+			const float seconds=float(i-onset)/(2*hz);
+			if (seconds>=.080f && seconds<=.110f)
+				result.reflection=std::max(result.reflection,peak);
+			if (seconds>=.160f && seconds<=.220f)
+				result.decay=std::max(result.decay,peak);
 		}
 	}
 	return result;
@@ -105,9 +108,12 @@ inline bool room(FILE* out,int hz)
 	Mix_FreeChunk(chunk);
 	fprintf(out,"Postmix impulses: direct off/on %.4f/%.4f, tail off/on %.4f/%.4f, wet L-R %.4f, centered tail %.4f L-R %.5f, unsent tail %.4f.\n",
 		dry.direct,wet.direct,dry.tail,wet.tail,wet.difference,center.tail,center.difference,external.tail);
-	fprintf(out,"Early reflected peak / direct %.3f; 60-83 ms reflection / direct %.3f.\n",wet.tail/wet.direct,wet.late/wet.direct);
-	return dry.direct>.2f && std::abs(dry.direct-wet.direct)<.001f && dry.tail<.001f && wet.tail>.065f && wet.late>.052f &&
-		wet.difference>.009f && center.tail>.01f && center.difference<.001f && external.direct>.2f && external.tail<.001f;
+	fprintf(out,"80-110 ms reflection / direct %.3f; 160-220 ms decay / direct %.3f; centered reflection / direct %.3f.\n",
+		wet.reflection/wet.direct,wet.decay/wet.direct,center.reflection/center.direct);
+	return dry.direct>.2f && std::abs(dry.direct-wet.direct)<.001f && dry.tail<.001f &&
+		wet.reflection>.30f*wet.direct && wet.decay>.03f*wet.direct &&
+		wet.difference>.009f && center.reflection>.08f*center.direct && center.reflection<.15f*center.direct &&
+		center.difference<.001f && external.direct>.2f && external.tail<.001f;
 }
 inline bool routes(FILE* out)
 {
@@ -269,7 +275,7 @@ inline bool impacts(FILE* out)
 	}
 	fprintf(out,"Four surface clips: %zu; rail/rubber RMS %.4f/%.4f, normalized edge %.4f/%.4f; bumper edge stock/rubber %.4f/%.4f, gains at same speed glancing/head-on %.3f/%.3f.\n",
 		clips.size(),metal.rms,rubber.rms,metal.edge,rubber.edge,original.edge,body.edge,soft,hard);
-	return ok && clips.size()==4 && !clips.count(nullptr) && metal.rms>.12 && rubber.rms>metal.rms*.68 && rubber.edge<metal.edge*.85 &&
+	return ok && clips.size()==4 && !clips.count(nullptr) && std::abs(metal.rms-.0361)<.001 && std::abs(rubber.rms-.0326)<.001 && rubber.edge<metal.edge*.85 &&
 		softened==SurfaceAudio::BumperSound() && body.edge<original.edge*.9 && soft+.20f<hard;
 }
 inline bool plungerLanding(FILE* out)

@@ -85,15 +85,8 @@ void SurfaceAudio::Init()
 	int rate=0;
 	const auto tap=readSource("SOUND111.WAV",rate);
 	if (!tap.empty())
-		for (auto m:{Material::Board,Material::Post,Material::Rail,Material::Rubber}) {
-			auto tone=materialTone(tap,rate,m);
-			float peak=0.f;
-			for (float x:tone) peak=std::max(peak,std::abs(x));
-			// SOUND111's attack sits about 20 dB below the target chime.
-			const float trim=std::min(4.f,.94f/std::max(.001f,peak));
-			for (float& x:tone) x*=trim;
-			clips[static_cast<size_t>(m)]=loadMono(tone,rate);
-		}
+		for (auto m:{Material::Board,Material::Post,Material::Rail,Material::Rubber})
+			clips[static_cast<size_t>(m)]=loadMono(materialTone(tap,rate,m),rate);
 	auto pop=readSource("SOUND12.WAV",rate);
 	if (!pop.empty()) {
 		// Keep the pop mechanism audible above the softer rubber strike.

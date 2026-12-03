@@ -10,7 +10,7 @@ class TableReverb
 {
 	std::vector<float> history, left, right, sends;
 	size_t p{}, l{}, r{};
-	int tap[6]{}, remaining{}, tail{};
+	int tap[8]{}, remaining{}, tail{};
 	float lowL{},lowR{},alpha{};
 	bool fed{};
 public:
@@ -19,8 +19,9 @@ public:
 		const auto frames=[hz](float seconds){return std::max(1,int(std::lround(hz*seconds)));};
 		tap[0]=frames(.0073f); tap[1]=frames(.0127f);
 		tap[2]=frames(.0181f); tap[3]=frames(.0229f);
-		tap[4]=frames(.064f); tap[5]=frames(.079f);
-		history.assign(tap[5]+1,0.f);
+		tap[4]=frames(.084f); tap[5]=frames(.103f);
+		tap[6]=frames(.147f); tap[7]=frames(.173f);
+		history.assign(tap[7]+1,0.f);
 		left.assign(frames(.0277f),0.f); right.assign(frames(.0331f),0.f);
 		sends.assign(8192,0.f); // SDL requests 1024 device frames.
 		tail=frames(.42f);
@@ -51,15 +52,15 @@ public:
 			const float earlyL=.115f*past(0)+.064f*past(2);
 			const float earlyR=.105f*past(1)+.070f*past(3);
 			lowL+=alpha*(left[l]-lowL); lowR+=alpha*(right[r]-lowR);
-			left[l]=earlyL+.31f*lowR+.14f*lowL;
-			right[r]=earlyR+.33f*lowL-.12f*lowR;
+			const float backL=past(4), backR=past(5);
+			// Diffuse the later arrivals through the damped delay lines.
+			left[l]=earlyL+.31f*lowR+.14f*lowL+.16f*past(6);
+			right[r]=earlyR+.33f*lowL-.12f*lowR+.17f*past(7);
 			float wetL=earlyL+.63f*lowL+.23f*lowR, wetR=earlyR+.62f*lowR+.23f*lowL;
-			if (centered) wetL=wetR=(wetL+wetR)*.5f;
+			if (centered) wetL=wetR=(wetL+wetR)*.5f+.09f*backL+.055f*backR;
 			else {
-				// A short audible reflection after the attack of a metal tap.
-				// The longer electronic announcements keep their original room.
-				wetL=2.5f*wetL+.23f*past(4)+.065f*past(5);
-				wetR=2.5f*wetR+.19f*past(5)+.055f*past(4);
+				wetL=2.5f*wetL+.54f*backL+.15f*backR;
+				wetR=2.5f*wetR+.15f*backL+.51f*backR;
 			}
 			add(stereo[2*i],wetL);
 			add(stereo[2*i+1],wetR);
