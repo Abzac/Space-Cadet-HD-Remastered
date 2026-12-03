@@ -29,6 +29,9 @@ private:
 	std::vector<Turn> pending;
 	int visualStart{}, visualPhase{};
 	int restartPhase{-1}; // Starting pose if the last paddle settled beyond its DAT switch position.
+	// An extra visual turn after a strike decays to an exact atlas revolution.
+	int kickStart{}, kickDuration{}, kickFrom{}, kickTravel{};
+	int KickOffset() const;
 	void CancelTurns();
 };
 

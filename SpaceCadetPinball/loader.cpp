@@ -332,11 +332,13 @@ int loader::material(int groupIndex, visualStruct* visual)
 	return 0;
 }
 
-float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info)
+float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice)
 {
+	if (voice) *voice = 0;
 	if (soundIndex <= 0)
 		return 0.0;
-	Sound::PlaySound(sound_list[soundIndex].WavePtr, soundSource, info);
+	const auto started = Sound::PlaySound(sound_list[soundIndex].WavePtr, soundSource, info);
+	if (voice) *voice = started;
 	return sound_list[soundIndex].Duration;
 }
 

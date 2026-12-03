@@ -463,7 +463,7 @@ int TPinballTable::Message(MessageCode code, float value)
 			MultiballFlag = true;
 			JackpotScore = 500000;
 		}
-		midi::play_track(MidiTracks::Track1, true);
+		midi::play_track(MidiTracks::Track1, pb::FullTiltMode);
 		break;
 	case MessageCode::PlungerRelaunchBall:
 		if (ReplayTimer)

@@ -6,6 +6,7 @@
 #include "control.h"
 #include "loader.h"
 #include "maths.h"
+#include "midi.h"
 #include "pb.h"
 #include "render.h"
 #include "TBall.h"
@@ -141,7 +142,11 @@ int TPlunger::Message(MessageCode code, float value)
 				assertm(ball, "Failure to create ball in plunger");
 				PinballTable->MultiballCount++;
 				ManualFeedPending = false;
-				if (ball) ball->AwaitingPlungerStrike = true;
+				if (ball)
+				{
+					ball->AwaitingPlungerStrike = true;
+					midi::FirstBallFed(feedVoice);
+				}
 				PinballTable->BallInDrainFlag = 0;
 				pb::tilt_no_more();
 			}
@@ -149,7 +154,7 @@ int TPlunger::Message(MessageCode code, float value)
 		}
 	case MessageCode::PlungerStartFeedTimer:
 		ManualFeedPending = timer::set(0.95999998f, this, BallFeedTimer) != 0;
-		loader::play_sound(SoundIndexP1, this, "TPlunger2");
+		loader::play_sound(SoundIndexP1, this, "TPlunger2", &feedVoice);
 		break;
 	case MessageCode::PlungerLaunchBall:
 		PullbackStartedFlag = true;
@@ -159,7 +164,7 @@ int TPlunger::Message(MessageCode code, float value)
 	case MessageCode::PlungerRelaunchBall:
 		SomeCounter++;
 		timer::set(value, this, BallFeedTimer);
-		loader::play_sound(SoundIndexP1, this, "TPlunger2_1");
+		loader::play_sound(SoundIndexP1, this, "TPlunger2_1", &feedVoice);
 		PullbackStartedFlag = true;
 		PullbackTimer(0, this);
 		break;

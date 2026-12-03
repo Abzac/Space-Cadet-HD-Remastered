@@ -4,6 +4,7 @@
 
 #include "pb.h"
 #include "options.h"
+#include "Sound.h"
 
 
 std::vector<Mix_Music*> midi::LoadedTracks{};
@@ -11,6 +12,9 @@ Mix_Music* midi::track1, * midi::track2, * midi::track3;
 Mix_Music* midi::themes[BankCount]{};
 namespace
 {
+	enum class Opening { AwaitingBall, AwaitingSound, Complete };
+	Opening opening = Opening::Complete;
+	Uint64 openingVoice{};
 	double resumePosition = -1;
 	double recordedPosition()
 	{
@@ -39,6 +43,20 @@ int ToVariableLen(uint32_t value, uint32_t& dst)
 	}
 
 	return count;
+}
+
+void midi::FirstBallFed(Uint64 feedVoice)
+{
+	if (opening != Opening::AwaitingBall) return;
+	openingVoice = feedVoice;
+	opening = Opening::AwaitingSound;
+}
+
+void midi::UpdateOpeningCue()
+{
+	if (opening != Opening::AwaitingSound || Sound::IsVoicePlaying(openingVoice)) return;
+	opening = Opening::Complete;
+	play_track(MidiTracks::Track1, false);
 }
 
 void midi::music_play()
@@ -76,6 +94,7 @@ void midi::StopPlayback()
 
 int midi::music_init(bool mixOpen, int volume)
 {
+	opening = pb::FullTiltMode ? Opening::Complete : Opening::AwaitingBall;
 	MixOpen = mixOpen;
 	SetVolume(volume);
 	active_track = MidiTracks::None;
@@ -245,6 +264,7 @@ Mix_Music* midi::load_track_sub(std::string fileName, bool isMidi)
 
 bool midi::play_track(MidiTracks track, bool replay)
 {
+	if (opening != Opening::Complete) return false;
 	auto midi = TrackToMidi(track);
 	if (!midi || (!replay && active_track == track))
 		return false;

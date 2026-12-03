@@ -19,7 +19,8 @@ public:
 	static void Activate();
 	static void Deactivate();
 	static void Close();
-	static void PlaySound(Mix_Chunk* wavePtr, TPinballComponent *soundSource, const char* info);
+	static bool IsVoicePlaying(Uint64 startOrder);
+	static Uint64 PlaySound(Mix_Chunk* wavePtr, TPinballComponent *soundSource, const char* info);
 	static Mix_Chunk* LoadWaveFile(const std::string& lpName);
 	static void FreeSound(Mix_Chunk* wave);
 	static void SetChannels(int channels);

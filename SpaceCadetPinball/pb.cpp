@@ -322,6 +322,7 @@ void pb::frame(float dtMilliSec)
 		nudge::nudge_count = nudgeDec;
 	}
 	timer::check();
+	midi::UpdateOpeningCue();
 	render::update();
 	score::update(MainTable->CurScoreStruct);
 	if (!FairMode && !MainTable->TiltLockFlag)

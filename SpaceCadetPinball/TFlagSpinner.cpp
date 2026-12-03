@@ -73,6 +73,7 @@ int TFlagSpinner::Message(MessageCode code, float value)
 		CancelTurns();
 		visualStart = pb::time_ticks;
 		restartPhase = -1;
+		kickDuration = 0;
 		BmpIndex = 0;
 		SpriteSet(BmpIndex);
 	}
@@ -90,12 +91,24 @@ void TFlagSpinner::Collision(TBall* ball, vector2* nextPosition, vector2* direct
 	// A stopped HD paddle may have settled a few visual phases beyond the
 	// switch. Pick it up where it is, including a new strike from the back.
 	int parked = -1;
+	const int offset = KickOffset();
 	if (RenderSprite && RenderSprite->Spinner && pending.empty())
 	{
 		RefreshVisualPhase();
-		if (visualPhase != BmpIndex * 4) parked = visualPhase;
+		const int nativePhase = (visualPhase - offset + 32) % 32;
+		if (nativePhase != BmpIndex * 4) parked = nativePhase;
 	}
 	SpinDirection = 2 * (PrevCollider != edge) - 1;
+	if (RenderSprite && RenderSprite->Spinner && ball->Speed >= 3.f)
+	{
+		// Track the direction of the actual crossing. Land on the native pose
+		// again without adding switch callbacks, points or clicks.
+		const int turns = std::min(3, std::max(1, int(ball->Speed / 8.f + .5f)));
+		kickStart = pb::time_ticks;
+		kickFrom = offset;
+		kickTravel = SpinDirection * (32 * turns + (32 - SpinDirection * offset) % 32);
+		kickDuration = 100 + 3 * std::abs(kickTravel);
+	}
 	if (ball->Speed == 0.0f)
 		Speed = MinSpeed;
 	else
@@ -148,6 +161,15 @@ void TFlagSpinner::SpinTimer(int timerId, void* caller)
 	spinner->NextFrame();
 }
 
+int TFlagSpinner::KickOffset() const
+{
+	const int elapsed = pb::time_ticks - kickStart;
+	if (kickDuration == 0 || elapsed >= kickDuration) return 0;
+	const float t = std::max(0, elapsed) / float(kickDuration);
+	const int phase = kickFrom + int(std::lround(kickTravel * t * (2.f - t)));
+	return (phase % 32 + 32) % 32;
+}
+
 void TFlagSpinner::RefreshVisualPhase()
 {
 	int phase = BmpIndex * 4;
@@ -178,6 +200,7 @@ void TFlagSpinner::RefreshVisualPhase()
 		const int coast = (settling>=32) + (settling>=76) + (settling>=136) + (settling>=220);
 		phase = (phase + SpinDirection * coast + 32) % 32;
 	}
+	phase = (phase + KickOffset()) % 32;
 	if (phase != visualPhase)
 	{
 		visualPhase = phase;

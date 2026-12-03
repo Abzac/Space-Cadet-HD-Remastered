@@ -10,7 +10,7 @@
 - **Dynamic lighting** with lamp reflections on the steel ball.
 - **Original scoring, missions and table geometry** in Classic mode.
 - **Refined physics** with more precise rebounds, flipper sweeps and ball spin.
-- **Smoother animations** for spinners and the plunger spring.
+- **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
 - **4× as many sound-effect channels** (8 → 32), with all 60 original effects.
 - **Five music options** — Original MIDI and four selectable SoundFont recordings.
 - **Controller support** for Xbox, DualShock 4, DualSense and Steam Input.
@@ -45,6 +45,8 @@ All 60 original WAV effects are preserved. The mixer has **32 simultaneous effec
 
 The original score pairs synth bass, vibraphone, muted guitar and drums. Choose **Original MIDI** for playback through the available MIDI synthesizer, or hear the same performance rendered with **GeneralUser GS**, **Arachno**, **FluidR3 GM** or **TimGM6mb**. The four stereo recordings share a 28-bar loop and are matched at about −18.8 LUFS. To compare them during a game, open **Esc → Settings**, enable **Music**, choose an **Instrument bank** and resume play. Switching between recordings keeps your place in the phrase. Table sounds have a separate volume control. New profiles default to GeneralUser GS, music off at **64/128**, and table sounds on at **128/128**.
 
+When music is enabled, the opening light show plays to the sounds of the table. The theme starts after the first ball reaches the plunger and its feed sound finishes. Starting another game keeps the music in the same phrase.
+
 ## At the cabinet
 
 An English or Russian in-game menu opens with **Esc**. The dot-matrix score and mission displays support both languages, including Cyrillic. **F1** brings up a short guide at the table. Choose a proportional window size, cycle the presets or fill the display. Maximizing the window enters fullscreen. Switching away pauses the game. When a ball is in play, an optional countdown and a brief cue around the ball help you find it again.
@@ -72,7 +74,7 @@ Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controller
 
 ## Run or build on Windows x64
 
-Windows x64 is the verified platform for 7.1. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
+Windows x64 is the verified platform for 7.2. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
 
 The repository contains the engine, remastered artwork masters and build recipes. Supply the original Windows game data from your own installation. The original executable, WAV effects, MIDI score and game DAT are distributed separately from this source tree.
 

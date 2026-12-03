@@ -196,10 +196,37 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         check("fresh profile uses GeneralUser GS at 64 and table sounds at 128, music initially off",
               options::Options.MusicBank.V == 1 && !options::Options.Music && options::Options.Sounds &&
               options::Options.MusicVolume.V == 64 && options::Options.SoundVolume.V == 128 && Mix_VolumeMusic(-1) == 64);
-        midi::music_stop();
         check("bank is silent until enabled", !Mix_PlayingMusic());
+        options::toggle(Menu1::Music);
         midi::play_track(MidiTracks::Track1, true);
-        midi::music_play();
+        check("enabling music during the opening show waits for the first feed", !Mix_PlayingMusic());
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_SKIP_OPENING",SDL_FALSE))
+        {
+            Sound::Enable(false);
+            inputChecks::tap(SDLK_SPACE);
+        }
+        bool premature = false;
+        auto table = pb::MainTable;
+        for (int i=0; i<1800 && !table->MultiballCount; ++i)
+        {
+            step(1);
+            premature |= !table->MultiballCount && Mix_PlayingMusic();
+        }
+        check("first ball reached the plunger before music", table->MultiballCount && !premature);
+        const auto deadline = SDL_GetTicks64() + 6000;
+        while (!Mix_PlayingMusic() && SDL_GetTicks64() < deadline)
+        {
+            const bool cue = Sound::IsVoicePlaying(table->Plunger->feedVoice);
+            step(1);
+            premature |= cue && Sound::IsVoicePlaying(table->Plunger->feedVoice) && Mix_PlayingMusic();
+            SDL_Delay(8);
+        }
+        check("music starts automatically once the feed cue finishes", Mix_PlayingMusic() && !premature);
+        Mix_SetMusicPosition(12.);
+        pb::replay_level(false);
+        pb::replay_level(false);
+        const auto restartPosition = Mix_GetMusicPosition(nullptr);
+        check("new game and intro skip keep the current phrase", restartPosition >= 11.9 && restartPosition < 13.);
         const auto duration = Mix_MusicDuration(nullptr);
         const bool ogg = Mix_PlayingMusic() && Mix_GetMusicType(nullptr) == MUS_OGG;
         const bool nearEnd = ogg && duration > 58.0 && duration < 59.0 && Mix_SetMusicPosition(duration - .2) == 0;

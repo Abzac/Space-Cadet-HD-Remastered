@@ -21,6 +21,7 @@ public:
 
 	int PullbackTimer_;
 	bool ManualFeedPending{};
+	Uint64 feedVoice{};
 	float MaxPullback;
 	float PullbackIncrement;
 	float PullbackDelay;

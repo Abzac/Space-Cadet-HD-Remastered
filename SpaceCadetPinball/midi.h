@@ -97,6 +97,8 @@ public:
 	static int music_init(bool mixOpen, int volume);
 	static void music_shutdown();
 	static void music_play();
+	static void FirstBallFed(Uint64 feedVoice);
+	static void UpdateOpeningCue();
 	static void music_stop();
 	static void SetVolume(int volume);
 	static bool HasInstrumentChoice();

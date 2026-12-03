@@ -104,7 +104,7 @@ public:
 	static float* query_float_attribute(int groupIndex, int groupIndexOffset, int firstValue);
 	static float query_float_attribute(int groupIndex, int groupIndexOffset, int firstValue, float defVal);
 	static int16_t* query_iattribute(int groupIndex, int firstValue, int* arraySize);
-	static float play_sound(int soundIndex, TPinballComponent *soundSource, const char* info);
+	static float play_sound(int soundIndex, TPinballComponent *soundSource, const char* info, Uint64* voice = nullptr);
 	static DatFile* loader_table;
 private:
 	static errorMsg loader_errors[];

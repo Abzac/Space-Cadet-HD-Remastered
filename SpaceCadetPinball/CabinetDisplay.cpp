@@ -120,10 +120,11 @@ namespace
         std::vector<SDL_Point> sites;
     };
 
-    MatrixLetter readLetter(char32_t code, int stockFont)
+    MatrixLetter readLetter(char32_t code, int stockFont, bool russianDigits)
     {
         MatrixLetter ch;
-        if (const auto* letter = cabinetCyrillic::find(code))
+        const bool useDigit = russianDigits && code >= U'0' && code <= U'9';
+        if (const auto* letter = useDigit ? &cabinetCyrillic::digits[code-U'0'] : cabinetCyrillic::find(code))
         {
             ch.width = 2 * letter->width;
             for (int y = 0; y < 11; ++y)
@@ -184,7 +185,7 @@ namespace
 
     using Word = std::vector<MatrixLetter>;
     using Paragraph = std::vector<Word>;
-    std::vector<Paragraph> readWords(const char* text)
+    std::vector<Paragraph> readWords(const char* text, bool russianDigits)
     {
         const int stockFont=pb::record_table && !pb::FullTiltMode ? pb::record_table->record_labeled("pbmsg_ft") : -1;
         std::vector<Paragraph> paragraphs(1);
@@ -201,7 +202,7 @@ namespace
                 if (!word.empty()) { paragraphs.back().push_back(std::move(word)); word.clear(); }
                 if (code=='\n') paragraphs.emplace_back();
             }
-            else word.push_back(readLetter(code,stockFont));
+            else word.push_back(readLetter(code,stockFont,russianDigits));
         }
         if (!word.empty()) paragraphs.back().push_back(std::move(word));
         return paragraphs;
@@ -314,10 +315,10 @@ namespace
     }
 
     constexpr int pageGuard = 2; // separate the filtered edges of neighboring pages
-    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool hd, int& pageCount)
+    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool hd, bool russianDigits, int& pageCount)
     {
         static const auto samples=counterSamples();
-        const auto paragraphs=readWords(text);
+        const auto paragraphs=readWords(text,russianDigits);
         constexpr int marginX=2, leading=22;
         const auto lines=wrap(paragraphs,std::max(1,width-2*marginX));
         const int rowsPerPage=std::max(1,panelHeight/leading);
@@ -414,14 +415,16 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
 {
     if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return;
     const bool hd=render::EnhancedGraphics && render::HdAssetCount>0;
-    if (!texture || cachedText != text || width != nativeWidth || height != nativeHeight || cachedHD!=hd)
+    const bool russianDigits = translations::GetCurrentLanguage()->Language == Lang::Russian;
+    if (!texture || cachedRussianDigits != russianDigits || cachedText != text || width != nativeWidth || height != nativeHeight || cachedHD!=hd)
     {
-        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, hd, pages);
+        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, hd, russianDigits, pages);
         if (!replacement) return;
         if (cachedText != text) BeginMessage(pb::time_ticks);
         if (texture) SDL_DestroyTexture(texture);
         texture = replacement;
         cachedText = text;
+        cachedRussianDigits = russianDigits;
         width = nativeWidth; height = nativeHeight; cachedHD=hd;
     }
     const ImVec2 scale = ImGui::GetIO().DisplayFramebufferScale;

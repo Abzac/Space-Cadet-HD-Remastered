@@ -63,10 +63,18 @@ void Sound::Close()
 	Channels.clear();
 }
 
-void Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, const char*)
+bool Sound::IsVoicePlaying(Uint64 startOrder)
+{
+	if (!MixOpen || !startOrder) return false;
+	for (size_t i = 0; i < Channels.size(); ++i)
+		if (Channels[i].StartOrder == startOrder) return Mix_Playing(static_cast<int>(i)) != 0;
+	return false;
+}
+
+Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, const char*)
 {
 	if (!MixOpen || !wavePtr || !enabled_flag || Channels.empty())
-		return;
+		return 0;
 	auto channel = Mix_GroupAvailable(-1);
 	if (channel == -1)
 	{
@@ -110,7 +118,8 @@ void Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, const 
 	}
 	// Several sounds can start in the same simulation tick.
 	if (Mix_PlayChannel(channel, wavePtr, 0) != -1)
-		voice.StartOrder = ++nextStartOrder;
+		return voice.StartOrder = ++nextStartOrder;
+	return 0;
 }
 
 Mix_Chunk* Sound::LoadWaveFile(const std::string& lpName)
