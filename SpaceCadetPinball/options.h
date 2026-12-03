@@ -309,6 +309,8 @@ struct optionsStruct
 	BoolOption EnhancedArt;
 	BoolOption SmoothSilhouettes;
 	BoolOption AutoHDR;
+	IntOption CabinetPaint;
+	IntOption CabinetWearAmount;
 	IntOption WindowWidth;
 	IntOption WindowHeight;
 	BoolOption StickPlunger;

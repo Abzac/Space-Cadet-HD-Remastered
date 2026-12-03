@@ -198,6 +198,22 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_CABINET_STUDY", SDL_FALSE))
     {
         freshBall();
+        const auto verifyPaints = [&](const char* output) {
+            std::vector<unsigned> hashes;
+            for (int i : {0,1,2,1}) {
+                inputChecks::tap(static_cast<SDL_Keycode>(SDLK_1+i));
+                const auto shot=capture(prefix+output+"-paint-"+std::to_string(i+1)+".bmp",
+                    drawUi,true,false,nullptr,false,.85f);
+                passed &= options::Options.CabinetPaint.V==i && shot.saved;
+                hashes.push_back(shot.boardHash);
+            }
+            check("top-row 1/2/3 select distinct plates and return to the same paint",
+                hashes[0]!=hashes[1] && hashes[1]!=hashes[2] && hashes[0]!=hashes[2] && hashes[1]==hashes[3]);
+            options::Options.CabinetPaint=2;
+        };
+        capture("",drawUi,true);
+        verifyPaints(HdrOutput::Active()?"hdr":"sdr");
+        SDL_Delay(1150); // Keep the keyboard confirmation out of the comparison footage.
         score::set(pb::MainTable->CurScoreStruct, 120102);
         score::update(pb::MainTable->CurScoreStruct);
         for (const char* locale : {"ru","en"}) {
@@ -206,16 +222,33 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             pb::InfoTextBox->Display(Msg::STRING127,-1.f);
             pb::MissTextBox->Clear();
             pb::MissTextBox->Display(Msg::STRING112,-1.f);
-            const auto start=SDL_GetTicks64();
             for (int i=0;i<40;++i) {
-                const auto due=start+100*i, now=SDL_GetTicks64();
-                if (due>now) SDL_Delay(Uint32(due-now));
                 const auto shot=capture(prefix+locale+"-"+std::to_string(i)+".bmp",drawUi,i==39,false,
-                    nullptr,false,float(SDL_GetTicks64()-start)*.001f);
+                    nullptr,false,i*.1f);
                 passed &= shot.saved;
             }
             if (HdrOutput::Active())
                 check("cabinet study message and counter optics in HDR", matrixChecks61::compare(report));
+        }
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_WEAR_PLAY",SDL_FALSE)) {
+            freshBall();
+            step(360);
+            const auto plunger=options::Options.Key[~GameBindings::Plunger].Inputs[0];
+            pb::InputDown(plunger);
+            step(160);
+            pb::InputUp(plunger);
+            bool deployed=false;
+            const int amount=options::Options.CabinetWearAmount.V;
+            for (int i=0;i<120;++i) {
+                step(5); // 120 Hz physics and a 24 fps reel at normal speed.
+                deployed |= control::HasDeployedBall();
+                for (int strength : {0,amount}) {
+                    options::Options.CabinetWearAmount=strength;
+                    passed &= capture(prefix+(strength?"play-":"clean-")+std::to_string(i)+".bmp",
+                        drawUi,false,false,nullptr,false,i/24.f).saved;
+                }
+            }
+            check("wear comparison captured during a deployed ball", deployed);
         }
         if (HdrOutput::Active()) {
             for (bool hdr : {true,false,true}) {
@@ -223,6 +256,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 capture(prefix+(hdr?"hdr-":"sdr-")+(hdr && !HdrOutput::Active()?"restored":"plate")+".bmp",
                     drawUi,hdr,false,nullptr,false,1.f);
                 check("output mode follows HDR option",HdrOutput::Active()==hdr);
+                verifyPaints(hdr?"hdr":"sdr");
             }
         }
         return fclose(report)==0 && passed;

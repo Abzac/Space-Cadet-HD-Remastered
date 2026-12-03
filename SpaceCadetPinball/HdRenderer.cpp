@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "HdRenderer.h"
+#include "CabinetWear.h"
 #include "HdrOutput.h"
 #include "DomeVeins.h"
 #include "RailReflections.h"
@@ -50,9 +51,11 @@ struct SpringFrame
 std::vector<SpringFrame> springFrames;
 std::vector<uint32_t> scene;
 struct InkDelta { int16_t r,g,b; };
-std::vector<InkDelta> sdrInk;
+// Alternate backing plates relative to the original Cabinet Study HDR plate.
+enum class InkPlate { StudySdr, Release, MutedHdr, MutedSdr, Count };
+std::vector<InkDelta> inkPlates[static_cast<int>(InkPlate::Count)];
+const std::vector<InkDelta>* activeInk{};
 int plateWidth{},plateHeight{},plateX{},plateY{};
-bool useSdrInk{};
 std::vector<uint16_t> sceneDepth, surfaceOwner;
 std::vector<uint8_t> tiles;
 int pitch, tileCols, tileRows;
@@ -1256,19 +1259,22 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 	if (tableBmp && assets.count(tableBmp))
 	{
 		auto plate=assets[tableBmp].current().image;
-		auto sdr=plate ? readSurface(dir+"107-sdr.bmp",plate->w,plate->h) : nullptr;
-		if (sdr) {
+		const char* files[]{"107-sdr.bmp","107-release.bmp","107-muted.bmp","107-muted-sdr.bmp"};
+		for (int index=0;plate && index<static_cast<int>(InkPlate::Count);++index) {
+			auto variant=readSurface(dir+files[index],plate->w,plate->h);
+			if (!variant) continue;
 			plateWidth=plate->w; plateHeight=plate->h;
-			sdrInk.resize(plateWidth*plateHeight);
+			auto& delta=inkPlates[index];
+			delta.resize(plateWidth*plateHeight);
 			for (int y=0;y<plateHeight;++y) {
 				const auto a=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(plate->pixels)+y*plate->pitch);
-				const auto b=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(sdr->pixels)+y*sdr->pitch);
+				const auto b=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(variant->pixels)+y*variant->pitch);
 				for (int x=0;x<plateWidth;++x) {
 					const auto diff=[&](int shift){return int16_t(int((b[x]>>shift)&255)-int((a[x]>>shift)&255));};
-					sdrInk[y*plateWidth+x]={diff(16),diff(8),diff(0)};
+					delta[y*plateWidth+x]={diff(16),diff(8),diff(0)};
 				}
 			}
-			SDL_FreeSurface(sdr);
+			SDL_FreeSurface(variant);
 		}
 		auto planetMap=readSurface(dir + "poster-planet.bmp",768,384);
 		CabinetEffects::Init(assets[tableBmp].current().image, cabinet.backglass, planetMap);
@@ -1322,7 +1328,8 @@ void HdRenderer::Shutdown()
 	litPoints.clear();
 	ballPoses.clear();
 	scene.clear();
-	sdrInk.clear(); useSdrInk=false;
+	activeInk=nullptr;
+	for (auto& plate:inkPlates) plate.clear();
 	sceneDepth.clear();
 	surfaceOwner.clear();
 	tiles.clear();
@@ -1509,7 +1516,7 @@ void HdRenderer::PaintPlunger(const render_sprite& sprite, const rectangle_type&
 static void uploadSceneRect(const SDL_Rect& rect)
 {
 	const auto original = scene.data() + rect.y*pitch + rect.x;
-	if (!edgeRadius && !useSdrInk)
+	if (!edgeRadius && !activeInk)
 	{
 		SDL_UpdateTexture(sceneTexture, &rect, original, pitch*sizeof(uint32_t));
 		return;
@@ -1551,14 +1558,14 @@ static void uploadSceneRect(const SDL_Rect& rect)
 			dst[x]=0xff000000u | (resolve(red,dr)<<16) | (resolve(green,dg)<<8) | resolve(blue,db);
 		}
 	}
-	if (useSdrInk) {
+	if (activeInk) {
 		const int begin=std::max(0,plateX-rect.x), end=std::min(rect.w,plateX+plateWidth-rect.x);
 		for (int y=0;y<rect.h;++y) {
 			const int py=rect.y+y-plateY;
 			if (py<0 || py>=plateHeight) continue;
 			for (int x=begin;x<end;++x) {
 				if (surfaceOwner[(rect.y+y)*pitch+rect.x+x]!=108) continue;
-				const auto d=sdrInk[py*plateWidth+rect.x+x-plateX];
+				const auto d=(*activeInk)[py*plateWidth+rect.x+x-plateX];
 				auto& c=resolved[y*rect.w+x];
 				c=0xff000000u | (Clamp(int((c>>16)&255)+d.r,0,255)<<16) |
 					(Clamp(int((c>>8)&255)+d.g,0,255)<<8) | Clamp(int(c&255)+d.b,0,255);
@@ -1571,9 +1578,17 @@ static void uploadSceneRect(const SDL_Rect& rect)
 SDL_Texture* HdRenderer::Frame()
 {
 	if (!sceneTexture) return nullptr;
-	const bool sdr=!sdrInk.empty() && !HdrOutput::Prepare(winmain::MainWindow,winmain::Renderer,options::Options.AutoHDR);
-	if (sdr!=useSdrInk) {
-		useSdrInk=sdr;
+	const bool hdr=HdrOutput::Prepare(winmain::MainWindow,winmain::Renderer,options::Options.AutoHDR);
+	InkPlate choice=InkPlate::Count;
+	switch (options::Options.CabinetPaint.V) {
+	case 0: choice=InkPlate::Release; break;
+	case 1: if (!hdr) choice=InkPlate::StudySdr; break;
+	case 2: choice=hdr ? InkPlate::MutedHdr : InkPlate::MutedSdr; break;
+	}
+	const auto plate=choice==InkPlate::Count ? nullptr : &inkPlates[static_cast<int>(choice)];
+	const auto nextInk=plate && !plate->empty() ? plate : nullptr;
+	if (activeInk!=nextInk) {
+		activeInk=nextInk;
 		std::fill(tiles.begin(),tiles.end(),1);
 	}
 	measureCabinet();
@@ -1640,7 +1655,7 @@ static void shadeSocket(Lamp& lamp, int x, int y, int w, int h, unsigned owner,
 		}
 	}
 	SDL_UnlockTexture(lamp.lensShade);
-	SDL_SetTextureAlphaMod(lamp.lensShade,Uint8(std::lround(loss*.80f*255)));
+	SDL_SetTextureAlphaMod(lamp.lensShade,Uint8(std::lround(loss*255)));
 	auto dst=place.rect(float(x),float(y),float(w),float(h));
 	SDL_RenderCopyF(winmain::Renderer,lamp.lensShade,nullptr,&dst);
 }
@@ -1670,18 +1685,14 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		if (!lamp.texture) continue;
 		float x = static_cast<float>(sprite->BmpRect.XPosition), y = static_cast<float>(sprite->BmpRect.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
-		// Only a few illuminated single inserts soften. Native flashing, extinguished
-		// inserts, bumper strikes and the electric arcs continue on their own timers.
+		// Stable sockets on the playfield. A native lamp must already be on.
 		float loss=0.f;
-		const unsigned socket=unsigned(sprite->BmpRect.XPosition)*31u+unsigned(sprite->BmpRect.YPosition)*17u;
-		// lite154 at the top of the orange rank ring and lite30 in the
-		// left return lane are two easy-to-find examples on a fresh table.
-		if (art.group>=115 && art.group<=260 && lamp.cores.empty() &&
-		    (art.group==205 || art.group==148 || socket%5u==2u)) {
-			const float phase=float(socket%181u)*.035f;
-			const float cycle=winmain::CabinetWearTime*(1.47f+.009f*(socket%83u))+phase;
-			const float wave=.5f+.5f*sinf(cycle);
-			loss=.012f+(.14f+.026f*sinf(cycle*.47f+phase))*wave*wave;
+		const auto socket=cabinetWear::mix(uint32_t(sprite->BmpRect.XPosition)*0x9e3779b1u ^
+		                                  uint32_t(sprite->BmpRect.YPosition)*0x85ebca77u);
+		if (options::Options.CabinetWearAmount.V && art.group>=115 && art.group<=260 && lamp.cores.empty() &&
+		    (socket%4!=0 || art.group==205 || art.group==148 || art.group==147)) {
+			const float depth=.68f+float((socket>>24)&255)*(.22f/255);
+			loss=depth*cabinetWear::sag(winmain::CabinetWearTime,socket)*options::Options.CabinetWearAmount.V/100.f;
 		}
 		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
@@ -1693,7 +1704,7 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		{
 			litPoints.push_back({x + lamp.x, y + lamp.y, lamp.color, std::max(1.8f, std::min(lamp.rx, lamp.ry)), 1.f-loss,
 								 art.group + 1});
-			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1,.35f*loss);
+			place.emit(x + lamp.x, y + lamp.y, lamp.rx, lamp.ry, art.group + 1,loss);
 		}
 		else
 			for (const auto& core : lamp.cores)

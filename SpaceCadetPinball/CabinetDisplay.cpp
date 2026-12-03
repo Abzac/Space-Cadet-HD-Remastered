@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "CabinetDisplay.h"
+#include "CabinetWear.h"
+#include "options.h"
 #include "translations.h"
 #include "CabinetCyrillic.h"
 #include "CabinetHyphens.h"
@@ -450,22 +452,19 @@ namespace
         if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
         const float left=rect.x/scale.x, top=rect.y/scale.y;
         const float dx=rect.w/(scale.x*width), dy=rect.h/(scale.y*height);
-        const double t=winmain::CabinetWearTime;
+        const float amount = options::Options.CabinetWearAmount.V / 100.f;
+        if (amount <= 0.f) return;
         auto draw=ImGui::GetBackgroundDrawList();
         draw->PushClipRect({left,top},{left+width*dx,top+height*dy},true);
         for (const auto& p:sites) {
             uint32_t key=uint32_t(origin.x+p.x)*0x9e3779b1u ^ uint32_t(origin.y+p.y)*0x85ebca77u;
             key ^= key>>16; key *= 0x7feb352du; key ^= key>>15;
             const int type=key&15;
-            if (type<5) continue;  // The fresher lenses retain the original peak.
-            int shade=type<14 ? 2+int((key>>8)&3) : 11+int((key>>8)&7);
-            if (type>=14) {
-                const double phase=((key>>12)&255)*.0246;
-                const double cycle=t*(1.55+.010*((key>>20)&127))+phase;
-                const double wave=.5+.5*std::sin(cycle);
-                const double depth=29.0+7.0*std::sin(.43*cycle+phase);
-                shade+=int(std::lround(depth*wave*wave));
-            }
+            if (type<5) continue;
+            float attenuation = 3.f + ((key>>8)&7);
+            if (type>=10)
+                attenuation += (145.f + ((key>>20)&31)) * cabinetWear::sag(winmain::CabinetWearTime,key);
+            const int shade = int(std::lround(attenuation * amount));
             // Cover one diode (two native pixels), including its coloured shoulder.
             draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
                                 {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));

@@ -167,6 +167,8 @@ optionsStruct options::Options
 	{"Enhanced artwork", true},
 	{"Smooth HD silhouettes", true},
 	{"Automatic HDR", true},
+	{"Cabinet paint preset", 2},
+	{"Cabinet lamp wear", 85},
 	{"Window width", 0},
 	{"Window height", 0},
 	{"Analog plunger", true},
@@ -800,6 +802,8 @@ void options::PostProcessOptions()
 	Options.UpdatesPerSecond = std::max(Options.UpdatesPerSecond.V, Options.FramesPerSecond.V);
 	Options.SoundChannels = Clamp(Options.SoundChannels.V, MinSoundChannels, MaxSoundChannels);
 	Options.SoundVolume = Clamp(Options.SoundVolume.V, MinVolume, MaxVolume);
+	Options.CabinetPaint = Clamp(Options.CabinetPaint.V, 0, 2);
+	Options.CabinetWearAmount = Clamp(Options.CabinetWearAmount.V, 0, 100);
 	Options.MusicVolume = Clamp(Options.MusicVolume.V, MinVolume, MaxVolume);
 	translations::SetCurrentLanguage(Options.Language.V.c_str());
 	winmain::UpdateFrameRate();

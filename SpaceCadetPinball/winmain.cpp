@@ -127,8 +127,8 @@ void winmain::SetWindowSize(int width, int height)
 
 void winmain::UpdateWindowTitle()
 {
-	SDL_SetWindowTitle(MainWindow, pb::FairMode ? wording("Space Cadet HD — Эксперимент · Медитативный режим","Space Cadet HD — Cabinet Study · Meditative mode") :
-		wording("Space Cadet HD — Эксперимент · Классика","Space Cadet HD — Cabinet Study · Classic"));
+	SDL_SetWindowTitle(MainWindow, pb::FairMode ? wording("Space Cadet HD — Cabinet Study II · Медитативный режим","Space Cadet HD — Cabinet Study II · Meditative mode") :
+		wording("Space Cadet HD — Cabinet Study II · Классика","Space Cadet HD — Cabinet Study II · Classic"));
 }
 
 constexpr const char* winmain::Version;
@@ -241,7 +241,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 
-	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD-CabinetStudy");
+	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD-CabinetStudy2");
 	auto basePath = SDL_GetBasePath();
 	const std::string packagedData = std::string(basePath) + "Data" + PathSeparator;
 
@@ -764,6 +764,12 @@ int winmain::event_handler(const SDL_Event* event)
 	const bool mouse = input.Type == InputTypes::Mouse;
 	const bool uiWantsInput = mouse ? ImIO->WantCaptureMouse :
 		(ImIO->WantTextInput || ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
+	if (event->type==SDL_KEYDOWN && !uiWantsInput && !CabinetMenuOpen() && options::Options.EnhancedArt &&
+	    event->key.keysym.scancode>=SDL_SCANCODE_1 && event->key.keysym.scancode<=SDL_SCANCODE_3 &&
+	    !(event->key.keysym.mod & (KMOD_ALT | KMOD_GUI)) && options::MapGameInput(input).empty()) {
+		GameMenu::SelectCabinetPaint(event->key.keysym.scancode-SDL_SCANCODE_1);
+		return 1;
+	}
 	if (event->type == SDL_KEYDOWN && event->key.keysym.sym == SDLK_SPACE &&
 	    !uiWantsInput && !CabinetMenuOpen() && single_step && nativePauseMessage && !ResumePending())
 	{

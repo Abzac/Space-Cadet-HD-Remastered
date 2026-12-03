@@ -62,16 +62,34 @@ def paint(original, image):
     return Image.fromarray(np.uint8(np.clip(result, 0, 255)+.5))
 
 
-def sdr_paint(image):
-    """Reduce chroma and roll off the brightest printing in the SDR cabinet."""
-    rgb = np.asarray(image, dtype=np.float32)
-    h, w = rgb.shape[:2]
+def print_mask(h, w):
     y, x = np.ogrid[:h, :w]
     x, y = (x + .5) * 365 / w, (y + .5) * 470 / h
     protect = np.ones((h, w), np.float32)
     for cx, cy, rx, ry in [(286,174,25,23),(262,22,22,15),(274,33,12,10),
                             (211,16,8,6),(76,55,9,7),(182,268,38,34)]:
         protect *= ramp(((x-cx)/rx)**2 + ((y-cy)/ry)**2, 1, 1.4)
+    return protect
+
+
+def muted_paint(image):
+    """Fade cool printing on the common plate, before the existing SDR finish."""
+    rgb = np.asarray(image, dtype=np.float32)
+    r, g, b = rgb.transpose(2, 0, 1)
+    cool = ramp(b-r, 7, 42)*ramp(b-g, 4, 28)
+    ink = cool * print_mask(*rgb.shape[:2]) * (1-ramp(b, 183, 231))
+    light = .2126*r + .7152*g + .0722*b
+    # Keep the location-specific slate wisps and blue grain visible in the navy.
+    # Slightly lift deep ink and soften the lightest blue printing.
+    tone = 3.5*(1-ramp(light, 19, 63)) - 5*ramp(light, 43, 136)
+    result = rgb + ink[:,:,None] * (.23*(light[:,:,None]-rgb) + tone[:,:,None])
+    return Image.fromarray(np.uint8(np.clip(result, 0, 255)+.5))
+
+
+def sdr_paint(image):
+    """Reduce chroma and roll off the brightest printing in the SDR cabinet."""
+    rgb = np.asarray(image, dtype=np.float32)
+    protect = print_mask(*rgb.shape[:2])
     r,g,b = rgb.transpose(2,0,1)
     light = .2126*r + .7152*g + .0722*b
     peak = rgb.max(axis=2)
@@ -88,6 +106,8 @@ if __name__ == "__main__":
     cli.add_argument("release_board", type=Path)
     cli.add_argument("output_board", type=Path)
     cli.add_argument("--sdr", type=Path, help="Additional print plate for SDR presentation")
+    cli.add_argument("--muted", type=Path)
+    cli.add_argument("--muted-sdr", type=Path)
     args = cli.parse_args()
     if args.release_board.resolve() == args.output_board.resolve():
         cli.error("Supply the release plate and a separate experimental output path.")
@@ -100,3 +120,9 @@ if __name__ == "__main__":
         cabinet.save(args.output_board)
         if args.sdr:
             sdr_paint(cabinet).save(args.sdr)
+        if args.muted or args.muted_sdr:
+            muted = muted_paint(cabinet)
+            if args.muted:
+                muted.save(args.muted)
+            if args.muted_sdr:
+                sdr_paint(muted).save(args.muted_sdr)

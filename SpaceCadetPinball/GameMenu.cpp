@@ -22,6 +22,7 @@ namespace
 	using Icon=cabinetMenuArt::Icon;
 	bool open = false, focusNext = false, menuPausedGame = false, scoreMode = false;
 	bool focusScoreTab = false;
+	Uint64 paintNoticeUntil = 0;
 	high_score_struct displayedScores[5]{};
 	const ImVec4 gold{1.0f, .74f, .36f, 1};
 	const ImVec4 muted{.67f,.72f,.8f,1};
@@ -34,6 +35,14 @@ namespace
 		options::CancelBinding();
 		page=next; focusNext=true; resetScroll=true;
 		if (next==Page::Scores) focusScoreTab=true;
+	}
+	const char* paintName(int index)
+	{
+		switch (index) {
+		case 0: return "1 · 7.2";
+		case 1: return "2 · Cabinet Study";
+		default: return tr("3 · Приглушённая","3 · Muted");
+		}
 	}
 	void resume(bool keepPriorPause=false)
 	{
@@ -139,6 +148,16 @@ namespace
 			render::EnhancedGraphics=opt.EnhancedArt;
 		ImGui::BeginDisabled(!opt.EnhancedArt);
 		ImGui::Checkbox(tr("Сглаживание контуров","Smooth object edges"),&opt.SmoothSilhouettes.V);
+		ImGui::TextUnformatted(tr("Краска поля","Playfield paint"));
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo("##cabinetPaint",paintName(opt.CabinetPaint.V))) {
+			for (int i=0;i<3;++i)
+				if (ImGui::Selectable(paintName(i),i==opt.CabinetPaint.V)) GameMenu::SelectCabinetPaint(i);
+			ImGui::EndCombo();
+		}
+		ImGui::TextUnformatted(tr("Износ ламп","Lamp wear"));
+		ImGui::SetNextItemWidth(-1);
+		ImGui::SliderInt("##lampWear",&opt.CabinetWearAmount.V,0,100,"%d%%");
 		ImGui::EndDisabled();
 #if defined(_WIN32) && defined(_MSC_VER)
 		ImGui::Checkbox(tr("HDR при поддержке экрана","HDR on compatible displays"),&opt.AutoHDR.V);
@@ -356,6 +375,12 @@ namespace
 		if (button(tr("Сохранить имя","Save name"),true) || submitted) endRecord(true);
 	}
 }
+void GameMenu::SelectCabinetPaint(int preset)
+{
+	options::Options.CabinetPaint = preset;
+	paintNoticeUntil = SDL_GetTicks64()+1100;
+}
+
 void GameMenu::SetLanguage(const char* code)
 {
 	if (strcmp(code,"ru") && strcmp(code,"en")) return;
@@ -434,6 +459,14 @@ bool GameMenu::IsOpen() { return open; }
 
 void GameMenu::Draw()
 {
+	if (!open && SDL_GetTicks64()<paintNoticeUntil) {
+		const char* text=paintName(options::Options.CabinetPaint.V);
+		const auto size=ImGui::CalcTextSize(text);
+		const ImVec2 pos{ImGui::GetIO().DisplaySize.x-size.x-20,12};
+		auto draw=ImGui::GetForegroundDrawList();
+		draw->AddRectFilled({pos.x-6,pos.y-3},{pos.x+size.x+6,pos.y+size.y+3},IM_COL32(10,14,23,232),3);
+		draw->AddText(pos,IM_COL32(220,224,237,255),text);
+	}
 	if (high_score::pending() && (!open || (page!=Page::Record && !(page==Page::Help && beforeHelp==Page::Record))))
 	{
 		if (!open) openHome();
