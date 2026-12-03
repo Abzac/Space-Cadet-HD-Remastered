@@ -7,6 +7,8 @@ struct ChannelInfo
 	Uint64 StartOrder{};
 	vector2 Position;
 	bool Positioned{};
+	float Gain{1.f};
+	int ChunkVolume{MIX_MAX_VOLUME};
 };
 
 class Sound
@@ -20,11 +22,12 @@ public:
 	static void Deactivate();
 	static void Close();
 	static bool IsVoicePlaying(Uint64 startOrder);
-	static Uint64 PlaySound(Mix_Chunk* wavePtr, TPinballComponent *soundSource, const char* info);
+	static Uint64 PlaySound(Mix_Chunk* wavePtr, TPinballComponent *soundSource, const char* info, float gain=1.f);
 	static Mix_Chunk* LoadWaveFile(const std::string& lpName);
 	static void FreeSound(Mix_Chunk* wave);
 	static void SetChannels(int channels);
 	static void SetVolume(int volume);
+	static void SetReverb(bool enabled);
 	static void SDLCALL LimitOutput(void*, Uint8* pcm, int bytes);
 private:
 	static bool enabled_flag;

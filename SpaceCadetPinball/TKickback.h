@@ -16,4 +16,5 @@ public:
 	float TimerTime2;
 	int Timer;
 	int KickActiveFlag;
+	float EntrySpeed{};
 };

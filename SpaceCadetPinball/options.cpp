@@ -94,14 +94,14 @@ optionsStruct options::Options
 			Msg::Menu1_Sounds,
 			{InputTypes::Keyboard, SDLK_F5},
 			{},
-			{}
+			{}, {InputTypes::Keyboard, SDLK_s}
 		},
 		{
 			"Toggle Music",
 			Msg::Menu1_Music,
 			{InputTypes::Keyboard, SDLK_F6},
 			{},
-			{}
+			{}, {InputTypes::Keyboard, SDLK_m}
 		},
 		{
 			"Show Control Dialog",
@@ -145,7 +145,7 @@ optionsStruct options::Options
 	{"Integer Scaling", false},
 	{"Sound Volume", DefVolume},
 	{"Music Volume", DefVolume / 2},
-	{"Stereo Sound Effects", false},
+	{"Stereo Sound Effects", true},
 	{"Debug Overlay", false},
 	{"Debug Overlay Grid", true},
 	{"Debug Overlay All Edges", true},
@@ -169,6 +169,8 @@ optionsStruct options::Options
 	{"Automatic HDR", true},
 	{"Cabinet paint preset", 2},
 	{"Cabinet lamp wear", 85},
+	{"Cabinet contact audio", false},
+	{"Cabinet room reverb", true},
 	{"Window width", 0},
 	{"Window height", 0},
 	{"Analog plunger", true},
@@ -219,6 +221,23 @@ void options::InitPrimary()
 			row.Save();
 		}
 		set_int("Keyboard alternatives revision", 1);
+	}
+	if (!get_int("Cabinet audio shortcut revision",0))
+	{
+		for (auto action:{GameBindings::ToggleMusic,GameBindings::ToggleSounds}) {
+			auto& row=Options.Key[~action];
+			const auto key=row.Defaults[3];
+			const auto used=MapGameInput(key);
+			// A profile with a missing slot can inherit the new default while
+			// another action already owns this key.
+			if (used.size()>1 && row.Inputs[3]==key) row.Inputs[3]={};
+			else if (used.empty()) {
+				for (int i=3;i<ControlOption::SlotCount;++i)
+					if (row.Inputs[i].Type==InputTypes::None) {row.Inputs[i]=key;break;}
+			}
+			row.Save();
+		}
+		set_int("Cabinet audio shortcut revision",1);
 	}
 	if (!get_int("Sound voice revision",0))
 	{

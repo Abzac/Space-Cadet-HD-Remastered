@@ -1,8 +1,10 @@
 #include "pch.h"
 #include "options.h"
 #include "Sound.h"
+#include "SurfaceAudio.h"
 #include "maths.h"
 #include "StereoPeakLimiter.h"
+#include "TableReverb.h"
 
 bool Sound::enabled_flag = false;
 std::vector<ChannelInfo> Sound::Channels{};
@@ -13,11 +15,43 @@ namespace
 	Uint64 nextStartOrder = 0;
 	StereoPeakLimiter outputLimiter;
 	bool floatStereo = false;
+	TableReverb room, centeredRoom;
+	bool roomWanted=false, sfxOn=false, suspended=false, roomSupported=false;
+	SDL_atomic_t roomActive{},roomRevision{},sendLevel[options::MaxSoundChannels]{};
+	int lastRoomRevision=0;
+	void updateRoom()
+	{
+		const int active=roomWanted && sfxOn && !suspended && roomSupported;
+		if (SDL_AtomicSet(&roomActive,active)!=active) SDL_AtomicAdd(&roomRevision,1);
+	}
+	bool roomReady()
+	{
+		const int revision=SDL_AtomicGet(&roomRevision);
+		if (revision!=lastRoomRevision) {room.Clear(); centeredRoom.Clear(); lastRoomRevision=revision;}
+		return SDL_AtomicGet(&roomActive)!=0;
+	}
+	void SDLCALL collectRoom(int channel,void* pcm,int bytes,void* receiver)
+	{
+		if (!roomReady() || channel<0 || channel>=options::MaxSoundChannels) return;
+		const float gain=SDL_AtomicGet(&sendLevel[channel])/float(MIX_MAX_VOLUME);
+		auto& bus=*static_cast<TableReverb*>(receiver);
+		if (floatStereo) bus.Collect(static_cast<float*>(pcm),bytes/(2*sizeof(float)),gain);
+		else bus.Collect(static_cast<Sint16*>(pcm),bytes/(2*sizeof(Sint16)),gain/32768.f);
+	}
 }
 
 void SDLCALL Sound::LimitOutput(void*, Uint8* pcm, int bytes)
 {
-	outputLimiter.Process(reinterpret_cast<float*>(pcm), bytes / (2 * sizeof(float)));
+	if (roomReady()) {
+		if (floatStereo) {
+			room.Return(reinterpret_cast<float*>(pcm),bytes/(2*sizeof(float)));
+			centeredRoom.Return(reinterpret_cast<float*>(pcm),bytes/(2*sizeof(float)),true);
+		} else {
+			room.Return(reinterpret_cast<Sint16*>(pcm),bytes/(2*sizeof(Sint16)));
+			centeredRoom.Return(reinterpret_cast<Sint16*>(pcm),bytes/(2*sizeof(Sint16)),true);
+		}
+	}
+	if (floatStereo) outputLimiter.Process(reinterpret_cast<float*>(pcm), bytes / (2 * sizeof(float)));
 }
 
 void Sound::Init(bool mixOpen, int channels, bool enableFlag, int volume)
@@ -25,32 +59,41 @@ void Sound::Init(bool mixOpen, int channels, bool enableFlag, int volume)
 	MixOpen = mixOpen;
 	int frequency, outputs;
 	Uint16 format;
-	floatStereo = mixOpen && Mix_QuerySpec(&frequency, &format, &outputs) && format == AUDIO_F32SYS && outputs == 2;
-	if (floatStereo)
-	{
-		outputLimiter = StereoPeakLimiter(frequency);
-		Mix_SetPostMix(LimitOutput, nullptr);
+	roomSupported=mixOpen && Mix_QuerySpec(&frequency,&format,&outputs) && outputs==2 &&
+		(format==AUDIO_F32SYS || format==AUDIO_S16SYS);
+	floatStereo=roomSupported && format==AUDIO_F32SYS;
+	roomWanted=options::Options.RoomAudio.V;
+	suspended=false;
+	if (roomSupported) {
+		room.Init(frequency);
+		centeredRoom.Init(frequency);
+		if (floatStereo) outputLimiter=StereoPeakLimiter(frequency);
+		Mix_SetPostMix(LimitOutput,nullptr);
 	}
 	Volume = volume;
 	SetChannels(channels);
 	Enable(enableFlag);
+	if (mixOpen) SurfaceAudio::Init();
 }
 
 void Sound::Enable(bool enableFlag)
 {
 	enabled_flag = enableFlag;
+	sfxOn=enableFlag; updateRoom();
 	if (MixOpen && !enableFlag)
 		Mix_HaltChannel(-1);
 }
 
 void Sound::Activate()
 {
+	suspended=false; updateRoom();
 	if (MixOpen)
 		Mix_Resume(-1);
 }
 
 void Sound::Deactivate()
 {
+	suspended=true; updateRoom();
 	if (MixOpen)
 		Mix_Pause(-1);
 }
@@ -60,6 +103,7 @@ void Sound::Close()
 	Enable(false);
 	if (MixOpen)
 		Mix_SetPostMix(nullptr, nullptr);
+	SurfaceAudio::Close();
 	Channels.clear();
 }
 
@@ -71,7 +115,7 @@ bool Sound::IsVoicePlaying(Uint64 startOrder)
 	return false;
 }
 
-Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, const char*)
+Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, const char*, float gain)
 {
 	if (!MixOpen || !wavePtr || !enabled_flag || Channels.empty())
 		return 0;
@@ -89,36 +133,34 @@ Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, cons
 	}
 
 	auto& voice = Channels[channel];
-	if (options::Options.SoundStereo)
+	if (options::Options.SoundStereo && soundSource)
 	{
-		// The listener is half a table-length above the middle of the apron.
-		const auto position = soundSource ? soundSource->get_coordinates() : vector2{0.5f, 1.f};
+		const auto position = soundSource->get_coordinates();
 		voice.Position = position;
-		const vector3 direction{position.X - .5f, position.Y, -.5f};
-		const float degrees = std::atan2(direction.X, direction.Y) * 180.f / Pi;
-		const auto distance = static_cast<Uint8>(std::min(255.f, 100.f * maths::magnitude(direction)));
-		if (floatStereo)
-		{
-			// SDL_mixer 2.8.1's float positional effect sends both sides to
-			// the right. Its explicit stereo panning and distance effects
-			// implement the same two-speaker projection without that inversion.
-			const float angle = std::abs(degrees);
-			const auto pan = static_cast<Uint8>(std::min(angle, 180.f - angle) * (255.f / 90.f));
-			Mix_SetPanning(channel, degrees > 0 ? 255 - pan : 255, degrees < 0 ? 255 - pan : 255);
-			Mix_SetDistance(channel, distance);
-		}
-		else
-			Mix_SetPosition(channel, static_cast<Sint16>(degrees < 0.f ? degrees + 360.f : degrees), distance);
+		const float pan=position.X>=0.f && position.X<=1.f ? (position.X-.5f)*2.f : 0.f;
+		// A cabinet-width image: equal-power balance, no distance attenuation.
+		const float angle=float(Pi)*(.25f+.115f*pan);
+		Mix_SetPanning(channel,Uint8(std::lround(255.f*std::cos(angle))),
+			Uint8(std::lround(255.f*std::sin(angle))));
 		voice.Positioned = true;
 	}
 	else if (voice.Positioned)
 	{
-		Mix_SetPosition(channel, 0, 0);
+		Mix_SetPanning(channel,255,255);
 		voice.Positioned = false;
 	}
 	// Several sounds can start in the same simulation tick.
+	voice.Gain=Clamp(gain,0.f,1.f);
+	const int level=int(std::lround(Volume*voice.Gain));
+	Mix_Volume(channel,level);
+	voice.ChunkVolume=wavePtr->volume;
+	if (roomSupported && channel<options::MaxSoundChannels) {
+		SDL_AtomicSet(&sendLevel[channel],level*voice.ChunkVolume/MIX_MAX_VOLUME);
+		Mix_RegisterEffect(channel,collectRoom,nullptr,soundSource?&room:&centeredRoom);
+	}
 	if (Mix_PlayChannel(channel, wavePtr, 0) != -1)
 		return voice.StartOrder = ++nextStartOrder;
+	if (roomSupported) Mix_UnregisterEffect(channel,collectRoom);
 	return 0;
 }
 
@@ -155,5 +197,15 @@ void Sound::SetVolume(int volume)
 {
 	Volume = volume;
 	if (MixOpen)
-		Mix_Volume(-1, volume);
+		for (size_t i=0;i<Channels.size();++i) {
+			const int level=int(std::lround(volume*Channels[i].Gain));
+			if (i<options::MaxSoundChannels) SDL_AtomicSet(&sendLevel[i],level*Channels[i].ChunkVolume/MIX_MAX_VOLUME);
+			Mix_Volume(int(i),level);
+		}
+}
+
+void Sound::SetReverb(bool enabled)
+{
+	roomWanted=enabled;
+	updateRoom();
 }

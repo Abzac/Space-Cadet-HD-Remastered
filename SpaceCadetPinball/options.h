@@ -311,6 +311,8 @@ struct optionsStruct
 	BoolOption AutoHDR;
 	IntOption CabinetPaint;
 	IntOption CabinetWearAmount;
+	BoolOption ContactAudio;
+	BoolOption RoomAudio;
 	IntOption WindowWidth;
 	IntOption WindowHeight;
 	BoolOption StickPlunger;

@@ -61,16 +61,10 @@ void TOneway::Collision(TBall* ball, vector2* nextPosition, vector2* direction, 
 	{
 		maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, 1000000000.0, 0.0);
 	}
-	else if (maths::basic_collision(
-		ball,
-		nextPosition,
-		direction,
-		Elasticity,
-		Smoothness,
-		Threshold,
-		Boost) > 0.2f)
+	else
 	{
-		if (SoftHitSoundId)
-			loader::play_sound(SoftHitSoundId, ball, "TOneway2");
+		const float normalSpeed=maths::basic_collision(ball,nextPosition,direction,Elasticity,Smoothness,Threshold,Boost);
+		if (normalSpeed>0.2f && SoftHitSoundId)
+			loader::play_sound(SoftHitSoundId, ball, "TOneway2", nullptr, normalSpeed);
 	}
 }

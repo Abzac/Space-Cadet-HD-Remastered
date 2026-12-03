@@ -13,5 +13,6 @@ public:
 	static void TimerCallback(int timerId, void* caller);
 
 	float TimerTime;
+	float EntrySpeed{};
 	int Timer;
 };

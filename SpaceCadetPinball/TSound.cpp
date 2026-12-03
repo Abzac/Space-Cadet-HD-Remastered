@@ -10,7 +10,7 @@ TSound::TSound(TPinballTable* table, int groupIndex) : TPinballComponent(table, 
 	this->SoundIndex = visual.SoundIndex4;
 }
 
-float TSound::Play(TPinballComponent *soundSource, const char* info)
+float TSound::Play(TPinballComponent *soundSource, const char* info, float impactSpeed)
 {
-	return loader::play_sound(this->SoundIndex, soundSource, info);
+	return loader::play_sound(this->SoundIndex, soundSource, info,nullptr,impactSpeed);
 }

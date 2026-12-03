@@ -152,7 +152,7 @@ public:
 	render_sprite* RenderSprite;
 	TPinballTable* PinballTable;
 	std::vector<SpriteData>* ListBitmap;
-private:
+protected:
 	float VisualPosNormX;
 	float VisualPosNormY;
 };

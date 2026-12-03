@@ -53,7 +53,13 @@ inline Event event(float seconds, uint32_t circuit, float spacing)
     return {slot,seed,seed%7==0 ? 0.f : contactLoss(age,seed)};
 }
 
-inline Event field(float seconds) { return event(seconds,0x296bad51u,9.f); }
+inline Event field(float seconds)
+{
+    constexpr float period=5.5f;
+    const uint32_t slot=uint32_t(seconds/period);
+    const uint32_t seed=mix(slot^0x296bad51u);
+    return {slot,seed,slot ? contactLoss(seconds-slot*period,seed) : 0.f};
+}
 inline Event display(float seconds) { return event(seconds,0x543aa51bu,7.f); }
 
 // Six physical emitters on the Windows backglass, in native table coordinates.

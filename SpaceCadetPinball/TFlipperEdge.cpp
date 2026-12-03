@@ -4,6 +4,7 @@
 
 #include "pb.h"
 #include "TBall.h"
+#include "SurfaceAudio.h"
 #include "TLine.h"
 #include "TPinballTable.h"
 #include "TTableLayer.h"
@@ -122,6 +123,11 @@ float TFlipperEdge::FindCollisionDistance(const ray_type& ray)
 void TFlipperEdge::EdgeCollision(TBall* ball, float distance)
 {
 	if (pb::FairMode) ball->HadFlipperOpportunity = true;
+	const float before=maths::DotProduct(ball->Direction,CollisionDirection)*ball->Speed;
+	const auto rubberHit=[&] {
+		const float after=maths::DotProduct(ball->Direction,CollisionDirection)*ball->Speed;
+		SurfaceAudio::Impact(SurfaceAudio::Material::Rubber,*ball,CollisionComponent,(after-before)*.57f);
+	};
 	if (FlipperFlag == MessageCode::TFlipperNull)
 	{
 		maths::basic_collision(
@@ -132,6 +138,7 @@ void TFlipperEdge::EdgeCollision(TBall* ball, float distance)
 			Smoothness,
 			1e9f,
 			0, 0.f, .22f);
+		rubberHit();
 		return;
 	}
 
@@ -194,6 +201,7 @@ void TFlipperEdge::EdgeCollision(TBall* ball, float distance)
 		maths::basic_collision(ball, &NextBallPosition, &CollisionDirection, elasticity, Smoothness,
 			1e9f, 0.f, contactSpeed, .22f);
 	}
+	rubberHit();
 }
 
 void TFlipperEdge::place_in_grid(RectF* aabb)

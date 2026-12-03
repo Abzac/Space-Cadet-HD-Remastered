@@ -1,0 +1,214 @@
+#pragma once
+
+#include "GroupData.h"
+#include "InputChecks.h"
+#include "Sound.h"
+#include "SurfaceAudio.h"
+#include "TBumper.h"
+#include "TFlipperEdge.h"
+#include "TWall.h"
+#include "loader.h"
+#include "midi.h"
+
+namespace surfaceChecks
+{
+struct Recording {
+	std::vector<float> samples;
+	size_t written{};
+};
+inline void SDLCALL record(void* user, Uint8* bytes, int count)
+{
+	Sound::LimitOutput(nullptr,bytes,count);
+	auto& trace=*static_cast<Recording*>(user);
+	const auto n=std::min(trace.samples.size()-trace.written,size_t(count)/sizeof(float));
+	std::copy_n(reinterpret_cast<float*>(bytes),n,trace.samples.begin()+trace.written);
+	trace.written+=n;
+}
+struct Response {float direct{},tail{},difference{};};
+inline Response impulse(int hz,Mix_Chunk* chunk,TPinballComponent* source,bool reverb,bool bypass)
+{
+	Mix_HaltChannel(-1);
+	Sound::SetReverb(false);
+	SDL_Delay(55);
+	Sound::SetReverb(reverb);
+	Recording trace;
+	trace.samples.resize(hz);
+	Mix_SetPostMix(record,&trace);
+	if (bypass) Mix_PlayChannel(-1,chunk,0);
+	else Sound::PlaySound(chunk,source,"impulse response");
+	SDL_Delay(300);
+	Mix_SetPostMix(Sound::LimitOutput,nullptr);
+	Response result;
+	for (size_t i=0;i+1<trace.written;i+=2) {
+		const auto peak=std::max(std::abs(trace.samples[i]),std::abs(trace.samples[i+1]));
+		if (!result.direct && peak>.12f) result.direct=peak;
+		else if (result.direct) {
+			result.tail=std::max(result.tail,peak);
+			result.difference=std::max(result.difference,std::abs(trace.samples[i]-trace.samples[i+1]));
+		}
+	}
+	return result;
+}
+inline bool room(FILE* out,int hz)
+{
+	std::vector<float> signal(128,0.f);
+	signal[0]=signal[1]=.5f;
+	auto chunk=Mix_QuickLoad_RAW(reinterpret_cast<Uint8*>(signal.data()),Uint32(signal.size()*sizeof(float)));
+	if (!chunk) return false;
+	auto source=pb::MainTable->FlipperL;
+	const auto dry=impulse(hz,chunk,source,false,false), wet=impulse(hz,chunk,source,true,false);
+	const auto center=impulse(hz,chunk,nullptr,true,false), external=impulse(hz,chunk,nullptr,true,true);
+	Mix_FreeChunk(chunk);
+	fprintf(out,"Postmix impulses: direct off/on %.4f/%.4f, tail off/on %.4f/%.4f, wet L-R %.4f, centered tail %.4f L-R %.5f, unsent tail %.4f.\n",
+		dry.direct,wet.direct,dry.tail,wet.tail,wet.difference,center.tail,center.difference,external.tail);
+	return dry.direct>.2f && std::abs(dry.direct-wet.direct)<.001f && dry.tail<.001f && wet.tail>.012f &&
+		wet.difference>.009f && center.tail>.01f && center.difference<.001f && external.direct>.2f && external.tail<.001f;
+}
+inline bool routes(FILE* out)
+{
+	auto table=pb::MainTable;
+	auto dat=loader::loader_table;
+	int localized=0,centered=0;
+	bool correct=true;
+	for (int i=0;i<int(dat->Groups.size());++i) {
+		auto type=reinterpret_cast<short*>(dat->field(i,FieldTypes::ShortValue));
+		if (!type || *type!=202) continue;
+		int number=0;
+		auto name=dat->field(i,FieldTypes::String);
+		if (!name || std::sscanf(name,"sound%d.wav",&number)!=1) continue;
+		Uint64 id{};
+		loader::play_sound(loader::get_sound_id(i),table->FlipperL,"routing",&id);
+		if (!id) continue; // Missing in the original installation.
+		const std::set<int> physical{5,12,17,27,34,104,105,111};
+		const bool expect=physical.count(number)!=0;
+		const auto voice=std::find_if(Sound::Channels.begin(),Sound::Channels.end(),[&](const ChannelInfo& c){return c.StartOrder==id;});
+		correct &= voice!=Sound::Channels.end() && voice->Positioned==expect;
+		if (expect) ++localized; else ++centered;
+	}
+	auto latest=[]() {return *std::max_element(Sound::Channels.begin(),Sound::Channels.end(),[](const ChannelInfo& a,const ChannelInfo& b){return a.StartOrder<b.StartOrder;});};
+	loader::play_sound(table->Plunger->SoundIndexP2,table->Plunger,"release");
+	auto released=latest();
+	loader::play_sound(table->Plunger->SoundIndexP1,table->Plunger,"feed");
+	auto fed=latest();
+	const float left=table->FlipperL->get_coordinates().X,right=table->FlipperR->get_coordinates().X;
+	fprintf(out,"Native routes: %d mechanical, %d centered; left/right pivots %.3f/%.3f; plunger release X %.3f, feed centered %d.\n",
+		localized,centered,left,right,released.Position.X,!fed.Positioned);
+	return correct && localized==8 && centered==33 && left<.5f && right>.5f && released.Positioned && released.Position.X>.75f && !fed.Positioned;
+}
+struct Spectrum { double rms{}, edge{}; };
+inline Spectrum spectrum(const Mix_Chunk* chunk)
+{
+	Spectrum m;
+	if (!chunk || !chunk->alen) return m;
+	const auto p=reinterpret_cast<const float*>(chunk->abuf);
+	const int frames=int(chunk->alen/(2*sizeof(float)));
+	double previous=0;
+	for (int i=0;i<frames;++i) {
+		const double x=p[2*i];
+		m.rms+=x*x;
+		m.edge+=(x-previous)*(x-previous);
+		previous=x;
+	}
+	m.edge=std::sqrt(m.edge/std::max(m.rms,1e-12));
+	m.rms=std::sqrt(m.rms/frames);
+	return m;
+}
+inline bool impacts(FILE* out)
+{
+	auto table=pb::MainTable;
+	auto ball=table->BallList.front();
+	TWall* rail=nullptr;
+	TWall* post=nullptr;
+	TWall* board=nullptr;
+	TBumper* bumper=nullptr;
+	for (auto part:table->ComponentList) {
+		if (auto wall=dynamic_cast<TWall*>(part)) {
+			if (wall->GroupIndex==329) rail=wall;
+			else if (wall->GroupIndex==310) post=wall;
+			else if (!wall->HardHitSoundId && !wall->SoftHitSoundId) board=wall;
+		}
+		if (!bumper) bumper=dynamic_cast<TBumper*>(part);
+	}
+	if (!rail || !post || !board || !bumper) return false;
+	auto latest=[]() {return int(std::max_element(Sound::Channels.begin(),Sound::Channels.end(),[](const ChannelInfo& a,const ChannelInfo& b){return a.StartOrder<b.StartOrder;})-Sound::Channels.begin());};
+	vector2 point{3,5},normal{1,0};
+	auto prepare=[&](float speed) {
+		ball->Speed=speed;
+		ball->Position={point.X,point.Y};
+		ball->Direction={-1,0,0};
+		ball->AngularVelocity={};
+		ball->LastImpactSoundPart=nullptr;
+	};
+	options::Options.ContactAudio=false;
+	auto start=Sound::Channels[latest()].StartOrder;
+	prepare(8);
+	rail->Collision(ball,&point,&normal,0,nullptr);
+	const auto drySpeed=ball->Speed;
+	bool ok=Sound::Channels[latest()].StartOrder==start;
+	options::Options.ContactAudio=true;
+	std::set<Mix_Chunk*> clips;
+	auto wallHit=[&](TWall* wall,float speed) {
+		prepare(speed);
+		wall->Collision(ball,&point,&normal,0,nullptr);
+		auto chunk=Mix_GetChunk(latest());
+		clips.insert(chunk);
+		ok &= ball->LastImpactSoundPart==wall;
+		return chunk;
+	};
+	auto metal=spectrum(wallHit(rail,8));
+	ok &= drySpeed==ball->Speed;
+	wallHit(post,8);
+	wallHit(board,8);
+	auto bat=table->FlipperL->FlipperEdge;
+	prepare(8);
+	bat->NextBallPosition=point;
+	bat->CollisionDirection=normal;
+	bat->FlipperFlag=MessageCode::TFlipperNull;
+	bat->EdgeCollision(ball,0);
+	auto rubberChunk=Mix_GetChunk(latest());
+	clips.insert(rubberChunk);
+	auto rubber=spectrum(rubberChunk);
+	ok &= ball->LastImpactSoundPart==table->FlipperL;
+	// DefaultCollision dispatches the same native bumper sample used in play.
+	prepare(20);
+	ball->Direction={-.20f,std::sqrt(.96f),0};
+	bumper->DefaultCollision(ball,&point,&normal);
+	const float soft=Sound::Channels[latest()].Gain;
+	auto softened=Mix_GetChunk(latest());
+	prepare(20);
+	bumper->DefaultCollision(ball,&point,&normal);
+	const float hard=Sound::Channels[latest()].Gain;
+	auto body=spectrum(softened);
+	prepare(1.7f);
+	bumper->Collision(ball,&point,&normal,0,nullptr);
+	ok &= ball->LastImpactSoundPart==bumper && Mix_GetChunk(latest())==rubberChunk;
+	options::Options.ContactAudio=false;
+	prepare(20);
+	bumper->DefaultCollision(ball,&point,&normal);
+	auto original=spectrum(Mix_GetChunk(latest()));
+	fprintf(out,"Four surface clips: %zu; rail/rubber RMS %.4f/%.4f, normalized edge %.4f/%.4f; bumper edge stock/rubber %.4f/%.4f, gains at same speed glancing/head-on %.3f/%.3f.\n",
+		clips.size(),metal.rms,rubber.rms,metal.edge,rubber.edge,original.edge,body.edge,soft,hard);
+	return ok && clips.size()==4 && !clips.count(nullptr) && rubber.rms>metal.rms*.68 && rubber.edge<metal.edge*.85 &&
+		softened==SurfaceAudio::BumperSound() && body.edge<original.edge*.9 && soft+.20f<hard;
+}
+inline bool shortcuts()
+{
+	auto& o=options::Options;
+	const bool music=o.Music.V, sounds=o.Sounds.V;
+	inputChecks::tap(SDLK_m);
+	bool ok=o.Music.V!=music && o.Sounds.V==sounds;
+	inputChecks::tap(SDLK_s);
+	ok &= o.Music.V!=music && o.Sounds.V!=sounds;
+	for (auto scan:{SDL_SCANCODE_M,SDL_SCANCODE_S}) {
+		SDL_Event e{};
+		e.key.keysym.sym=scan==SDL_SCANCODE_M?0x44c:0x44b;
+		e.key.keysym.scancode=scan;
+		for (auto t:{SDL_KEYDOWN,SDL_KEYUP}) {
+			e.type=t;
+			e.key.state=t==SDL_KEYDOWN?SDL_PRESSED:SDL_RELEASED;
+			winmain::event_handler(&e);
+		}
+	}
+	return ok && o.Music.V==music && o.Sounds.V==sounds;
+}
+}

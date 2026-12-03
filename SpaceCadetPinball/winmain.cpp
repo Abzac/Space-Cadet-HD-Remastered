@@ -662,13 +662,22 @@ void winmain::RenderUi()
 		// The original Windows cabinet ends ten native pixels above the bottom
 		// of the framebuffer. The strip below its metal bezel belongs to the hints.
 		const int bottom = render::vscreen->Height;
-		const auto strip = fullscrn::GetScreenRectFromPinballRect({panel->OffsetX, bottom-10, panel->Width, 10});
+		const int left=pb::MainTable->Width;
+		const auto strip = fullscrn::GetScreenRectFromPinballRect({left,bottom-10,panel->OffsetX+panel->Width-left,10});
 		const auto scale = ImGui::GetIO().DisplayFramebufferScale;
 		if (strip.h > 0 && scale.x > 0.f && scale.y > 0.f)
 		{
 			auto font = ImGui::GetFont();
-			auto hint = wording("F1 Помощь    Esc Меню    F4 / F7 Экран",
-			                    "F1 Help    Esc Menu    F4 / F7 Display");
+			const auto bound=[](GameBindings action, SDL_Keycode key) {
+				const auto& slots=options::Options.Key[~action].Inputs;
+				return std::find(std::begin(slots),std::end(slots),GameInput{InputTypes::Keyboard,key})!=std::end(slots);
+			};
+			const bool m=bound(GameBindings::ToggleMusic,SDLK_m), s=bound(GameBindings::ToggleSounds,SDLK_s);
+			std::string text=wording("F1 Помощь   Esc Меню   F4/F7 Экран","F1 Help   Esc Menu   F4/F7 Display");
+			if (m && s) text+=wording("   M/S — Музыка/Звук","   M/S — Music/Sound");
+			else if (m) text+=wording("   M — Музыка","   M — Music");
+			else if (s) text+=wording("   S — Звук","   S — Sound");
+			const auto hint=text.c_str();
 			const float width = strip.w / scale.x;
 			const float height = strip.h / scale.y;
 			const float natural = font->CalcTextSizeA(1.f, FLT_MAX, 0.f, hint).x;
@@ -760,6 +769,16 @@ int winmain::event_handler(const SDL_Event* event)
 	{
 		options::InputDown(input);
 		return 1;
+	}
+	if (input.Type==InputTypes::Keyboard &&
+	    (event->key.keysym.scancode==SDL_SCANCODE_M || event->key.keysym.scancode==SDL_SCANCODE_S)) {
+		const bool musicKey=event->key.keysym.scancode==SDL_SCANCODE_M;
+		const GameInput latin{InputTypes::Keyboard,musicKey?SDLK_m:SDLK_s};
+		if (!(input==latin) && options::MapGameInput(input).empty()) {
+			const auto bindings=options::MapGameInput(latin);
+			if (bindings.size()==1 && bindings.front()==(musicKey?GameBindings::ToggleMusic:GameBindings::ToggleSounds))
+				input=latin;
+		}
 	}
 	ImGui_ImplSDL2_ProcessEvent(event);
 	const bool mouse = input.Type == InputTypes::Mouse;

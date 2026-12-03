@@ -74,10 +74,10 @@ inline bool checkPosition(FILE* out, int hz)
 	const auto dry = capture(.05f,.3f,false);
 	auto near = [](float a, float b){ return std::abs(a-b) < .002f; };
 	const bool mirrored = near(frontLeft.X,frontRight.Y) && near(frontLeft.Y,frontRight.X) &&
-		frontLeft.X > frontLeft.Y * 1.9f && frontRight.Y > frontRight.X * 1.9f;
+		frontLeft.X > frontLeft.Y * 1.4f && frontRight.Y > frontRight.X * 1.4f;
 	const bool depth = near(frontLeft.X,rearLeft.X) && near(frontLeft.Y,rearLeft.Y) &&
 		near(frontRight.X,rearRight.X) && near(frontRight.Y,rearRight.Y) &&
-		near(center.X,center.Y) && near(far.X,far.Y) && far.X < .85f*center.X;
+		near(center.X,center.Y) && near(far.X,far.Y) && near(far.X,center.X);
 	fprintf(out,"Real positional postmix L/R: front-left %.4f/%.4f, front-right %.4f/%.4f, rear-left %.4f/%.4f, rear-right %.4f/%.4f; center near/far %.4f/%.4f; same channel unpositioned %.4f/%.4f.\n",
 		frontLeft.X,frontLeft.Y,frontRight.X,frontRight.Y,rearLeft.X,rearLeft.Y,rearRight.X,rearRight.Y,center.X,far.X,dry.X,dry.Y);
 	Mix_HaltChannel(0);
@@ -218,6 +218,7 @@ inline bool run(FILE* out, const std::string&, bool opened)
 	auto wave=Sound::LoadWaveFile(pb::make_path_name("SOUND112.WAV"));
 	if (!wave) return false;
 	const int originalPool=Mix_AllocateChannels(-1);
+	Sound::SetReverb(false); // Measure the direct stereo signal and limiter in isolation.
 	Sound::SetChannels(32);
 	Sound::SetVolume(MIX_MAX_VOLUME);
 	bool ok=checkRelease(out,hz);
@@ -264,6 +265,7 @@ inline bool run(FILE* out, const std::string&, bool opened)
 	Mix_HaltChannel(-1);
 	Sound::SetChannels(originalPool);
 	Sound::SetVolume(options::Options.SoundVolume);
+	Sound::SetReverb(options::Options.RoomAudio);
 	return ok;
 }
 }

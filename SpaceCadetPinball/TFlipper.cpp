@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "TFlipper.h"
+#include "SurfaceAudio.h"
 
 
 #include "control.h"
@@ -8,6 +9,7 @@
 #include "render.h"
 #include "TBall.h"
 #include "TFlipperEdge.h"
+#include "TTableLayer.h"
 
 #include "timer.h"
 #include "TPinballTable.h"
@@ -28,6 +30,9 @@ TFlipper::TFlipper(TPinballTable* table, int groupIndex) : TCollisionComponent(t
 	auto vecT2 = *reinterpret_cast<vector3*>(loader::query_float_attribute(groupIndex, 0, 802));
 	auto vecT1 = *reinterpret_cast<vector3*>(loader::query_float_attribute(groupIndex, 0, 801));
 	auto origin = reinterpret_cast<vector3*>(loader::query_float_attribute(groupIndex, 0, 800));
+	const auto pivot=TTableLayer::edge_manager->NormalizeBox(*origin);
+	VisualPosNormX=pivot.X;
+	VisualPosNormY=pivot.Y;
 	auto flipperEdge = new TFlipperEdge(
 		this,
 		&ActiveFlag,
@@ -238,7 +243,10 @@ bool TFlipper::TryTipSave(TBall& ball, float deltaAngle)
 	vector2 position = ball.Position;
 	const float surfaceSpeed = bat.MoveSpeed * ((position.X - bat.RotOrigin.X) * normal.X +
 		(position.Y - bat.RotOrigin.Y) * normal.Y - ball.Radius);
+	const float before=maths::DotProduct(ball.Direction,normal)*ball.Speed;
 	maths::basic_collision(&ball, &position, &normal, bat.Elasticity, bat.Smoothness, -1.f, boost, surfaceSpeed, .22f);
+	const float after=maths::DotProduct(ball.Direction,normal)*ball.Speed;
+	SurfaceAudio::Impact(SurfaceAudio::Material::Rubber,ball,this,(after-before)*.57f);
 	ball.HadFlipperOpportunity = true;
 	return true;
 }

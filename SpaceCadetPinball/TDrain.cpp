@@ -5,6 +5,8 @@
 #include "control.h"
 #include "loader.h"
 #include "TBall.h"
+#include "TTableLayer.h"
+#include "TEdgeManager.h"
 #include "timer.h"
 #include "TPinballTable.h"
 
@@ -30,6 +32,10 @@ int TDrain::Message(MessageCode code, float value)
 
 void TDrain::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
+	const auto location=edge && nextPosition ? TTableLayer::edge_manager->NormalizeBox(*nextPosition) : ball->get_coordinates();
+	VisualPosNormX=location.X;
+	VisualPosNormY=location.Y;
+	EntrySpeed=edge && direction ? std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed : ball->Speed;
 	ball->Disable();
 	--PinballTable->MultiballCount;
 	if (PinballTable->MultiballCount <= 0)

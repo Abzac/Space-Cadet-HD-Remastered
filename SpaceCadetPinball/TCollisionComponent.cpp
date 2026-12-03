@@ -65,11 +65,11 @@ bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, v
 	auto projSpeed = maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, Threshold, Boost);
 	if (projSpeed > Threshold)
 	{
-		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent1");
+		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent1", nullptr, projSpeed);
 		collision = true;
 	}
 	else if (projSpeed > 0.2f)
-		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent2");
+		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent2", nullptr, projSpeed);
 
 	return collision;
 }
@@ -92,9 +92,9 @@ void TCollisionComponent::Collision(TBall* ball, vector2* nextPosition, vector2*
 		Threshold,
 		Boost);
 	if (projSpeed > Threshold)
-		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent3");
+		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent3", nullptr, projSpeed);
 	else if (projSpeed > 0.2f)
-		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent4");
+		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent4", nullptr, projSpeed);
 }
 
 int TCollisionComponent::FieldEffect(TBall* ball, vector2* vecDst)

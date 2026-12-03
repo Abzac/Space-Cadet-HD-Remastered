@@ -27,6 +27,7 @@
 #include "SilhouetteChecks701.h"
 #include "PhysicsStepChecks70.h"
 #include "AudioChecks70.h"
+#include "SurfaceAudioChecks.h"
 #include "PlanetChecks61.h"
 #include "MatrixChecks61.h"
 #include "SpringChecks61.h"
@@ -178,6 +179,51 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::finishResumeCountdown();
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_SURFACE_AUDIO",SDL_FALSE))
+    {
+        const bool personal=SDL_GetHintBoolean("SPACECADET_VERIFY_PERSONAL_AUDIO",SDL_FALSE)!=0;
+        check("cabinet audio profile",options::Options.ContactAudio.V==personal && options::Options.SoundStereo.V && options::Options.RoomAudio.V);
+        freshBall();
+        check("M and S are independent on Latin and Cyrillic layouts",surfaceChecks::shortcuts());
+        midi::music_stop();
+        Mix_HaltChannel(-1);
+        Sound::Enable(true);
+        Sound::SetVolume(MIX_MAX_VOLUME);
+        int hz{}, channels{}; Uint16 format{};
+        if (!mixOpened || !Mix_QuerySpec(&hz,&format,&channels) || format!=AUDIO_F32SYS || channels!=2) {
+            check("stereo mixer opened",false); fclose(report); return false;
+        }
+        check("mechanical and cosmic sample routing",surfaceChecks::routes(report));
+        check("surface timbre, unchanged rebound and dynamic bumper impacts",surfaceChecks::impacts(report));
+        check("live room tail, centered cosmic return and dry bypass",surfaceChecks::room(report,hz));
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_LAMP_COUNT",SDL_FALSE))
+    {
+        freshBall();
+        std::vector<TLight*> lamps;
+        for (auto part:pb::MainTable->ComponentList)
+            if (auto lamp=dynamic_cast<TLight*>(part)) {
+                lamp->Message(MessageCode::TLightResetAndTurnOff,0); lamps.push_back(lamp);
+            }
+        winmain::CabinetWearTime=0;
+        int visible=0;
+        for (auto lamp:lamps) {
+            lamp->Message(MessageCode::TLightTurnOn,0);
+            lamp->LastBitmapChange=pb::time_now-1.f;
+            render::update();
+            HdRenderer::PreviewLampContacts();
+            render::PresentVScreen(0.f);
+            const bool seen=std::any_of(render::EmissiveRegions.begin(),render::EmissiveRegions.end(),
+                [](const EmissiveRegion& r){return r.emissionLoss>0;});
+            if (seen) ++visible;
+            else fprintf(report,"No visible contact on base frame: %d %s\n",lamp->GroupIndex,lamp->GroupName?lamp->GroupName:"");
+            lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+        }
+        fprintf(report,"Individually tested %zu light objects; %d emitted a visible wear pulse on the resting table.\n",lamps.size(),visible);
+        check("lamp inventory and optically visible contact pulses",lamps.size()==140 && visible>0 && visible<=138);
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_CONTACT_KEY",SDL_FALSE))
     {
         freshBall();
@@ -321,7 +367,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             for (auto part:pb::MainTable->ComponentList)
                 if (auto light=dynamic_cast<TLight*>(part))
                     light->Message(MessageCode::TLightFlasherStart,0);
-            const float edge=5.68f;
+            float edge=0.f;
+            while (edge<13.f && cabinetWear::field(edge).loss<=.35f) edge+=1.f/120.f;
             capture("",drawUi,false,false,nullptr,false,edge);
             check("native flashers take priority even at a strong contact dip",
                 cabinetWear::field(edge).loss>.35f && wornCount()==0);

@@ -2,8 +2,12 @@
 #include "loader.h"
 #include "GroupData.h"
 #include "TPinballComponent.h"
+#include "TPinballTable.h"
+#include "TPlunger.h"
 #include "pb.h"
 #include "Sound.h"
+#include "SurfaceAudio.h"
+#include "options.h"
 #include "zdrv.h"
 
 
@@ -144,6 +148,11 @@ int loader::get_sound_id(int groupIndex)
 			{
 				// File name is in lower case, while game data is usually in upper case.
 				std::string fileName = loader_table->field(soundGroupId, FieldTypes::String);
+				const char* mechanisms[]={"sound5.wav","sound12.wav","sound34.wav","sound111.wav",
+					"sound17.wav","sound104.wav","sound105.wav","sound27.wav"};
+				sound_list[soundIndex].Mechanical=std::any_of(std::begin(mechanisms),std::end(mechanisms),
+					[&](const char* name){return SDL_strcasecmp(fileName.c_str(),name)==0;});
+				sound_list[soundIndex].RubberBumper=SDL_strcasecmp(fileName.c_str(),"sound12.wav")==0;
 				if (pb::FullTiltMode)
 				{
 					// FT sounds are in SOUND subfolder
@@ -332,12 +341,23 @@ int loader::material(int groupIndex, visualStruct* visual)
 	return 0;
 }
 
-float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice)
+float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice, float impactSpeed)
 {
 	if (voice) *voice = 0;
 	if (soundIndex <= 0)
 		return 0.0;
-	const auto started = Sound::PlaySound(sound_list[soundIndex].WavePtr, soundSource, info);
+	auto& sound=sound_list[soundIndex];
+	auto plunger=pb::MainTable ? pb::MainTable->Plunger : nullptr;
+	const bool spring=plunger && soundSource==plunger &&
+		(soundIndex==plunger->SoundIndexP2 || soundIndex==plunger->HardHitSoundId);
+	auto wave=sound.WavePtr;
+	float gain=1.f;
+	if (sound.Mechanical && impactSpeed>=0.f && options::Options.ContactAudio) {
+		// The transient of a fired mechanism remains audible on a grazing hit.
+		gain=.24f+.76f*std::sqrt(Clamp(impactSpeed/22.f,0.f,1.f));
+		if (sound.RubberBumper && SurfaceAudio::BumperSound()) wave=SurfaceAudio::BumperSound();
+	}
+	const auto started = Sound::PlaySound(wave, sound.Mechanical || spring ? soundSource : nullptr, info,gain);
 	if (voice) *voice = started;
 	return sound_list[soundIndex].Duration;
 }

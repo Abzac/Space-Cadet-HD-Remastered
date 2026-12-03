@@ -6,7 +6,7 @@ class TSound :
 {
 public:
 	TSound(TPinballTable* table, int groupIndex);
-	float Play(TPinballComponent *soundSource, const char* info);
+	float Play(TPinballComponent *soundSource, const char* info, float impactSpeed=-1.f);
 
 	int SoundIndex;
 };

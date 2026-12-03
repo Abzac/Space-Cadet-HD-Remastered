@@ -53,4 +53,6 @@ public :
 	// Latched for this approach to the drain. A ball which rolled off a bat,
 	// or already crossed ordinary striking range, gets no late virtual hit.
 	bool HadFlipperOpportunity{};
+	const TCollisionComponent* LastImpactSoundPart{};
+	float LastImpactSoundTime{};
 };

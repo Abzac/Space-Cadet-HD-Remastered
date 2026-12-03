@@ -8,6 +8,7 @@
 #include "render.h"
 #include "timer.h"
 #include "TPinballTable.h"
+#include "TBall.h"
 
 TKickback::TKickback(TPinballTable* table, int groupIndex): TCollisionComponent(table, groupIndex, true)
 {
@@ -44,6 +45,7 @@ void TKickback::Collision(TBall* ball, vector2* nextPosition, vector2* direction
 	{
 		if (!KickActiveFlag)
 		{
+			EntrySpeed=std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed;
 			Threshold = 1000000000.0;
 			KickActiveFlag = 1;
 			Timer = timer::set(TimerTime, this, TimerExpired);
@@ -61,7 +63,7 @@ void TKickback::TimerExpired(int timerId, void* caller)
 	{
 		kick->Threshold = 0.0;
 		kick->Timer = timer::set(kick->TimerTime2, kick, TimerExpired);
-		loader::play_sound(kick->HardHitSoundId, kick, "TKickback");
+		loader::play_sound(kick->HardHitSoundId, kick, "TKickback",nullptr,kick->EntrySpeed);
 		kick->SpriteSet(1);
 	}
 	else

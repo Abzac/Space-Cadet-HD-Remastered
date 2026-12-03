@@ -203,6 +203,7 @@ int TBall::Message(MessageCode code, float value)
 {
 	if (code == MessageCode::Reset)
 	{
+		LastImpactSoundPart=nullptr;
 		AwaitingPlungerStrike = false;
 		SpriteSetBall(-1, {0, 0}, 0.0f);
 		Position.X = 0.0;
@@ -288,6 +289,7 @@ vector2 TBall::get_coordinates()
 
 void TBall::Disable()
 {
+	LastImpactSoundPart=nullptr;
 	AngularVelocity = {};
 	Orientation = {};
 	AwaitingPlungerStrike = false;
