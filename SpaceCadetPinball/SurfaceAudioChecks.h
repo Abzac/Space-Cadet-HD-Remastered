@@ -191,6 +191,43 @@ inline bool impacts(FILE* out)
 	return ok && clips.size()==4 && !clips.count(nullptr) && rubber.rms>metal.rms*.68 && rubber.edge<metal.edge*.85 &&
 		softened==SurfaceAudio::BumperSound() && body.edge<original.edge*.9 && soft+.20f<hard;
 }
+inline bool plungerLanding(FILE* out)
+{
+	auto table=pb::MainTable;
+	auto ball=table->BallList.front();
+	const bool contacts=options::Options.ContactAudio.V;
+	bool ok=true;
+	for (bool enabled:{false,true,true}) {
+		options::Options.ContactAudio=enabled;
+		ball->Disable();
+		table->MultiballCount=0;
+		table->Plunger->Message(MessageCode::PlungerStartFeedTimer,0);
+		Uint64 last=0;
+		for (const auto& voice:Sound::Channels) last=std::max(last,voice.StartOrder);
+		int feed=-1,land=-1,clicks=0;
+		float gain=0,x=0;
+		for (int tick=0;tick<600;++tick) {
+			const bool pending=ball->PendingPlungerLanding;
+			pb::frame(1000.f/120.f);
+			if (feed<0 && ball->ActiveFlag) feed=tick;
+			if (pending && !ball->PendingPlungerLanding) land=tick;
+			const auto previous=last;
+			for (const auto& voice:Sound::Channels) {
+				if (voice.StartOrder<=previous) continue;
+				last=std::max(last,voice.StartOrder);
+				if (voice.Positioned && voice.Position.X>.8f && voice.Gain<=.301f) {
+					++clicks; gain=voice.Gain; x=voice.Position.X;
+					ok &= tick==land;
+				}
+			}
+		}
+		fprintf(out,"Plunger feed at tick %d, first contact %d, option %d, %d quiet clicks, gain %.3f, pan X %.3f.\n",
+			feed,land,enabled,clicks,gain,x);
+		ok &= feed>=0 && land>feed && ball->AwaitingPlungerStrike && clicks==(enabled?1:0);
+	}
+	options::Options.ContactAudio=contacts;
+	return ok;
+}
 inline bool shortcuts()
 {
 	auto& o=options::Options;

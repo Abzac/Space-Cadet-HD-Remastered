@@ -107,6 +107,13 @@ void SurfaceAudio::Close()
 	if (bumper) { Mix_FreeChunk(bumper); bumper=nullptr; }
 }
 
+void SurfaceAudio::PlungerLanding(TBall& ball, float normalSpeed)
+{
+	if (!options::Options.ContactAudio) return;
+	const float gain=.14f+.16f*std::sqrt(Clamp(normalSpeed/12.f,0.f,1.f));
+	Sound::PlaySound(clips[static_cast<size_t>(Material::Rail)],&ball,"Plunger landing",gain);
+}
+
 void SurfaceAudio::Impact(Material material,TBall& ball,const TCollisionComponent* part,float speed)
 {
 	if (!options::Options.ContactAudio || !part || !pb::MainTable || pb::MainTable->TiltLockFlag || speed<=.65f) return;

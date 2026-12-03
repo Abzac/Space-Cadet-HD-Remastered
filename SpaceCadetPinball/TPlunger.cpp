@@ -10,6 +10,7 @@
 #include "pb.h"
 #include "render.h"
 #include "TBall.h"
+#include "SurfaceAudio.h"
 #include "timer.h"
 #include "TPinballTable.h"
 
@@ -65,7 +66,10 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		// A missed release still leaves a ball to shoot. A weak shot can
 		// return and physically land on the resting plunger for another try.
 		ball->AwaitingPlungerStrike = !(rebound >= Threshold && boost > 0.f);
+		if (ball->PendingPlungerLanding && ball->AwaitingPlungerStrike)
+			SurfaceAudio::PlungerLanding(*ball,rebound);
 	}
+	ball->PendingPlungerLanding=false;
 }
 
 bool TPlunger::SetAnalogPull(float amount)
@@ -145,6 +149,7 @@ int TPlunger::Message(MessageCode code, float value)
 				if (ball)
 				{
 					ball->AwaitingPlungerStrike = true;
+					ball->PendingPlungerLanding = true;
 					midi::FirstBallFed(feedVoice);
 				}
 				PinballTable->BallInDrainFlag = 0;

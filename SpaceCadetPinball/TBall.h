@@ -50,6 +50,7 @@ public :
 	bool CollisionDisabledFlag{};
 	// Presentation state for this particular ball, including multiball.
 	bool AwaitingPlungerStrike{};
+	bool PendingPlungerLanding{};
 	// Latched for this approach to the drain. A ball which rolled off a bat,
 	// or already crossed ordinary striking range, gets no late virtual hit.
 	bool HadFlipperOpportunity{};

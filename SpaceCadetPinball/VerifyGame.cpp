@@ -193,6 +193,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         if (!mixOpened || !Mix_QuerySpec(&hz,&format,&channels) || format!=AUDIO_F32SYS || channels!=2) {
             check("stereo mixer opened",false); fclose(report); return false;
         }
+        check("one quiet right-side click on each fresh landing",surfaceChecks::plungerLanding(report));
         check("mechanical and cosmic sample routing",surfaceChecks::routes(report));
         check("surface timbre, unchanged rebound and dynamic bumper impacts",surfaceChecks::impacts(report));
         check("live room tail, centered cosmic return and dry bypass",surfaceChecks::room(report,hz));

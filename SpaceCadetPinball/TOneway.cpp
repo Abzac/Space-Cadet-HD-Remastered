@@ -46,6 +46,7 @@ void TOneway::Collision(TBall* ball, vector2* nextPosition, vector2* direction, 
 	{
 		// A ball can also be nudged across a chute gate without a plunger strike.
 		ball->AwaitingPlungerStrike = false;
+		ball->PendingPlungerLanding = false;
 		ball->not_again(edge);
 		ball->Position.X = nextPosition->X;
 		ball->Position.Y = nextPosition->Y;
