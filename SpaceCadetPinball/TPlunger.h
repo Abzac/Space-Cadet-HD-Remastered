@@ -1,6 +1,8 @@
 #pragma once
 #include "TCollisionComponent.h"
 
+class TLine;
+
 class TPlunger :
 	public TCollisionComponent
 {
@@ -14,6 +16,7 @@ public:
 	void ReleaseAnalog();
 	void CancelAnalog();
 	void CancelUserPull();
+	TLine* FindMovingFaceContact(const TBall& ball, float frameOffset, float& timeLimit) const;
 
 	static void BallFeedTimer(int timerId, void* caller);
 	static void PullbackTimer(int timerId, void* caller);

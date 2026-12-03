@@ -18,6 +18,7 @@
 #include "TDemo.h"
 #include "TEdgeSegment.h"
 #include "TLightGroup.h"
+#include "TLine.h"
 #include "TPlunger.h"
 #include "TTableLayer.h"
 #include "GroupData.h"
@@ -360,6 +361,7 @@ struct Contact
 	ray_type ray;
 	float distance;
 	float time;
+	TLine* plungerFace{};
 };
 
 float sphereContactTime(const MovingBall& a, const MovingBall& b)
@@ -414,6 +416,13 @@ void advanceBalls(MovingBall* balls, size_t count, float sliceStart, float slice
 					if (!hit.first || time < hit.time) hit = {&a, nullptr, wall, ray, distance, time};
 				}
 			}
+			if (a.ball->AwaitingPlungerStrike && !a.ball->PendingPlungerLanding && pb::MainTable->Plunger)
+			{
+				float time = hit.time;
+				auto face = pb::MainTable->Plunger->FindMovingFaceContact(*a.ball, sliceStart + (sliceDuration - remaining), time);
+				if (face && (!hit.first || time < hit.time))
+					hit = {&a, nullptr, nullptr, {}, 0.f, time, face};
+			}
 			for (size_t j = i + 1; j < count; ++j)
 			{
 				auto& b = balls[j];
@@ -449,7 +458,15 @@ void advanceBalls(MovingBall* balls, size_t count, float sliceStart, float slice
 		if (!hit.first) continue;
 
 		auto& a = *hit.first;
-		if (hit.wall)
+		if (hit.plungerFace)
+		{
+			a.ball->WallContactOffset = sliceStart + (sliceDuration - remaining);
+			// The ball already advanced to the moving face; do not snap it
+			// back down to the resting shelf to apply the plunger impulse.
+			vector2 position = a.ball->Position;
+			pb::MainTable->Plunger->Collision(a.ball, &position, &hit.plungerFace->Line.PerpendicularC, 0.f, hit.plungerFace);
+		}
+		else if (hit.wall)
 		{
 			// Edges cache their intersection; a sweep for another ball may
 			// have overwritten it since selection.

@@ -125,6 +125,53 @@ void TPlunger::StrikeRestingBall()
 	}
 }
 
+TLine* TPlunger::FindMovingFaceContact(const TBall& ball, float frameOffset, float& timeLimit) const
+{
+	if (manualStrokeEndMs <= 0.0 || Threshold != 0.f || Boost <= 0.f ||
+	    !ball.AwaitingPlungerStrike || ball.PendingPlungerLanding) return nullptr;
+
+	const double nowMs = pb::time_ticks + double(pb::time_ticks_remainder) + 1000.0 * frameOffset;
+	const float left = float((manualStrokeEndMs - nowMs) * .001);
+	if (left <= 0.f) return nullptr;
+
+	// A served ball bounces up to about two thirds of its radius. Model the
+	// short follow-through of the head above the fixed rest, only after the
+	// ball has landed once. The initial drop still requires a shelf contact.
+	const float reach = .85f * ball.Radius;
+	const float headSpeed = std::min(2.f * Boost, reach / (.5f * PullbackDelay));
+	const float headTravel = std::max(0.f, PullbackDelay - left) * headSpeed;
+	const float sweepTime = std::min(left, (reach - headTravel) / headSpeed);
+	if (sweepTime <= 0.f) return nullptr;
+
+	TLine* hit = nullptr;
+	for (auto edge : EdgeList)
+	{
+		auto shelf = dynamic_cast<TLine*>(edge);
+		if (!shelf || !(shelf->CollisionGroup & ball.CollisionMask) ||
+		    shelf->Line.PerpendicularC.Y >= 0.f) continue;
+
+		// Sweep against the original finite face in its moving reference
+		// frame. Keep the static wall's cached contact point intact.
+		auto face = shelf->Line;
+		const auto& normal = face.PerpendicularC;
+		ray_type ray{};
+		ray.Origin = {ball.Position.X - normal.X * headTravel, ball.Position.Y - normal.Y * headTravel};
+		ray.Direction = {ball.Direction.X * ball.Speed - normal.X * headSpeed,
+		                 ball.Direction.Y * ball.Speed - normal.Y * headSpeed};
+		const float relativeSpeed = maths::normalize_2d(ray.Direction);
+		if (relativeSpeed <= 0.f) continue;
+		ray.MinDistance = .002f;
+		ray.MaxDistance = relativeSpeed * std::min(sweepTime, timeLimit);
+		const float distance = maths::ray_intersect_line(ray, face);
+		if (distance <= ray.MaxDistance)
+		{
+			timeLimit = std::max(0.f, distance) / relativeSpeed;
+			hit = shelf;
+		}
+	}
+	return hit;
+}
+
 bool TPlunger::SetAnalogPull(float amount)
 {
 	if (SomeCounter || (!AnalogPull && PullbackStartedFlag)) return false;

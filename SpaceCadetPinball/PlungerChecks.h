@@ -50,6 +50,58 @@ inline bool checkManualPlunger(FILE* out)
         ++landing;
     }
     ok &= landing>30 && landing<600 && ball->AwaitingPlungerStrike;
+    // Sample releases throughout the actual bounces following a serve. The
+    // pull starts before the ball is fed, just as it can during live play.
+    for (int rate : {60,120,240,360}) {
+        start(false);
+        int firstContact=0;
+        while (firstContact<3*rate && !(ball->ActiveFlag && !ball->PendingPlungerLanding)) {
+            advance(1,rate);
+            ++firstContact;
+        }
+        if (firstContact>=3*rate) return false;
+        advance(rate*2,rate);
+        const float shelfY=ball->Position.Y;
+        float maxGap=0.f;
+        for (float pull : {0.f,.1f,.5f,1.f}) {
+            int misses=0, trials=0;
+            for (int delay=0;delay<=rate*3/4;delay+=std::max(1,rate/120)) {
+                start(pull==0.f);
+                if (pull>0.f) spring->SetAnalogPull(pull);
+                if (ball->ActiveFlag) return false;
+                advance(firstContact+delay,rate);
+                const float gap=(shelfY-ball->Position.Y)/ball->Radius;
+                maxGap=std::max(maxGap,gap);
+                const float charge=spring->Boost;
+                const float vy=ball->Direction.Y*ball->Speed;
+                if (pull>0.f) spring->ReleaseAnalog();
+                else inputChecks::key(SDLK_SPACE,false);
+                advance(1+rate/40,rate);
+                ++trials;
+                if (charge<=0.f || ball->AwaitingPlungerStrike || ball->Direction.Y>=0 || ball->Speed<std::min(charge,pb::BallMaxSpeed)*.35f) {
+                    if (misses==0) fprintf(out,"First missed bounce at %d Hz: charge %.2f, delay %d, gap %.4f radii, vertical speed %.2f.\n",rate,charge,delay,gap,vy);
+                    ++misses;
+                }
+            }
+            if (pull==0.f) fprintf(out,"Serve bounces %d Hz, held Space",rate);
+            else fprintf(out,"Serve bounces %d Hz, %.0f%% pull",rate,pull*100);
+            fprintf(out,": %d/%d caught; highest bounce %.4f radii.\n",trials-misses,trials,maxGap);
+            ok &= misses==0;
+        }
+    }
+    // Even after the first landing, a ball outside the head's travel must
+    // be allowed to fall back later without firing a buffered shot.
+    start(false);
+    advance(hz*4,hz);
+    ball->Position.Y-=2.f*ball->Radius;
+    ball->Direction={0.f,-1.f,0.f};
+    ball->Speed=1.f;
+    spring->SetAnalogPull(.5f);
+    spring->ReleaseAnalog();
+    advance(hz/20,hz);
+    const bool missedHigh=ball->AwaitingPlungerStrike && ball->Speed<2.f;
+    advance(hz*2,hz);
+    ok &= missedHigh && ball->AwaitingPlungerStrike && ball->Speed<.8f;
     for (int lead : {8,3,1}) {
         start(false);
         spring->SetAnalogPull(.60f);
