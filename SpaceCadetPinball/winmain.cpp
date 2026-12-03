@@ -674,9 +674,9 @@ void winmain::RenderUi()
 			const bool m=bound(GameBindings::ToggleMusic,SDLK_m), s=bound(GameBindings::ToggleSounds,SDLK_s);
 			const char* hints[] = {wording("F1 Помощь", "F1 Help"), wording("Esc Меню", "Esc Menu"),
 			                       wording("F4/F7 Экран", "F4/F7 Display"), nullptr};
-			if (m && s) hints[3] = wording("M/S — Музыка/Звук", "M/S — Music/Sound");
-			else if (m) hints[3] = wording("M — Музыка", "M — Music");
-			else if (s) hints[3] = wording("S — Звук", "S — Sound");
+			if (m && s) hints[3] = wording("M/S Музыка/Звук", "M/S Music/Sound");
+			else if (m) hints[3] = wording("M Музыка", "M Music");
+			else if (s) hints[3] = wording("S Звук", "S Sound");
 			const int count = hints[3] ? 4 : 3;
 			float widths[4]{}, total = 0.f;
 			for (int i = 0; i < count; ++i)
