@@ -178,6 +178,41 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::finishResumeCountdown();
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_CONTACT_KEY",SDL_FALSE))
+    {
+        freshBall();
+        auto left=dynamic_cast<TLight*>(pb::MainTable->find_component("lite196"));
+        auto right=dynamic_cast<TLight*>(pb::MainTable->find_component("lite195"));
+        if (!left || !right) { fclose(report); return false; }
+        for (auto part:pb::MainTable->ComponentList)
+            if (auto lamp=dynamic_cast<TLight*>(part)) lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+        left->Message(MessageCode::TLightTurnOn,0);
+        right->Message(MessageCode::TLightTurnOn,0);
+        step(100);
+        render::update();
+        auto count=[&](float t) {
+            capture("",drawUi,true,false,nullptr,false,t);
+            return std::count_if(render::EmissiveRegions.begin(),render::EmissiveRegions.end(),
+                [](const EmissiveRegion& r){return r.emissionLoss>0;});
+        };
+        check("no manual contact before keypress",count(.3f)==0);
+        inputChecks::tap(SDLK_4);
+        const auto first=count(.32f);
+        check("top-row 4 previews both steady lenses on its first frame",first==2);
+        check("visible gap between the two pulses",count(.41f)==0);
+        left->Message(MessageCode::TLightFlasherStart,0);
+        render::update();
+        check("a lens claimed by the native flasher drops out of the second pulse",count(.45f)==1);
+        check("preview ends after one burst",count(.59f)==0);
+        inputChecks::tap(SDLK_4);
+        check("a second press restarts only the eligible contact",count(.65f)==1);
+        options::Options.CabinetWearAmount=0;
+        inputChecks::tap(SDLK_4);
+        check("disabled cabinet wear stays off",count(.68f)==0);
+        fprintf(report,"Simultaneous eligible inserts at the first keypress: %d. HDR: %s.\n",
+            int(first),HdrOutput::Active()?"active":"off");
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_INSERT_OPTICS", SDL_FALSE))
     {
         freshBall();

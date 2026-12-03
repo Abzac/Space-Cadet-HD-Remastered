@@ -28,6 +28,20 @@ inline float pulse(float age, float onset, float hold, float recovery)
     return std::min(1.f,std::min(t/.008f,(hold+recovery-t)/recovery));
 }
 
+inline float contactLoss(float age, uint32_t seed)
+{
+    if (age<=0.f || age>.23f) return 0.f;
+    const float jitter=((seed>>24)&15)*.001f;
+    if ((seed&3)==0) {
+        // A shallow, uneven voltage dip. The lens remains visibly lit.
+        return .20f*pulse(age,0,.057f,.020f)
+                   +.12f*pulse(age,.060f,.061f,.013f)
+                   +.23f*pulse(age,.121f+jitter,.043f,.022f);
+    }
+    const float second=seed&4 ? .39f*pulse(age,.112f+jitter,.052f,.015f) : 0.f;
+    return .58f*pulse(age,0,.054f+jitter,.019f)+second;
+}
+
 // One intermittent connection per circuit. Jitter the event inside each time
 // slot and occasionally skip one. Never consume the simulation's random stream.
 inline Event event(float seconds, uint32_t circuit, float spacing)
@@ -36,19 +50,7 @@ inline Event event(float seconds, uint32_t circuit, float spacing)
     const uint32_t seed=mix(slot^circuit);
     const float start=.9f+((seed>>8)&255)*((spacing-2.7f)/255);
     const float age=seconds-float(slot)*spacing-start;
-    Event result{slot,seed,0.f};
-    if (age<=0.f || age>.23f || seed%7==0) return result;
-    const float jitter=((seed>>24)&15)*.001f;
-    if ((seed&3)==0) {
-        // A shallow, uneven voltage dip. The lens remains visibly lit.
-        result.loss=.20f*pulse(age,0,.057f,.020f)
-                   +.12f*pulse(age,.060f,.061f,.013f)
-                   +.23f*pulse(age,.121f+jitter,.043f,.022f);
-    } else {
-        result.loss=.58f*pulse(age,0,.054f+jitter,.019f);
-        if (seed&4) result.loss+=.39f*pulse(age,.112f+jitter,.052f,.015f);
-    }
-    return result;
+    return {slot,seed,seed%7==0 ? 0.f : contactLoss(age,seed)};
 }
 
 inline Event field(float seconds) { return event(seconds,0x296bad51u,9.f); }

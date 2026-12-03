@@ -12,6 +12,7 @@
 #include "translations.h"
 #include "font_selection.h"
 #include "HdrOutput.h"
+#include "HdRenderer.h"
 #include "GameMenu.h"
 #include "ResumeOverlay.h"
 #include "ResumeBallCue.h"
@@ -765,9 +766,12 @@ int winmain::event_handler(const SDL_Event* event)
 	const bool uiWantsInput = mouse ? ImIO->WantCaptureMouse :
 		(ImIO->WantTextInput || ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
 	if (event->type==SDL_KEYDOWN && !uiWantsInput && !CabinetMenuOpen() && options::Options.EnhancedArt &&
-	    event->key.keysym.scancode>=SDL_SCANCODE_1 && event->key.keysym.scancode<=SDL_SCANCODE_3 &&
+	    event->key.keysym.scancode>=SDL_SCANCODE_1 && event->key.keysym.scancode<=SDL_SCANCODE_4 &&
 	    !(event->key.keysym.mod & (KMOD_ALT | KMOD_GUI)) && options::MapGameInput(input).empty()) {
-		GameMenu::SelectCabinetPaint(event->key.keysym.scancode-SDL_SCANCODE_1);
+		if (event->key.keysym.scancode==SDL_SCANCODE_4)
+			HdRenderer::PreviewLampContacts();
+		else
+			GameMenu::SelectCabinetPaint(event->key.keysym.scancode-SDL_SCANCODE_1);
 		return 1;
 	}
 	if (event->type == SDL_KEYDOWN && event->key.keysym.sym == SDLK_SPACE &&

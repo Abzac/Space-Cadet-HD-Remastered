@@ -19,6 +19,7 @@ void AnimateDischarges(const std::vector<render_sprite*>& sprites);
 void TrackBall(render_sprite* sprite, const vector3& position, float radius, const BallOrientation& orientation);
 void WallContact(const gdrv_bitmap8* bmp);
 void SetReceiverDiagnosticBypass(bool enabled);
+void PreviewLampContacts();
 bool HasSpinnerFrames(const gdrv_bitmap8* carrier);
 bool HasPlungerMotion();
 void RegisterLampMount(render_sprite& sprite);

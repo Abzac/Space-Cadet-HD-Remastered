@@ -165,6 +165,9 @@ struct LitPoint
 std::unordered_map<const Layer*, Lamp> lamps;
 uint32_t contactSlot=~0u;
 int contactGroup=-1;
+bool previewPending=false;
+float previewStart=-1.f;
+std::vector<const TLight*> previewLights;
 std::vector<LitPoint> litPoints;
 std::vector<SDL_Texture*> sphereTextures;
 
@@ -1348,6 +1351,9 @@ void HdRenderer::Shutdown()
 	lamps.clear();
 	contactSlot=~0u;
 	contactGroup=-1;
+	previewPending=false;
+	previewStart=-1.f;
+	previewLights.clear();
 	sphereTextures.clear();
 	litPoints.clear();
 	ballPoses.clear();
@@ -1705,6 +1711,46 @@ static void shadeSocket(Lamp& lamp, int x, int y, int w, int h, unsigned owner,
 	SDL_RenderCopyF(winmain::Renderer,lamp.lensShade,nullptr,&dst);
 }
 
+static const TLight* eligibleContact(const TPinballComponent* part,const zmap_header_type& z)
+{
+	const auto light=dynamic_cast<const TLight*>(part);
+	if (!light || !light->steady_for_wear()) return nullptr;
+	const auto sprite=light->RenderSprite;
+	if (!sprite || !sprite->Bmp || !sprite->ZMap) return nullptr;
+	const auto found=assets.find(sprite->Bmp);
+	if (found==assets.end() || found->second.group<115 || found->second.group>260 ||
+	    found->second.isArc() || !lampVisible(*sprite,z)) return nullptr;
+	return light;
+}
+
+void HdRenderer::PreviewLampContacts()
+{
+	previewPending=true;
+}
+
+// Snapshot the current eligible lamps together on the first presented frame.
+// Drop a lamp immediately if gameplay takes it over during the second pulse.
+static float previewContacts(float now,const zmap_header_type& z)
+{
+	if (previewPending) {
+		previewPending=false;
+		previewStart=now;
+		previewLights.clear();
+		if (pb::MainTable && !pb::MainTable->LightShowTimer && options::Options.CabinetWearAmount.V)
+			for (auto part:pb::MainTable->ComponentList)
+				if (auto light=eligibleContact(part,z)) previewLights.push_back(light);
+	}
+	if (previewLights.empty()) return 0.f;
+	const float age=now-previewStart+.008f;
+	if (age<0.f || age>.23f || !pb::MainTable || pb::MainTable->LightShowTimer) {
+		previewLights.clear();
+		return 0.f;
+	}
+	previewLights.erase(std::remove_if(previewLights.begin(),previewLights.end(),
+		[](const TLight* light){return !light->steady_for_wear();}),previewLights.end());
+	return cabinetWear::contactLoss(age,5u);
+}
+
 // Latch one steady, visible lamp for the burst. If the rules take it over, the
 // rest of that burst is dropped instead of passing to the next visible lamp.
 static const render_sprite* wornSocket(cabinetWear::Event event,const zmap_header_type& z)
@@ -1719,13 +1765,8 @@ static const render_sprite* wornSocket(cabinetWear::Event event,const zmap_heade
 	const TLight* chosen=nullptr;
 	for (const auto part:pb::MainTable->ComponentList) {
 		if (!pick && part->GroupIndex!=contactGroup) continue;
-		const auto light=dynamic_cast<const TLight*>(part);
-		if (!light || !light->steady_for_wear()) continue;
-		const auto sprite=light->RenderSprite;
-		if (!sprite || !sprite->Bmp || !sprite->ZMap) continue;
-		const auto found=assets.find(sprite->Bmp);
-		if (found==assets.end() || found->second.group<115 || found->second.group>260 ||
-		    found->second.isArc() || !lampVisible(*sprite,z)) continue;
+		const auto light=eligibleContact(part,z);
+		if (!light) continue;
 		const auto rank=cabinetWear::mix(uint32_t(part->GroupIndex)^event.seed);
 		if (!chosen || rank>best) { best=rank; chosen=light; }
 	}
@@ -1743,6 +1784,7 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 	CabinetEffects::Draw(pb::time_now, decorTime, dest, screen->Width, screen->Height, surfaceOwner.data(), pitch, discharge);
 	const auto event=cabinetWear::field(winmain::CabinetWearTime);
 	const auto worn=wornSocket(event,z);
+	const float preview=previewContacts(winmain::CabinetWearTime,z);
 	for (const auto& light : discharge)
 	{
 		litPoints.push_back({light.x, light.y, {148.f, 201.f, 255.f}, light.radius, 1.8f * light.intensity});
@@ -1761,7 +1803,11 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		const int mountX=sprite->BmpRect.XPosition+sprite->HdMountX;
 		float x = static_cast<float>(mountX), y = static_cast<float>(sprite->BmpRect.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
-		const float loss=sprite==worn ? event.loss*options::Options.CabinetWearAmount.V/100.f : 0.f;
+		float contact=sprite==worn ? event.loss : 0.f;
+		if (preview>0 && std::any_of(previewLights.begin(),previewLights.end(),
+		    [sprite](const TLight* light){return light->RenderSprite==sprite;}))
+			contact=std::max(contact,preview);
+		const float loss=contact*options::Options.CabinetWearAmount.V/100.f;
 		const auto output=Uint8(std::lround(255.f*(1.f-loss)));
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);
