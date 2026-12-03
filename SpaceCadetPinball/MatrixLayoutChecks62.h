@@ -52,6 +52,12 @@ bool run(FILE* report,const std::string& prefix,Capture capture)
             ok &= capture(longFile);
             const auto shortPrefix=readPanel(shortFile,status,47,20);
             const auto longPrefix=readPanel(longFile,status,47,20);
+            if (width == 600 && std::string(locale) == "ru")
+            {
+                status->Clear(); status->Display(Msg::STRING127,-1.f);
+                mission->Clear(); mission->Display(CabinetText(Msg::STRING233,3),-1.f);
+                ok &= capture(prefix+"led72-ru-bumper.bmp");
+            }
             const auto lit=std::count_if(shortPrefix.begin(),shortPrefix.end(),[](Uint32 c) {
                 return (c&255)>90 && (c&255)>((c>>16)&255);
             });
