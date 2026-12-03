@@ -113,7 +113,7 @@ void TKickout::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		}
 		else
 		{
-			loader::play_sound(SoftHitSoundId, ball, "TKickout1");
+			PlayContact(*ball,ball->Speed,SoftHitSoundId);
 			control::handler(MessageCode::ControlCollision, this);
 		}
 	}

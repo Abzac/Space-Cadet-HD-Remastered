@@ -21,6 +21,7 @@ TBumper::TBumper(TPinballTable* table, int groupIndex) : TCollisionComponent(tab
 	SoundIndex4 = visual.SoundIndex4;
 	SoundIndex3 = visual.SoundIndex3;
 	OriginalThreshold = Threshold;
+	ContactMaterial=SurfaceAudio::Material::Rubber;
 }
 
 int TBumper::Message(MessageCode code, float value)
@@ -102,14 +103,11 @@ int TBumper::Message(MessageCode code, float value)
 
 void TBumper::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
-	const float incoming=-maths::DotProduct(ball->Direction,*direction)*ball->Speed;
 	if (DefaultCollision(ball, nextPosition, direction))
 	{
 		Fire();
 		control::handler(MessageCode::ControlCollision, this);
 	}
-	else if (!SoftHitSoundId)
-		SurfaceAudio::Impact(SurfaceAudio::Material::Rubber,*ball,this,incoming);
 }
 
 void TBumper::TimerExpired(int timerId, void* caller)

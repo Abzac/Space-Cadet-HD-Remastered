@@ -138,10 +138,11 @@ Uint64 Sound::PlaySound(Mix_Chunk* wavePtr, TPinballComponent* soundSource, cons
 		const auto position = soundSource->get_coordinates();
 		voice.Position = position;
 		const float pan=position.X>=0.f && position.X<=1.f ? (position.X-.5f)*2.f : 0.f;
-		// A cabinet-width image: equal-power balance, no distance attenuation.
-		const float angle=float(Pi)*(.25f+.115f*pan);
-		Mix_SetPanning(channel,Uint8(std::lround(255.f*std::cos(angle))),
-			Uint8(std::lround(255.f*std::sin(angle))));
+		// Keep the near channel at its original level. Separate even the two
+		// flipper pivots; leave a little crossfeed at the rails.
+		const float center=1.f-std::abs(pan);
+		const Uint8 far=Uint8(std::lround(255.f*(.16f+.84f*center*center*center)));
+		Mix_SetPanning(channel,pan>0.f?far:255,pan<0.f?far:255);
 		voice.Positioned = true;
 	}
 	else if (voice.Positioned)

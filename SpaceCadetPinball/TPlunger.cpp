@@ -68,6 +68,8 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		ball->AwaitingPlungerStrike = !(rebound >= Threshold && boost > 0.f);
 		if (ball->PendingPlungerLanding && ball->AwaitingPlungerStrike)
 			SurfaceAudio::PlungerLanding(*ball,rebound);
+		else if (!ball->AwaitingPlungerStrike)
+			SurfaceAudio::Impact(SurfaceAudio::Material::Rail,*ball,this,boost*.25f,true);
 	}
 	ball->PendingPlungerLanding=false;
 }

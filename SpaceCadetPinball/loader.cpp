@@ -354,7 +354,7 @@ float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const c
 	float gain=1.f;
 	if (sound.Mechanical && impactSpeed>=0.f && options::Options.ContactAudio) {
 		// The transient of a fired mechanism remains audible on a grazing hit.
-		gain=.24f+.76f*std::sqrt(Clamp(impactSpeed/22.f,0.f,1.f));
+		gain=.34f+.66f*std::sqrt(Clamp(impactSpeed/22.f,0.f,1.f));
 		if (sound.RubberBumper && SurfaceAudio::BumperSound()) wave=SurfaceAudio::BumperSound();
 	}
 	const auto started = Sound::PlaySound(wave, sound.Mechanical || spring ? soundSource : nullptr, info,gain);

@@ -7,10 +7,12 @@
 #include "render.h"
 #include "timer.h"
 #include "TPinballTable.h"
+#include "TBall.h"
 
 TPopupTarget::TPopupTarget(TPinballTable* table, int groupIndex) : TCollisionComponent(table, groupIndex, true)
 {
 	Timer = 0;
+	ContactMaterial=SurfaceAudio::Material::Post;
 	TimerTime = *loader::query_float_attribute(groupIndex, 0, 407);
 }
 
@@ -58,17 +60,13 @@ void TPopupTarget::Collision(TBall* ball, vector2* nextPosition, vector2* direct
 	{
 		maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, 1000000000.0, 0.0);
 	}
-	else if (maths::basic_collision(
-		ball,
-		nextPosition,
-		direction,
-		Elasticity,
-		Smoothness,
-		Threshold,
-		Boost) > Threshold)
+	else
 	{
-		if (HardHitSoundId)
-			loader::play_sound(HardHitSoundId, this, "TPopupTarget1");
+		const bool approaching=maths::DotProduct(ball->Direction,*direction)<0.f;
+		const float speed=maths::basic_collision(ball,nextPosition,direction,Elasticity,Smoothness,Threshold,Boost);
+		const bool dropped=speed>Threshold;
+		PlayContact(*ball,approaching?speed:-speed,dropped?HardHitSoundId:0);
+		if (!dropped) return;
 		Message(MessageCode::TPopupTargetDisable, 0.0);
 		control::handler(MessageCode::ControlCollision, this);
 	}

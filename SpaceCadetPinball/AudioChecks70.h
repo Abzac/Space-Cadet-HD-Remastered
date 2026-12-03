@@ -74,7 +74,7 @@ inline bool checkPosition(FILE* out, int hz)
 	const auto dry = capture(.05f,.3f,false);
 	auto near = [](float a, float b){ return std::abs(a-b) < .002f; };
 	const bool mirrored = near(frontLeft.X,frontRight.Y) && near(frontLeft.Y,frontRight.X) &&
-		frontLeft.X > frontLeft.Y * 1.4f && frontRight.Y > frontRight.X * 1.4f;
+		frontLeft.X > frontLeft.Y * 4.f && frontRight.Y > frontRight.X * 4.f;
 	const bool depth = near(frontLeft.X,rearLeft.X) && near(frontLeft.Y,rearLeft.Y) &&
 		near(frontRight.X,rearRight.X) && near(frontRight.Y,rearRight.Y) &&
 		near(center.X,center.Y) && near(far.X,far.Y) && near(far.X,center.X);

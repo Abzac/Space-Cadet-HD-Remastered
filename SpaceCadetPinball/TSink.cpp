@@ -64,8 +64,8 @@ void TSink::Collision(TBall* ball, vector2* nextPosition, vector2* direction, fl
 	}
 	else
 	{
+		PlayContact(*ball,ball->Speed,SoundIndex4);
 		ball->Disable();
-		loader::play_sound(SoundIndex4, ball, "TSink1");
 		control::handler(MessageCode::ControlCollision, this);
 	}
 }

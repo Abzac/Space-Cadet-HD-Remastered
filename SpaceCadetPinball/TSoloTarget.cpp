@@ -14,6 +14,7 @@ TSoloTarget::TSoloTarget(TPinballTable* table, int groupIndex) : TCollisionCompo
 
 	Timer = 0;
 	TimerTime = 0.1f;
+	ContactMaterial=SurfaceAudio::Material::Post;
 	loader::query_visual(groupIndex, 0, &visual);
 	SoundIndex4 = visual.SoundIndex4;
 	TSoloTarget::Message(MessageCode::TSoloTargetEnable, 0.0);

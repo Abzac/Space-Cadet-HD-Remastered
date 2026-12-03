@@ -87,6 +87,8 @@ void TFlagSpinner::Collision(TBall* ball, vector2* nextPosition, vector2* direct
 	ball->Position.Y = nextPosition->Y;
 	ball->RayMaxDistance = ball->RayMaxDistance - distance;
 	ball->not_again(edge);
+	SurfaceAudio::Impact(SurfaceAudio::Material::Post,*ball,this,
+		std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed,true);
 
 	// A stopped HD paddle may have settled a few visual phases beyond the
 	// switch. Pick it up where it is, including a new strike from the back.

@@ -11,6 +11,9 @@
 
 TWall::TWall(TPinballTable* table, int groupIndex) : TCollisionComponent(table, groupIndex, true)
 {
+	if (HardHitSoundId) ContactMaterial=SurfaceAudio::Material::Rubber;
+	else if (groupIndex==329 || groupIndex==330) ContactMaterial=SurfaceAudio::Material::Rail;
+	else if (groupIndex>=310 && groupIndex<=328) ContactMaterial=SurfaceAudio::Material::Post;
 	if (RenderSprite)
 		SpriteSet(-1);
 }
@@ -27,17 +30,7 @@ int TWall::Message(MessageCode code, float value)
 
 void TWall::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
-	const float incoming=-maths::DotProduct(ball->Direction,*direction)*ball->Speed;
-	const bool fired=DefaultCollision(ball,nextPosition,direction);
-	if (!HardHitSoundId && !SoftHitSoundId) {
-		// In the Windows table these two rails feed the bats. The nineteen
-		// circular wall records are posts; the remaining contours are fixed walls.
-		auto material=SurfaceAudio::Material::Board;
-		if (GroupIndex==329 || GroupIndex==330) material=SurfaceAudio::Material::Rail;
-		else if (GroupIndex>=310 && GroupIndex<=328) material=SurfaceAudio::Material::Post;
-		SurfaceAudio::Impact(material,*ball,this,incoming);
-	}
-	if (fired)
+	if (DefaultCollision(ball,nextPosition,direction))
 	{
 		if (ListBitmap)
 		{

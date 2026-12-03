@@ -11,6 +11,7 @@
 TOneway::TOneway(TPinballTable* table, int groupIndex) : TCollisionComponent(table, groupIndex, false)
 {
 	visualStruct visual{};
+	ContactMaterial=SurfaceAudio::Material::Post;
 	vector2 linePt1{}, linePt2{};
 
 	loader::query_visual(groupIndex, 0, &visual);
@@ -53,8 +54,7 @@ void TOneway::Collision(TBall* ball, vector2* nextPosition, vector2* direction, 
 		ball->RayMaxDistance -= distance;
 		if (!PinballTable->TiltLockFlag)
 		{
-			if (HardHitSoundId)
-				loader::play_sound(HardHitSoundId, ball, "TOneway1");
+			PlayContact(*ball,std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed,HardHitSoundId);
 			control::handler(MessageCode::ControlCollision, this);
 		}
 	}
@@ -64,8 +64,8 @@ void TOneway::Collision(TBall* ball, vector2* nextPosition, vector2* direction, 
 	}
 	else
 	{
+		const bool approaching=maths::DotProduct(ball->Direction,*direction)<0.f;
 		const float normalSpeed=maths::basic_collision(ball,nextPosition,direction,Elasticity,Smoothness,Threshold,Boost);
-		if (normalSpeed>0.2f && SoftHitSoundId)
-			loader::play_sound(SoftHitSoundId, ball, "TOneway2", nullptr, normalSpeed);
+		PlayContact(*ball,approaching?normalSpeed:-normalSpeed,normalSpeed>.2f?SoftHitSoundId:0);
 	}
 }

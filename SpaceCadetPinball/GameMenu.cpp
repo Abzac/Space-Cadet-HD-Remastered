@@ -168,7 +168,7 @@ namespace
 		if (ImGui::Checkbox(tr("Звуки стола","Table sounds"),&sounds)) options::toggle(Menu1::Sounds);
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::SliderInt("##sound",&opt.SoundVolume.V,0,MIX_MAX_VOLUME)) Sound::SetVolume(opt.SoundVolume);
-		ImGui::Checkbox(tr("Удары по поверхностям","Surface impacts"),&opt.ContactAudio.V);
+		ImGui::Checkbox(tr("Звуки столкновений шара","Ball impact sounds"),&opt.ContactAudio.V);
 		if (ImGui::Checkbox(tr("Реверберация стола","Table reverb"),&opt.RoomAudio.V))
 			Sound::SetReverb(opt.RoomAudio.V);
 		ImGui::Checkbox(tr("Стереоположение на поле","Positional table stereo"),&opt.SoundStereo.V);

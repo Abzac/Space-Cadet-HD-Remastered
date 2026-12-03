@@ -10,5 +10,5 @@ void Init();
 void Close();
 Mix_Chunk* BumperSound();
 void PlungerLanding(TBall& ball, float normalSpeed);
-void Impact(Material material, TBall& ball, const TCollisionComponent* part, float speed);
+void Impact(Material material, TBall& ball, const TCollisionComponent* part, float speed, bool layered=false);
 }

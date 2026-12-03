@@ -86,7 +86,7 @@ void THole::Collision(TBall* ball, vector2* nextPosition, vector2* direction, fl
 
 		if (!PinballTable->TiltLockFlag)
 		{
-			loader::play_sound(HardHitSoundId, ball, "THole1");
+			PlayContact(*ball,ball->Speed,HardHitSoundId);
 			control::handler(MessageCode::ControlBallCaptured, this);
 		}
 	}

@@ -20,6 +20,7 @@ TRollover::TRollover(TPinballTable* table, int groupIndex, bool createWall) : TC
 TRollover::TRollover(TPinballTable* table, int groupIndex) : TCollisionComponent(table, groupIndex, false)
 {
 	SpriteSet(0);
+	ContactMaterial=SurfaceAudio::Material::Post;
 	build_walls(groupIndex);
 }
 
@@ -52,7 +53,11 @@ void TRollover::Collision(TBall* ball, vector2* nextPosition, vector2* direction
 		}
 		else
 		{
-			loader::play_sound(SoftHitSoundId, ball, "TRollover");
+			// Only the physical leaves depress; crossing a virtual lane sensor
+			// has no mechanical impact. The return edge is silent.
+			if (RenderSprite && ListBitmap)
+				PlayContact(*ball,std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed,SoftHitSoundId);
+			else loader::play_sound(SoftHitSoundId,ball,"TRollover");
 			control::handler(MessageCode::ControlCollision, this);
 		}
 		RolloverFlag = RolloverFlag == 0;

@@ -85,8 +85,15 @@ void SurfaceAudio::Init()
 	int rate=0;
 	const auto tap=readSource("SOUND111.WAV",rate);
 	if (!tap.empty())
-		for (auto m:{Material::Board,Material::Post,Material::Rail,Material::Rubber})
-			clips[static_cast<size_t>(m)]=loadMono(materialTone(tap,rate,m),rate);
+		for (auto m:{Material::Board,Material::Post,Material::Rail,Material::Rubber}) {
+			auto tone=materialTone(tap,rate,m);
+			float peak=0.f;
+			for (float x:tone) peak=std::max(peak,std::abs(x));
+			// SOUND111's attack sits about 20 dB below the target chime.
+			const float trim=std::min(4.f,.94f/std::max(.001f,peak));
+			for (float& x:tone) x*=trim;
+			clips[static_cast<size_t>(m)]=loadMono(tone,rate);
+		}
 	auto pop=readSource("SOUND12.WAV",rate);
 	if (!pop.empty()) {
 		// Keep the pop mechanism audible above the softer rubber strike.
@@ -114,13 +121,13 @@ void SurfaceAudio::PlungerLanding(TBall& ball, float normalSpeed)
 	Sound::PlaySound(clips[static_cast<size_t>(Material::Rail)],&ball,"Plunger landing",gain);
 }
 
-void SurfaceAudio::Impact(Material material,TBall& ball,const TCollisionComponent* part,float speed)
+void SurfaceAudio::Impact(Material material,TBall& ball,const TCollisionComponent* part,float speed,bool layered)
 {
 	if (!options::Options.ContactAudio || !part || !pb::MainTable || pb::MainTable->TiltLockFlag || speed<=.65f) return;
 	const float dt=pb::time_now-ball.LastImpactSoundTime;
 	if (ball.LastImpactSoundPart && dt>=0.f && dt<(ball.LastImpactSoundPart==part?.055f:.014f)) return;
 	const size_t idx=static_cast<size_t>(material);
-	const float gain=std::sqrt(Clamp((speed-.65f)/12.f,0.f,1.f));
+	const float gain=std::sqrt(Clamp((speed-.65f)/12.f,0.f,1.f))*(layered?.62f:1.f);
 	if (Sound::PlaySound(clips[idx],&ball,"Surface impact",gain)) {
 		ball.LastImpactSoundTime=pb::time_now;
 		ball.LastImpactSoundPart=part;

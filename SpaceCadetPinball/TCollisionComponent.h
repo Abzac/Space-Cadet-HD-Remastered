@@ -1,6 +1,7 @@
 #pragma once
 #include "maths.h"
 #include "TPinballComponent.h"
+#include "SurfaceAudio.h"
 
 struct vector2;
 class TEdgeSegment;
@@ -16,6 +17,7 @@ public:
 	float Threshold;
 	int SoftHitSoundId;
 	int HardHitSoundId;
+	SurfaceAudio::Material ContactMaterial{SurfaceAudio::Material::Board};
 	RectF AABB;
 
 	TCollisionComponent(TPinballTable* table, int groupIndex, bool createWall);
@@ -25,4 +27,6 @@ public:
 	                       TEdgeSegment* edge);
 	virtual int FieldEffect(TBall* ball, vector2* vecDst);
 	bool DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction);
+protected:
+	void PlayContact(TBall& ball, float speed, int nativeSound);
 };

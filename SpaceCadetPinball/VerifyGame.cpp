@@ -182,7 +182,10 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_SURFACE_AUDIO",SDL_FALSE))
     {
         const bool personal=SDL_GetHintBoolean("SPACECADET_VERIFY_PERSONAL_AUDIO",SDL_FALSE)!=0;
-        check("cabinet audio profile",options::Options.ContactAudio.V==personal && options::Options.SoundStereo.V && options::Options.RoomAudio.V);
+        fprintf(report,"Loaded options: impacts %d, stereo %d, reverb %d.\n",options::Options.ContactAudio.V,options::Options.SoundStereo.V,options::Options.RoomAudio.V);
+        if (!personal) check("clean cabinet audio defaults",!options::Options.ContactAudio.V && options::Options.SoundStereo.V && options::Options.RoomAudio.V);
+        // The isolated verification copy can exercise stereo even when the player chose mono.
+        options::Options.SoundStereo=true;
         freshBall();
         check("M and S are independent on Latin and Cyrillic layouts",surfaceChecks::shortcuts());
         midi::music_stop();
@@ -192,6 +195,10 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         int hz{}, channels{}; Uint16 format{};
         if (!mixOpened || !Mix_QuerySpec(&hz,&format,&channels) || format!=AUDIO_F32SYS || channels!=2) {
             check("stereo mixer opened",false); fclose(report); return false;
+        }
+        if (const char* demo=SDL_getenv("SPACECADET_RECORD_IMPACTS")) {
+            check("recorded game impacts",surfaceChecks::listen(prefix+"impacts.f32",hz,std::string(demo)=="stereo"));
+            return fclose(report)==0 && passed;
         }
         check("one quiet right-side click on each fresh landing",surfaceChecks::plungerLanding(report));
         check("mechanical and cosmic sample routing",surfaceChecks::routes(report));

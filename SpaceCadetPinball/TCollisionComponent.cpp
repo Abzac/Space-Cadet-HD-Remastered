@@ -53,6 +53,13 @@ void TCollisionComponent::port_draw()
 		edge->port_draw();
 }
 
+void TCollisionComponent::PlayContact(TBall& ball,float speed,int nativeSound)
+{
+	Uint64 voice{};
+	loader::play_sound(nativeSound,&ball,"Component collision",&voice,std::abs(speed));
+	SurfaceAudio::Impact(ContactMaterial,ball,this,speed,voice!=0);
+}
+
 bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction)
 {
 	if (PinballTable->TiltLockFlag)
@@ -61,40 +68,18 @@ bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, v
 		return false;
 	}
 
-	bool collision = false;
+	const bool approaching=maths::DotProduct(ball->Direction,*direction)<0.f;
 	auto projSpeed = maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, Threshold, Boost);
-	if (projSpeed > Threshold)
-	{
-		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent1", nullptr, projSpeed);
-		collision = true;
-	}
-	else if (projSpeed > 0.2f)
-		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent2", nullptr, projSpeed);
-
-	return collision;
+	const bool fired=projSpeed>Threshold;
+	const int sound=fired?HardHitSoundId:SoftHitSoundId;
+	PlayContact(*ball,approaching?projSpeed:-projSpeed,(fired || projSpeed>.2f)?sound:0);
+	return fired;
 }
 
 void TCollisionComponent::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
                                     float distance, TEdgeSegment* edge)
 {
-	if (PinballTable->TiltLockFlag)
-	{
-		maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, 1000000000.0, 0.0);
-		return;
-	}
-
-	auto projSpeed = maths::basic_collision(
-		ball,
-		nextPosition,
-		direction,
-		Elasticity,
-		Smoothness,
-		Threshold,
-		Boost);
-	if (projSpeed > Threshold)
-		loader::play_sound(HardHitSoundId, ball, "TCollisionComponent3", nullptr, projSpeed);
-	else if (projSpeed > 0.2f)
-		loader::play_sound(SoftHitSoundId, ball, "TCollisionComponent4", nullptr, projSpeed);
+	DefaultCollision(ball,nextPosition,direction);
 }
 
 int TCollisionComponent::FieldEffect(TBall* ball, vector2* vecDst)

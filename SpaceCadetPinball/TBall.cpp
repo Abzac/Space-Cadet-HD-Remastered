@@ -252,6 +252,7 @@ void TBall::EdgeCollision(TBall* ball, float distance)
 	// Projection = difference between ball directions and collision direction
 	auto projAB = -maths::DotProduct(ball->Direction, AB);
 	auto projBA = -maths::DotProduct(Direction, BA);
+	SurfaceAudio::Impact(SurfaceAudio::Material::Rail,*ball,this,projAB+projBA);
 	vector2 delta{AB.X * projAB - BA.X * projBA, AB.Y * projAB - BA.Y * projBA};
 
 	ball->Direction.X += delta.X;
