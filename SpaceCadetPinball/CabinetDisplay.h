@@ -21,5 +21,5 @@ private:
     std::string cachedText;
     int width = 0, height = 0, pages = 0, startTicks = 0;
     int pageDwellMs = 0;
-    bool cachedHD=false, cachedRussianText=false;
+    bool cachedRussianText=false;
 };

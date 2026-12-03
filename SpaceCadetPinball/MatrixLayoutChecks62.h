@@ -28,6 +28,39 @@ inline std::vector<Uint32> readPanel(const std::string& file, TTextBox* panel, i
     return data;
 }
 
+// Keep the original table apertures, resource substitutions and pause-key binding
+// in the font proofs so they can be compared with the standalone specimen.
+template<class Capture>
+bool captureFontProofs(const std::string& prefix, Capture capture)
+{
+    const CabinetText pairs[][2] = {
+        {Msg::STRING127, Msg::STRING112}, {Msg::STRING123, Msg::STRING272},
+        {CabinetText(Msg::STRING104, 1000), CabinetText(Msg::STRING233, 3)},
+        {Msg::STRING157, Msg::STRING146}, {Msg::STRING158, Msg::STRING234},
+        {Msg::STRING159, CabinetText(Msg::STRING240, 3)}, {Msg::STRING160, Msg::STRING189},
+        {Msg::STRING198, CabinetText(Msg::STRING113, 5000)}
+    };
+    bool ok = true;
+    for (int width : {600, 1200})
+    {
+        winmain::SetWindowSize(width);
+        for (const char* locale : {"ru", "en"})
+        {
+            GameMenu::SetLanguage(locale);
+            for (size_t i = 0; i < IM_ARRAYSIZE(pairs); ++i)
+            {
+                pb::InfoTextBox->Clear();
+                pb::InfoTextBox->Display(pairs[i][0], -1.f);
+                pb::MissTextBox->Clear();
+                pb::MissTextBox->Display(pairs[i][1], -1.f);
+                capture("");
+                ok &= capture(prefix + locale + "-" + std::to_string(width) + "-" + std::to_string(i) + ".bmp");
+            }
+        }
+    }
+    return ok;
+}
+
 template<class Capture>
 bool run(FILE* report,const std::string& prefix,Capture capture)
 {

@@ -183,6 +183,11 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_EXPORT_MATRIX", SDL_FALSE))
     {
         check("cabinet glyphs and HD lens samples", CabinetDisplay::ExportFontSamples(prefix+"matrix.txt"));
+        if (SDL_GetHintBoolean("SPACECADET_TYPE_PROOFS", SDL_FALSE))
+            check("small and enlarged cabinet typography proofs",
+                matrixLayoutChecks62::captureFontProofs(prefix, [&](const std::string& path) {
+                    return capture(path, drawUi, false).saved;
+                }));
         fprintf(report, "Panel dimensions: %d %d %d %d\n", pb::InfoTextBox->Width, pb::InfoTextBox->Height,
                 pb::MissTextBox->Width, pb::MissTextBox->Height);
         return fclose(report)==0 && passed;

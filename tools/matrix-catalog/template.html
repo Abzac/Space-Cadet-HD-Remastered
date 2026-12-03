@@ -7,13 +7,15 @@
 header b{color:var(--text);font-weight:650}main{padding-bottom:4rem}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;font-weight:600;line-height:1.05;margin:38px 0 12px}h2{font-size:24px;letter-spacing:-.035em;font-weight:600;margin:0}p{color:var(--mute);margin:0 0 18px}.intro{max-width:710px}.bench{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,62px);align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:22px;margin:26px 0 34px}
 label{display:flex;flex-direction:column;gap:5px;color:var(--mute);font-size:13px}textarea,input,select,button{font:inherit;color:var(--text);background:#222630;border:1px solid #525968;border-radius:5px;padding:7px 10px;min-height:36px}textarea{width:100%;resize:vertical;min-height:72px;margin:5px 0 8px}button{cursor:pointer}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.examples{display:flex;flex-wrap:wrap;gap:6px}.examples button{font-size:12px;padding:4px 8px;min-height:28px;background:transparent;color:var(--accent)}
 .glass{background:#020304;border:1px solid #383d46;border-top-color:#13151a;border-radius:4px;padding:10px;overflow:auto}.bench .glass{background:#020304;border:5px solid #3c414b;border-top-color:#30343e;border-bottom-color:#636976;padding:12px}.glass canvas{display:block;width:calc(var(--cw)*var(--scale)*1px);height:auto}.section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.count{color:var(--mute);font-variant-numeric:tabular-nums}.tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:15px 0 8px}.search{flex:1;min-width:170px}.tools input[type=number]{width:88px}.note{font-size:13px;margin:10px 0 16px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}.card{border:1px solid var(--edge);background:var(--panel);border-radius:8px;padding:13px;min-width:0;align-self:start}.card header{min-height:0;border:0;padding:0;font-size:12px;letter-spacing:.01em;margin-bottom:9px}.card header span:last-child{font-family:Consolas,monospace;font-size:11px;color:#969baa}.card p{margin:10px 0 0;font-size:13px;color:#c3c6d3;white-space:pre-line}.card select{margin-top:9px;max-width:100%;font-size:13px}.empty{padding:20px 0}.sampleLabel{display:block;font-size:13px;margin-bottom:7px;color:var(--mute)}[hidden]{display:none!important}
+.bench>div,.examples select{min-width:0}.examples select{max-width:100%;font-size:13px}
 @media(max-width:720px){.bench{grid-template-columns:1fr;gap:14px;padding:15px}.tools{gap:7px}.search{flex-basis:100%}h1{margin-top:27px}.bench .glass{padding:8px}.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}}
 </style></head>
 <body><header><b>SPACE CADET HD REMASTERED</b><span>7.2</span></header>
 <main><h1>Надписи игрового табло</h1>
 <p class="intro">Сообщения стола на русском и английском. Маски букв и свечение точек взяты из Windows-сборки 7.2. На странице показан SDR-вариант.</p>
-<section class="bench" aria-label="Проба шрифта"><div><label for="draft">Свой текст</label><textarea id="draft" maxlength="400" rows="2">Дальний бампер
-Осталось ударов: 3</textarea><div class="examples"><button data-sample="player">Игрок 1</button><button data-sample="bumper">Дальний бампер</button><button data-sample="letter">Б · б · 6 · в</button><button data-sample="digits">Цифры</button></div></div>
+<section class="bench" aria-label="Проба шрифта"><div><label for="draft">Свой текст</label><textarea id="draft" maxlength="400" rows="2">Победа
+в финальной битве!</textarea><div class="examples"><button data-sample="letter">Б · б · 6 · в</button><button data-sample="digits">Цифры</button><button data-sample="alphabet">Алфавит</button>
+<select id="scene" aria-label="Игровая надпись для пробы"><option value="">Игровая надпись…</option></select></div></div>
 <div><span class="sampleLabel">Проба на матрице</span><div class="glass" id="live"></div></div></section>
 <div class="section-head"><h2>Каталог</h2><span class="count" id="count" aria-live="polite"></span></div>
 <div class="tools"><label class="search">Поиск<input id="query" type="search" placeholder="Например, бампер, миссия или 233"></label>
@@ -29,34 +31,75 @@ label{display:flex;flex-direction:column;gap:5px;color:var(--mute);font-size:13p
 "use strict";
 const data=JSON.parse(document.getElementById("catalogData").textContent);
 const $=id=>document.getElementById(id);
-const patchBytes=Uint8Array.from(atob(data.pixels), c=>c.charCodeAt(0));
-const patterns=new Map(), sampleMatches=new Map(), rendered=new WeakMap();
-data.masks.forEach((mask,i)=>{if(!patterns.has(mask))patterns.set(mask,[]);patterns.get(mask).push(i)});
-function popcount(x){x-=x>>>1&0x55555555;x=(x&0x33333333)+(x>>>2&0x33333333);return ((x+(x>>>4)&0x0f0f0f0f)*0x01010101)>>>24}
-function match(mask){
-  if(sampleMatches.has(mask))return sampleMatches.get(mask);
-  let best=Infinity, candidates=[];
-  for(const [key,indices] of patterns){
-    const diff=mask^key,near=(7<<6)|(7<<11)|(7<<16);
-    const cost=64*Number(Boolean(diff&(1<<12)))+8*popcount(diff&near)+popcount(diff);
-    if(cost>best)continue;
-    if(cost<best){best=cost;candidates=[]}
-    candidates.push(...indices);
+const rendered=new WeakMap();
+const lensBytes=Uint8Array.from(atob(data.lens.pixels), c=>c.charCodeAt(0));
+function lightLens(image,left,top,pageTop,pageBottom){
+  const {size}=data.lens, pixels=image.data;
+  for(let y=Math.max(0,pageTop-top); y<Math.min(size,pageBottom-top); y++){
+    for(let x=Math.max(0,-left); x<Math.min(size,image.width-left); x++){
+      const i=4*(y*size+x), j=4*((top+y)*image.width+left+x);
+      if(lensBytes[i]+lensBytes[i+1]+lensBytes[i+2]>pixels[j]+pixels[j+1]+pixels[j+2]){
+        pixels[j]=lensBytes[i];pixels[j+1]=lensBytes[i+1];pixels[j+2]=lensBytes[i+2];pixels[j+3]=255;
+      }
+    }
   }
-  candidates.sort((a,b)=>a-b);sampleMatches.set(mask,candidates);return candidates;
 }
+const hyphenation=new Map(data.hyphens.map(marked=>{
+  const allowed=[];let spelling="";
+  for(const c of marked){if(c==="|")allowed.push(spelling.length);else spelling+=c}
+  return [spelling,allowed];
+}));
 function layout(str,face,width){
+  const russian=face===data.font.ru, hyphen=face["-"];
   const lines=[];
   for(const para of str.replace(/\r/g,"").split("\n")){
     let line=[],x=0;lines.push(line);
-    for(const word of para.split(/[ \t\u00a0\u202f]+/u).filter(Boolean)){
-      const glyphs=Array.from(word,ch=>face[ch]||face["?"]);
+    const words=para.split(/[ \t\u00a0\u202f]+/u).filter(Boolean);
+    for(let w=0;w<words.length;w++){
+      const chars=Array.from(words[w]), glyphs=chars.map(ch=>face[ch]||face["?"]);
       const size=glyphs.reduce((n,g)=>n+g[0]+2,-2);
-      if(x&&x+6+size>width){line=[];lines.push(line);x=0}
+      let keep=size;
+      if(russian && w+1<words.length && /^\d+$/.test(words[w+1])){
+        const pair=Array.from(words[w+1]).reduce((n,c)=>n+face[c][0]+2,size+6);
+        if(pair<=width)keep=pair;
+      }
+      let breaks=[];
+      if(russian && size>width){
+        const parts=words[w].match(/^([^а-яё]*)([а-яё]+)[^а-яё]*$/iu);
+        if(parts){
+          const spelling=parts[2].toLowerCase(),first=Array.from(parts[1]).length;
+          if(hyphenation.has(spelling))breaks=hyphenation.get(spelling).map(i=>first+i);
+          else if(/[а-яё]/u.test(parts[2])){
+            for(let i=2;i+1<spelling.length;i++)
+              if(/[аеёиоуыэюя][бвгджзклмнпрстфхцчшщ][аеёиоуыэюя]/u.test(spelling.slice(i-1,i+2)))
+                breaks.push(first+i);
+          }
+        }
+        let prefix=-2;
+        for(let i=0;i<chars.length;i++){
+          prefix+=glyphs[i][0]+2;
+          if(chars[i]==="-")keep=Math.min(keep,prefix);
+          else if(breaks.includes(i+1))keep=Math.min(keep,prefix+2+hyphen[0]);
+        }
+      }
+      if(x&&x+6+keep>width){line=[];lines.push(line);x=0}
       if(x)x+=6;
-      for(const g of glyphs){
-        if(x&&x+g[0]>width){line=[];lines.push(line);x=0}
-        line.push([x,g[1]]);x+=g[0]+2;
+      for(let start=0;start<chars.length;){
+        let end=start,compound=start,soft=start,pos=x;
+        while(end<chars.length && (end===start || pos+glyphs[end][0]<=width)){
+          pos+=glyphs[end][0]+2;
+          if(chars[end++]==="-")compound=end;
+          if(pos+hyphen[0]<=width && breaks.includes(end))soft=end;
+        }
+        let insertHyphen=false;
+        if(russian && end<chars.length){
+          if(compound>start)end=compound;
+          else if(soft>start){end=soft;insertHyphen=true}
+          else if(chars.length-end===1 && end-start>=3)end--;
+        }
+        for(;start<end;start++){line.push([x,glyphs[start][1]]);x+=glyphs[start][0]+2}
+        if(insertHyphen)line.push([x,hyphen[1]]);
+        if(start<chars.length){line=[];lines.push(line);x=0}
       }
     }
   }
@@ -65,32 +108,22 @@ function layout(str,face,width){
 function draw(host,str){
   const lang=$("locale").value, key=lang+"\0"+str;
   if(rendered.get(host)===key)return;
-  const width=data.dims[2], pageHeight=data.dims[3], leading=22, guard=2;
+  const width=data.dims[2], pageHeight=data.dims[3], leading=22;
   const lines=layout(str,data.font[lang],width-4);
   const height=Math.max(leading,lines.length*leading);
-  const sites=new Uint8Array(width*height);
-  lines.forEach((line,i)=>{for(const [x,points] of line){
-    for(let n=0;n<points.length;n+=2){
-      const col=2+x+points[n], row=i*leading+1+points[n+1];
-      if(col<width&&row<height)sites[row*width+col]=1;
-    }
-  }});
-  const canvas=document.createElement("canvas");canvas.width=4*width;canvas.height=4*height;
+  const {texels,inset}=data.lens;
+  const canvas=document.createElement("canvas");canvas.width=texels*width;canvas.height=texels*height;
   canvas.setAttribute("role","img");canvas.setAttribute("aria-label",str);
   canvas.style.setProperty("--cw",width);
   const ctx=canvas.getContext("2d"), image=ctx.createImageData(canvas.width,canvas.height);
-  const out=new Uint32Array(image.data.buffer), source=new Uint32Array(patchBytes.buffer);
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    let mask=0;const top=y-y%pageHeight,bottom=Math.min(height,top+pageHeight);
-    for(let j=Math.max(top,y-2);j<Math.min(bottom,y+3);j++)
-      for(let i=Math.max(0,x-2);i<Math.min(width,x+3);i++)
-        if(sites[j*width+i])mask|=1<<((j-y+2)*5+i-x+2);
-    if(!mask)continue;
-    const candidates=match(mask);
-    const variation=(Math.imul(x,2654435761)+Math.imul(y%pageHeight+guard,2246822519))>>>0;
-    const k=16*candidates[variation%candidates.length];
-    for(let j=0;j<4;j++)out.set(source.subarray(k+4*j,k+4*j+4),(y*4+j)*canvas.width+x*4);
-  }
+  lines.forEach((line,i)=>{for(const [x,points] of line){
+    const pageTop=Math.floor(i*leading/pageHeight)*pageHeight*texels;
+    const pageBottom=Math.min(canvas.height,pageTop+pageHeight*texels);
+    for(let n=0;n<points.length;n+=2){
+      const col=2+x+points[n], row=i*leading+1+points[n+1];
+      if(col<width&&row<height)lightLens(image,col*texels-inset,row*texels-inset,pageTop,pageBottom);
+    }
+  }});
   ctx.putImageData(image,0,0);host.replaceChildren(canvas);rendered.set(host,key);
 }
 const groups=Object.fromEntries(Array.from($("group").options,o=>[o.value,o.text]));
@@ -137,14 +170,30 @@ function catalog(){
   }
   $("cards").replaceChildren(block);$("count").textContent=rows.length+" / "+data.entries.length;$("empty").hidden=!!rows.length;
 }
-const presets={player:()=>byId.get(127)[$("locale").value],bumper:()=>formatted(byId.get(233),$("locale").value),
-  letter:()=> "Б б 6 в В V\nбампер · выбрать",digits:()=> "0123456789\nв: 3   В: 3   V: 3"};
-let currentPreset="bumper";
+const specimenIds=[112,104,123,272,127,233,157,158,146,234,189,240,198];
+const presets={
+  letter:()=> "Б б 6 в В V\nбампер · выбрать",
+  digits:()=> "0123456789\nв: 3   В: 3   V: 3",
+  alphabet:()=> {
+    const groups=$("locale").value==="ru"?["АБВГДЕЁЖ","ЗИЙКЛМНО","ПРСТУФХЦ","ЧШЩЪЫЬЭЮЯ"]:["ABCDEFGH","IJKLMNOP","QRSTUVWX","YZ"];
+    return [...groups,...groups.map(s=>s.toLowerCase())].join("\n");
+  }
+};
+for(const id of specimenIds){
+  presets[id]=()=>formatted(byId.get(id),$("locale").value);
+  const opt=element("option");opt.value=id;$("scene").append(opt);
+}
+let currentPreset=112;
 function refresh(){if(currentPreset)$("draft").value=presets[currentPreset]();draw($("live"),$("draft").value);catalog()}
-for(const btn of document.querySelectorAll("[data-sample]"))btn.onclick=()=>{currentPreset=btn.dataset.sample;refresh()};
-$("draft").oninput=()=>{currentPreset=null;draw($("live"),$("draft").value)};
-$("locale").onchange=refresh;$("group").onchange=catalog;$("query").oninput=catalog;
-$("number").oninput=refresh;$("points").oninput=refresh;
+function updateScenes(){
+  for(const opt of Array.from($("scene").options).slice(1))opt.textContent=presets[opt.value]().replace(/\s+/gu," ");
+  $("scene").value=currentPreset||"";
+}
+for(const btn of document.querySelectorAll("[data-sample]"))btn.onclick=()=>{currentPreset=btn.dataset.sample;$("scene").value="";refresh()};
+$("scene").onchange=()=>{if($("scene").value){currentPreset=$("scene").value;refresh()}};
+$("draft").oninput=()=>{currentPreset=null;$("scene").value="";draw($("live"),$("draft").value)};
+$("locale").onchange=()=>{updateScenes();refresh()};$("group").onchange=catalog;$("query").oninput=catalog;
+$("number").oninput=()=>{updateScenes();refresh()};$("points").oninput=()=>{updateScenes();refresh()};
 $("scale").onchange=()=>document.documentElement.style.setProperty("--scale",$("scale").value);
-refresh();
+updateScenes();refresh();
 </script></body></html>

@@ -2,14 +2,14 @@
 #include "CabinetDisplay.h"
 #include "translations.h"
 #include "CabinetCyrillic.h"
+#include "CabinetHyphens.h"
 #include "TPinballTable.h"
 #include "pb.h"
-#include "render.h"
 #include "score.h"
 #include "GroupData.h"
-#include <bitset>
+#include <array>
+#include <cmath>
 #include <climits>
-#include <unordered_map>
 
 namespace
 {
@@ -117,12 +117,14 @@ namespace
     struct MatrixLetter
     {
         int width = 0;
+        char32_t code = 0;
         std::vector<SDL_Point> sites;
     };
 
     MatrixLetter readLetter(char32_t code, int stockFont, bool russianText)
     {
         MatrixLetter ch;
+        ch.code = code;
         if (const auto* letter = cabinetCyrillic::find(code, russianText))
         {
             ch.width = 2 * letter->width;
@@ -136,7 +138,7 @@ namespace
         const bool counterDigit = code >= U'0' && code <= U'9' && !pb::FullTiltMode && pb::MainTable && pb::MainTable->CurScoreStruct;
         if (counterDigit)
             source = pb::MainTable->CurScoreStruct->CharBmp[code - U'0'];
-        else if (code>=32 && code<128 && stockFont>=0)
+        else if (!russianText && code>=32 && code<128 && stockFont>=0)
             source=pb::record_table->GetBitmap(stockFont+int(code)-32);
 
         if (source && source->IndexedBmpPtr)
@@ -178,15 +180,16 @@ namespace
         for (int y=0;y<7;++y)
             for (int x=0;x<fallback.width;++x)
                 if (fallback.face->rows[y] & (16>>(x+fallback.first)))
-                    ch.sites.push_back({2*x,2*y+2});
+                    ch.sites.push_back({2*x,2*y+(russianText ? 4 : 2)});
         return ch;
     }
 
     using Word = std::vector<MatrixLetter>;
     using Paragraph = std::vector<Word>;
-    std::vector<Paragraph> readWords(const char* text, bool russianText)
+    std::vector<Paragraph> readWords(const char* text, bool russianText, MatrixLetter& hyphen)
     {
         const int stockFont=pb::record_table && !pb::FullTiltMode ? pb::record_table->record_labeled("pbmsg_ft") : -1;
+        hyphen = readLetter(U'-', stockFont, russianText);
         std::vector<Paragraph> paragraphs(1);
         Word word;
         while (*text)
@@ -209,7 +212,56 @@ namespace
 
     struct Positioned { const MatrixLetter* letter; int x; };
     using Line = std::vector<Positioned>;
-    std::vector<Line> wrap(const std::vector<Paragraph>& text, int width)
+    std::vector<size_t> softBreaks(const Word& word)
+    {
+        // Strip quotation marks and sentence punctuation only for matching.
+        std::u32string spelling;
+        size_t first = 0;
+        bool ended = false;
+        for (const auto& ch : word)
+        {
+            auto c = ch.code;
+            if (c >= U'А' && c <= U'Я') c += U'а' - U'А';
+            if (c == U'Ё') c = U'ё';
+            if ((c >= U'а' && c <= U'я') || c == U'ё')
+            {
+                if (ended) return {};
+                spelling += c;
+            }
+            else if (spelling.empty()) ++first;
+            else ended = true;
+        }
+        for (const auto marked : cabinetHyphens::words)
+        {
+            std::vector<size_t> positions;
+            size_t i = 0;
+            const auto* p = marked;
+            for (; *p; ++p)
+            {
+                if (*p == U'|') positions.push_back(first + i);
+                else if (i == spelling.size() || spelling[i++] != *p) break;
+            }
+            if (!*p && i == spelling.size()) return positions;
+        }
+        // A custom specimen or a future message may contain a new word.
+        // Take only unambiguous vowel–consonant–vowel breaks, with two
+        // letters on each side. Leave abbreviations and consonant clusters alone.
+        std::vector<size_t> positions;
+        const std::u32string vowels = U"аеёиоуыэюя";
+        const std::u32string consonants = U"бвгджзклмнпрстфхцчшщ";
+        const bool lower = std::any_of(word.begin(), word.end(), [](const MatrixLetter& ch) {
+            return (ch.code >= U'а' && ch.code <= U'я') || ch.code == U'ё';
+        });
+        if (lower)
+            for (size_t i = 2; i + 1 < spelling.size(); ++i)
+                if (vowels.find(spelling[i-1]) != std::u32string::npos &&
+                    consonants.find(spelling[i]) != std::u32string::npos &&
+                    vowels.find(spelling[i+1]) != std::u32string::npos)
+                    positions.push_back(first+i);
+        return positions;
+    }
+
+    std::vector<Line> wrap(const std::vector<Paragraph>& text, int width, bool russianText, const MatrixLetter& hyphen)
     {
         constexpr int gap=2, space=6; // one lens between letters, three extra at a word break
         std::vector<Line> lines;
@@ -217,114 +269,148 @@ namespace
         {
             lines.emplace_back();
             int cursor=0;
-            for (const auto& word : paragraph)
+            for (size_t w = 0; w < paragraph.size(); ++w)
             {
+                const auto& word = paragraph[w];
                 int wordWidth=-gap;
                 for (const auto& ch : word) wordWidth+=gap+ch.width;
-                if (cursor && cursor+space+wordWidth>width) { lines.emplace_back(); cursor=0; }
-                if (cursor) cursor+=space;
-                for (const auto& ch : word)
+                int keepWidth = wordWidth;
+                if (russianText && w+1 < paragraph.size())
                 {
-                    if (cursor && cursor+ch.width>width) { lines.emplace_back(); cursor=0; }
-                    lines.back().push_back({&ch,cursor});
-                    cursor+=ch.width+gap;
+                    // Keep a count with its label when both fit on a fresh line.
+                    const auto& next = paragraph[w+1];
+                    if (std::all_of(next.begin(), next.end(), [](const MatrixLetter& ch) {
+                            return ch.code >= U'0' && ch.code <= U'9';
+                        }))
+                    {
+                        int pairWidth = wordWidth + space;
+                        for (const auto& ch : next) pairWidth += gap + ch.width;
+                        if (pairWidth <= width) keepWidth = pairWidth;
+                    }
+                }
+                const auto breaks = russianText && wordWidth > width ? softBreaks(word) : std::vector<size_t>{};
+                // An overwide word may start on a partially filled line if a
+                // real syllable or compound boundary will fit there.
+                if (russianText && wordWidth > width)
+                {
+                    int prefix = -gap;
+                    for (size_t i = 0; i < word.size(); ++i)
+                    {
+                        prefix += word[i].width + gap;
+                        if (word[i].code == U'-') keepWidth = std::min(keepWidth, prefix);
+                        else if (std::binary_search(breaks.begin(), breaks.end(), i+1))
+                            keepWidth = std::min(keepWidth, prefix + gap + hyphen.width);
+                    }
+                }
+                if (cursor && cursor+space+keepWidth>width) { lines.emplace_back(); cursor=0; }
+                if (cursor) cursor+=space;
+                for (size_t start = 0; start < word.size();)
+                {
+                    size_t end = start, compound = start, soft = start;
+                    int pos = cursor;
+                    while (end < word.size() && (end == start || pos + word[end].width <= width))
+                    {
+                        pos += word[end].width + gap;
+                        if (word[end++].code == U'-') compound = end;
+                        if (pos + hyphen.width <= width && std::binary_search(breaks.begin(), breaks.end(), end))
+                            soft = end;
+                    }
+                    bool insertHyphen = false;
+                    if (russianText && end < word.size())
+                    {
+                        if (compound > start) end = compound;
+                        else if (soft > start) { end = soft; insertHyphen = true; }
+                        else if (word.size()-end == 1 && end-start >= 3) --end;
+                    }
+                    for (; start < end; ++start)
+                    {
+                        lines.back().push_back({&word[start], cursor});
+                        cursor += word[start].width + gap;
+                    }
+                    if (insertHyphen) lines.back().push_back({&hyphen, cursor});
+                    if (start < word.size()) { lines.emplace_back(); cursor = 0; }
                 }
             }
         }
         return lines;
     }
 
-    constexpr int texels=4;
-    constexpr uint32_t coreBit=1u<<12;
-    constexpr uint32_t nearBits=(7u<<6)|(7u<<11)|(7u<<16);
+    constexpr int texels = 4;
+    constexpr int lensSize = 12;
+    // The light centre coincides with the centre of its original native pixel.
+    constexpr int lensInset = (lensSize - texels) / 2;
+    using Lens = std::array<SDL_Color, lensSize * lensSize>;
 
-    uint32_t neighborhood(const std::vector<uint8_t>& sites,int w,int h,int x,int y)
+    const Lens& cabinetLens()
     {
-        uint32_t bits=0;
-        for (int j=std::max(0,y-2); j<std::min(h,y+3); ++j)
-            for (int i=std::max(0,x-2);i<std::min(w,x+3);++i)
-                if (sites[j*w+i]) bits|=1u<<((j-y+2)*5+i-x+2);
-        return bits;
-    }
-
-    // Each 4x4 patch is one native pixel in an actual HD counter sprite.
-    // Its surrounding LEDs determine whether it contains a bright core, violet
-    // glass between two cores, the outer glow of a stroke, or unlit backing.
-    struct Ink
-    {
-        uint32_t neighborhood;
-        SDL_Color color[texels][texels];
-    };
-
-    std::vector<Ink> counterSamples()
-    {
-        std::vector<Ink> samples;
-        if (!pb::MainTable || !pb::MainTable->CurScoreStruct || pb::FullTiltMode) return samples;
-        auto base=SDL_GetBasePath();
-        const auto dir=std::string(base ? base : "")+"HD/";
-        SDL_free(base);
-        const int first=pb::record_table->record_labeled("font1");
-        if (first<0) return samples;
-        for (int digit=0;digit<10;++digit)
-        {
-            auto bmp=pb::MainTable->CurScoreStruct->CharBmp[digit];
-            if (!bmp || !bmp->IndexedBmpPtr) continue;
-            auto file=SDL_LoadBMP((dir+std::to_string(first+digit)+".bmp").c_str());
-            if (!file) continue;
-            auto atlas=file->w==texels*bmp->Width && file->h==texels*bmp->Height ?
-                SDL_ConvertSurfaceFormat(file,SDL_PIXELFORMAT_RGBA32,0) : nullptr;
-            SDL_FreeSurface(file);
-            if (!atlas) continue;
-            std::vector<uint8_t> sites(bmp->Width*bmp->Height);
-            for (int y=0;y<bmp->Height;++y)
-                for (int x=0;x<bmp->Width;++x)
-                    sites[y*bmp->Width+x]=uint8_t(bmp->IndexedBmpPtr[(bmp->Height-1-y)*bmp->IndexedStride+x])==100;
-            for (int y=0;y<bmp->Height;++y)
-                for (int x=0;x<bmp->Width;++x)
+        static const Lens lens = [] {
+            // Radius is measured in native pixels; adjacent diodes are two apart.
+            // These sRGB values follow the cool core and violet glass of the score
+            // counter. The same SDR signal goes through the cabinet HDR transfer.
+            struct Stop { float radius; SDL_Color rgb; };
+            constexpr Stop profile[] = {
+                {.30f, {192,246,255,255}}, {.45f, {183,225,255,255}},
+                {.62f, {162,151,253,255}}, {.82f, {144,103,241,255}},
+                {1.00f, {116,70,217,255}}, {1.15f, {55,28,110,255}},
+                {1.30f, {0,0,0,0}}
+            };
+            Lens pixels{};
+            for (int y = 0; y < lensSize; ++y)
+                for (int x = 0; x < lensSize; ++x)
                 {
-                    const auto mask=neighborhood(sites,bmp->Width,bmp->Height,x,y);
-                    if (!mask) continue;
-                    Ink sample{mask};
-                    for (int j=0;j<texels;++j)
+                    const float dx = (x + .5f - lensSize * .5f) / texels;
+                    const float dy = (y + .5f - lensSize * .5f) / texels;
+                    const float radius = std::sqrt(dx*dx + dy*dy);
+                    const Stop* previous = &profile[0];
+                    for (const auto& stop : profile)
                     {
-                        const auto* row=reinterpret_cast<const SDL_Color*>(static_cast<const Uint8*>(atlas->pixels)+(y*texels+j)*atlas->pitch);
-                        std::copy_n(row+x*texels,texels,sample.color[j]);
+                        if (radius <= stop.radius)
+                        {
+                            const float mix = &stop == previous ? 0.f :
+                                (radius - previous->radius) / (stop.radius - previous->radius);
+                            const auto channel = [mix](Uint8 a, Uint8 b) {
+                                return static_cast<Uint8>(std::lround(a + (b-a)*mix));
+                            };
+                            pixels[y*lensSize+x] = {channel(previous->rgb.r,stop.rgb.r),
+                                channel(previous->rgb.g,stop.rgb.g), channel(previous->rgb.b,stop.rgb.b), 255};
+                            break;
+                        }
+                        previous = &stop;
                     }
-                    samples.push_back(sample);
                 }
-            SDL_FreeSurface(atlas);
-        }
-        return samples;
+            return pixels;
+        }();
+        return lens;
     }
 
-    using Matches=std::vector<const Ink*>;
-    Matches matchCounterInk(uint32_t mask,const std::vector<Ink>& samples)
+    void lightLens(std::vector<SDL_Color>& frame, int width, int height, int left, int top)
     {
-        Matches matches;
-        size_t best=SIZE_MAX;
-        for (const auto& sample : samples)
-        {
-            const auto diff=mask^sample.neighborhood;
-            const auto cost=64*bool(diff&coreBit)+8*std::bitset<32>(diff&nearBits).count()+std::bitset<32>(diff).count();
-            if (cost>best) continue;
-            if (cost<best) { best=cost; matches.clear(); }
-            matches.push_back(&sample);
-        }
-        return matches;
+        const auto& lens = cabinetLens();
+        for (int y = std::max(0,-top); y < std::min(lensSize,height-top); ++y)
+            for (int x = std::max(0,-left); x < std::min(lensSize,width-left); ++x)
+            {
+                const auto& source = lens[y*lensSize+x];
+                auto& dest = frame[(top+y)*width+left+x];
+                // Keep the nearer lens. The glass between two lit sites must not
+                // accumulate their light into a third apparent diode.
+                if (source.r+source.g+source.b > dest.r+dest.g+dest.b) dest = source;
+            }
     }
 
     constexpr int pageGuard = 2; // separate the filtered edges of neighboring pages
-    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool hd, bool russianText, int& pageCount)
+    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool russianText, int& pageCount)
     {
-        static const auto samples=counterSamples();
-        const auto paragraphs=readWords(text,russianText);
+
+        MatrixLetter hyphen;
+        const auto paragraphs=readWords(text,russianText,hyphen);
         constexpr int marginX=2, leading=22;
-        const auto lines=wrap(paragraphs,std::max(1,width-2*marginX));
+        const auto lines=wrap(paragraphs,std::max(1,width-2*marginX),russianText,hyphen);
         const int rowsPerPage=std::max(1,panelHeight/leading);
         const int pages=(int(lines.size())+rowsPerPage-1)/rowsPerPage;
         const int pageStride=panelHeight+2*pageGuard;
         const int height=pages*pageStride;
-        std::vector<uint8_t> sites(width*height);
+        const int tw=width*texels, th=height*texels;
+        std::vector<SDL_Color> pixels(tw*th,{0,0,0,0});
         for (size_t i=0;i<lines.size();++i)
             for (const auto& at : lines[i])
                 for (const auto& p : at.letter->sites)
@@ -332,35 +418,10 @@ namespace
                     const int x=marginX+at.x+p.x;
                     const int rowY=1+(int(i)%rowsPerPage)*leading+p.y;
                     const int y=(int(i)/rowsPerPage)*pageStride+pageGuard+rowY;
-                    if (x<width && rowY<panelHeight) sites[y*width+x]=1;
+                    if (x<width && rowY<panelHeight)
+                        lightLens(pixels,tw,th,x*texels-lensInset,y*texels-lensInset);
                 }
-        const int tw=width*texels,th=height*texels;
-        std::vector<SDL_Color> pixels(tw*th,{0,0,0,0});
-        std::unordered_map<uint32_t,Matches> patterns;
-        for (int y=0;y<height;++y)
-            for (int x=0;x<width;++x)
-            {
-                const auto mask=neighborhood(sites,width,height,x,y);
-                if (!mask) continue;
-                const Ink* ink=nullptr;
-                if (hd && !samples.empty())
-                {
-                    auto result=patterns.emplace(mask,Matches{});
-                    auto& matches=result.first->second;
-                    if (result.second) matches=matchCounterInk(mask,samples);
-                    const uint32_t variation=uint32_t(x)*2654435761u+uint32_t(y%pageStride)*2246822519u;
-                    ink=matches[variation%matches.size()];
-                }
-                constexpr uint32_t adjacent=(1u<<7)|(1u<<11)|(1u<<13)|(1u<<17);
-                const SDL_Color native=mask&coreBit ? SDL_Color{148,204,244,255} :
-                    mask&adjacent ? SDL_Color{120,88,220,255} : SDL_Color{0,0,0,0};
-                for (int j=0;j<texels;++j)
-                {
-                    auto out=pixels.data()+(y*texels+j)*tw+x*texels;
-                    if (ink) std::copy_n(ink->color[j],texels,out);
-                    else std::fill_n(out,texels,native);
-                }
-            }
+
         auto texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,tw,th);
         if (!texture) return nullptr;
         if (SDL_UpdateTexture(texture,nullptr,pixels.data(),tw*sizeof(SDL_Color))!=0)
@@ -384,8 +445,7 @@ bool CabinetDisplay::SupportsLanguage()
 bool CabinetDisplay::ExportFontSamples(const std::string& path)
 {
     const int stock = pb::record_table->record_labeled("pbmsg_ft");
-    const auto ink = counterSamples();
-    if (stock < 0 || ink.empty()) return false;
+    if (stock < 0) return false;
     auto file = fopenu(path.c_str(), "w");
     if (!file) return false;
     for (bool russian : {false, true})
@@ -400,13 +460,9 @@ bool CabinetDisplay::ExportFontSamples(const std::string& path)
         for (char32_t c = U'А'; c <= U'я'; ++c) writeGlyph(c);
         for (char32_t c : std::u32string(U"Ёё×№«»–—‑−“”‘’…·")) writeGlyph(c);
     }
-    for (const auto& sample : ink)
-    {
-        fprintf(file, "i %u ", sample.neighborhood);
-        for (const auto& scanline : sample.color)
-            for (const auto& p : scanline) fprintf(file, "%02x%02x%02x%02x", p.r, p.g, p.b, p.a);
-        fputc('\n', file);
-    }
+    fprintf(file, "l %d %d %d ", texels, lensSize, lensInset);
+    for (const auto& p : cabinetLens()) fprintf(file, "%02x%02x%02x%02x", p.r, p.g, p.b, p.a);
+    fputc('\n', file);
     const bool ok = !ferror(file);
     return fclose(file) == 0 && ok;
 }
@@ -443,18 +499,18 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
                           const char* text, int endTicks)
 {
     if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return;
-    const bool hd=render::EnhancedGraphics && render::HdAssetCount>0;
+
     const bool russianText = translations::GetCurrentLanguage()->Language == Lang::Russian;
-    if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight || cachedHD!=hd)
+    if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight)
     {
-        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, hd, russianText, pages);
+        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, russianText, pages);
         if (!replacement) return;
         if (cachedText != text) BeginMessage(pb::time_ticks);
         if (texture) SDL_DestroyTexture(texture);
         texture = replacement;
         cachedText = text;
         cachedRussianText = russianText;
-        width = nativeWidth; height = nativeHeight; cachedHD=hd;
+        width = nativeWidth; height = nativeHeight;
     }
     const ImVec2 scale = ImGui::GetIO().DisplayFramebufferScale;
     if (scale.x <= 0 || scale.y <= 0) return;
