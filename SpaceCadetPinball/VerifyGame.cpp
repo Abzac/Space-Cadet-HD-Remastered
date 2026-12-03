@@ -888,6 +888,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (nativeHdr)
     {
         check("FP16 lens emission is occluded at the raised left return bracket",insertChecks4::runHdr(report));
+        check("FP16 violet outlane insert sits clear of the red guide",insertChecks4::runHdr(report,true));
         check("FP16 light travels along the dye in the central glass",domeVeinChecks632::hdr(report));
     }
     else

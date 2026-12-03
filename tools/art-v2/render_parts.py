@@ -16,7 +16,7 @@ from itertools import combinations
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import ConvexHull
-from PIL import Image
+from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from upscale import read_groups, read_palette, read_bitmap, z_mask
 from insert_depth import mounting_visibility, read_depth, yellow_ink
@@ -231,7 +231,13 @@ def shape_distance(gid,cv,mask):
     cx=(x0+x1)/2; cy=(y0+y1)/2; rx=(x1-x0)/2; ry=(y1-y0)/2
     x=cv.x; y=cv.y
     if gid in (*range(116,125),143,144,147,148,*range(161,164),192,217,218,219,220,221,222,223,225,226,227,228):
-        p=tri_points(mask)
+        if gid==228:
+            # lite196's native depth footprint includes its shadow and a piece
+            # of the red guide. Seat the glass inside the exposed black face.
+            p=np.array([(.24,9.2),(4.52,.68),(7.18,8.94)])
+            cx,cy=p.mean(axis=0)
+        else:
+            p=tri_points(mask)
         # Half-plane field gives bevel normals aligned to each straight edge.
         vals=[]
         for a,b in zip(p,np.roll(p,-1,axis=0)):
@@ -284,6 +290,8 @@ def lamp(w,h,gid,mask,hue,lit):
     # np.gradient returns image y then x
     ex,ey,ez=norm(ny,nx,.32+clamp(d/rim))
     edge=chromed(ex,ey,ez,.12)*.53+color([15,13,12])
+    if gid==228:
+        edge*=.68  # Dark retaining lip recessed into the outlane panel.
     cv.layer(d>-.06,edge)
     cv.layer(d>rim*.60,color([13,16,21]))
     local=clamp((d-rim)/max(.7,R*.70))
@@ -846,6 +854,34 @@ def write_asset(out,name,texture):
     albedo,coverage=texture
     albedo.save(out/f'{name}.bmp'); coverage.convert('RGB').save(out/f'{name}-mask.bmp')
 
+def seat_left_outlane(board, art, where):
+    # Remove just the embossed badge and tab in the registered source. The red
+    # guide passes within a texel of its lower corner and must stay continuous.
+    x,y=where
+    box=(x-5*S,y-3*S,x+13*S,y+14*S)
+    original=np.asarray(board.crop(box),dtype=np.float32)
+    outline=[(4,4.7),(4.3,2.4),(5.4,.8),(6.4,.6),(6.8,1.9),(7.5,2.1),
+             (7.2,5.3),(7.7,7.3),(7.4,8.8),(6.1,10),(2.2,11),
+             (1.3,10.4),(1.6,8.5),(2.4,6.6),(3.3,5.4)]
+    mask=Image.new('L',(original.shape[1],original.shape[0]))
+    ImageDraw.Draw(mask).polygon([((u+5)*S,(v+3)*S) for u,v in outline], fill=255)
+    inside=ndi.binary_dilation(np.asarray(mask)>0,iterations=3)
+    r,g,b=original.transpose(2,0,1)
+    rail=(r>55)&(r>1.8*g)&(r>1.75*b)
+    inside &= ~ndi.binary_dilation(rail,iterations=2)
+    # Carry the neighbouring black panel's grain into the footprint. Match its
+    # illumination to the original boundary without sampling the red guide.
+    donor=np.asarray(board.crop((box[0]-7*S,box[1]+S,box[2]-7*S,box[3]+S)),dtype=np.float32)
+    correction=original-donor
+    correction[inside]=0
+    neighbors=np.array([[0,.25,0],[.25,0,.25],[0,.25,0]],dtype=np.float32)[:,:,None]
+    for _ in range(160):
+        correction[inside]=ndi.convolve(correction,neighbors,mode='nearest')[inside]
+    color=original.copy()
+    color[inside]=np.clip(donor[inside]+correction[inside],0,255)
+    board.paste(Image.fromarray(np.uint8(color+.5)),box[:2])
+    board.paste(art[0],where,art[1])
+
 def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=False,rollover_lane=None,right_bank=False):
     # The registered restoration can differ by around one native texel. Clean
     # the tiny apron surrounding the socket before seating its new hardware,
@@ -1004,7 +1040,9 @@ def main():
             off_coords.add((x,y))
             nearby_lane={180:(89,292,18,23),181:(261,292,17,23)}.get(gid)
             seat=((x-bx)*S,(y-by)*S)
-            if 205<=gid<=213:
+            if gid==228:
+                seat_left_outlane(board,off,seat)
+            elif 205<=gid<=213:
                 # The diffuser already replaces the old orange lamp print.
                 # Its dark glass reaches under each new bezel. Sampling an
                 # extra apron here dragged the outer cyan rim onto the glass.

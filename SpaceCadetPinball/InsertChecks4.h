@@ -6,9 +6,10 @@
 
 namespace insertChecks4
 {
-inline bool runHdr(FILE* report)
+inline bool runHdr(FILE* report,bool leftTriangle=false)
 {
-	auto lamp=dynamic_cast<TLight*>(pb::MainTable->find_component("lite17"));
+	const char* name=leftTriangle?"lite196":"lite17";
+	auto lamp=dynamic_cast<TLight*>(pb::MainTable->find_component(name));
 	auto renderer=winmain::Renderer;
 	int width, height;
 	if (!lamp || SDL_GetRenderTarget(renderer) || SDL_GetRendererOutputSize(renderer,&width,&height) ||
@@ -21,8 +22,11 @@ inline bool runHdr(FILE* report)
 	// The raised guide has a narrow specular edge inside this emitter's ellipse.
 	// Take the brightest unlit bracket site so a dark, unreflective pixel cannot
 	// conceal a missing HDR mask. Use the identical output pixel for both states.
-	const HdrOutput::LuminanceSite locations[] = {site(52.875f,285.125f),
-		site(57.00f,284.75f),site(57.05f,285.15f),site(57.35f,285.30f)};
+	const HdrOutput::LuminanceSite locations[] = {
+		leftTriangle?site(45.75f,258.75f):site(52.875f,285.125f),
+		leftTriangle?site(50.75f,262.25f):site(57.00f,284.75f),
+		leftTriangle?site(51.25f,261.75f):site(57.05f,285.15f),
+		leftTriangle?site(52.00f,261.50f):site(57.35f,285.30f)};
 	constexpr unsigned siteCount=sizeof(locations)/sizeof(*locations);
 	HdrOutput::LuminanceSite readings[2][siteCount]{};
 	const bool previous=lamp->LightOnFlag;
@@ -30,7 +34,7 @@ inline bool runHdr(FILE* report)
 	bool ok=true;
 	for (int lit=0;lit<2 && ok;++lit)
 	{
-		lamp->Message(lit?MessageCode::TLightTurnOn:MessageCode::TLightTurnOff,0);
+		lamp->Message(lit?MessageCode::TLightTurnOn:MessageCode::TLightResetAndTurnOff,0);
 		render::update();
 		SDL_RenderClear(renderer);
 		render::PresentVScreen(pb::time_now);
@@ -43,7 +47,7 @@ inline bool runHdr(FILE* report)
 	if (!wasActive) HdrOutput::Close();
 	if (!ok)
 	{
-		fprintf(report,"FP16 lite17 readback failed at %d x %d.\n",width,height);
+		fprintf(report,"FP16 %s readback failed at %d x %d.\n",name,width,height);
 		return false;
 	}
 	unsigned bracket=1;
@@ -51,8 +55,8 @@ inline bool runHdr(FILE* report)
 		if (readings[0][i].nits>readings[0][bracket].nits) bracket=i;
 	const float lensOff=readings[0][0].nits, lensOn=readings[1][0].nits;
 	const float frontOff=readings[0][bracket].nits, frontOn=readings[1][bracket].nits;
-	fprintf(report,"FP16 lite17 at %dx%d, lens off/on %.2f / %.2f nits; raised guide off/on %.2f / %.2f nits (pixel %d,%d).\n",
-	        width,height,lensOff,lensOn,frontOff,frontOn,int(locations[bracket].u*width),int(locations[bracket].v*height));
+	fprintf(report,"FP16 %s at %dx%d, lens off/on %.2f / %.2f nits; raised guide off/on %.2f / %.2f nits (pixel %d,%d).\n",
+	        name,width,height,lensOff,lensOn,frontOff,frontOn,int(locations[bracket].u*width),int(locations[bracket].v*height));
 	const float lensRise=lensOn-lensOff, guideRise=fabsf(frontOn-frontOff);
 	return lensOn>160.f && lensRise>50.f && guideRise<20.f && guideRise<.16f*lensRise;
 }
@@ -77,6 +81,7 @@ inline bool run(FILE* report,const std::string& prefix)
 {
 	struct Study { SDL_Rect crop; const char* name; std::vector<const char*> lights; vector2 lens, bracket; };
 	const Study studies[] = {
+		{{25,241,40,37},"violet-outlane",{"lite196"},{20.75f,17.75f},{25.75f,21.25f}},
 		{{29,247,54,52},"left-outlane",{"lite17"},{23.5f,37.8f},{29.9f,38.4f}},
 		{{270,251,49,48},"right-outlane",{"lite18"},{21.8f,34.3f},{16.f,34.3f}},
 		{{44,171,57,35},"ramp-guides",{"lite169","lite170","lite171"},{12.f,13.f},{16.5f,15.2f}},
@@ -97,7 +102,7 @@ inline bool run(FILE* report,const std::string& prefix)
 		uint32_t hash;
 		for(int lit=0;lit<2;++lit)
 		{
-			for(auto lamp:lamps) lamp->Message(lit?MessageCode::TLightTurnOn:MessageCode::TLightTurnOff,0);
+			for(auto lamp:lamps) lamp->Message(lit?MessageCode::TLightTurnOn:MessageCode::TLightResetAndTurnOff,0);
 			render::update();
 			if(!visualChecks::capture(stem+(lit?"-on.bmp":"-off.bmp"),study.crop,hash)) return false;
 		}
