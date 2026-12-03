@@ -13,6 +13,7 @@ public:
               const char* text, int endTicks);
     void BeginMessage(int ticks);
     static bool SupportsLanguage();
+    static bool ExportFontSamples(const std::string& path);
     static void DrawNumber(const std::string& digits, float right, float centerY, float pitch, Uint32 color);
 
 private:
@@ -20,5 +21,5 @@ private:
     std::string cachedText;
     int width = 0, height = 0, pages = 0, startTicks = 0;
     int pageDwellMs = 0;
-    bool cachedHD=false, cachedRussianDigits=false;
+    bool cachedHD=false, cachedRussianText=false;
 };

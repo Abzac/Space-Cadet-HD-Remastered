@@ -180,6 +180,13 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             [&](const std::string& name) { return capture(name.empty() ? "" : prefix+name+".bmp", drawUi, false).saved; }));
         return fclose(report)==0 && passed;
     }
+    if (SDL_GetHintBoolean("SPACECADET_EXPORT_MATRIX", SDL_FALSE))
+    {
+        check("cabinet glyphs and HD lens samples", CabinetDisplay::ExportFontSamples(prefix+"matrix.txt"));
+        fprintf(report, "Panel dimensions: %d %d %d %d\n", pb::InfoTextBox->Width, pb::InfoTextBox->Height,
+                pb::MissTextBox->Width, pb::MissTextBox->Height);
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_EDGES",SDL_FALSE))
     {
         check("HD silhouette coverage at different window sizes",silhouetteChecks701::run(report,prefix));

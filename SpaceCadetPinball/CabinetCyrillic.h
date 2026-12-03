@@ -13,18 +13,21 @@ constexpr uint16_t row(const char* lenses)
     return *lenses ? uint16_t((*lenses == '#') | (row(lenses + 1) << 1)) : 0;
 }
 
+// Text numerals sit one lens above the lowercase x-height and share its baseline.
 constexpr Letter digits[] = {
-    {U'0', 5, {row(".###."), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row(".###.")}},
-    {U'1', 4, {row("..#."), row(".##."), row("#.#."), row("..#."), row("..#."), row("..#."), row("..#."), row("..#."), row("####")}},
-    {U'2', 5, {row(".###."), row("#...#"), row("....#"), row("....#"), row("...#."), row("..#.."), row(".#..."), row("#...."), row("#####")}},
-    {U'3', 5, {row(".###."), row("#...#"), row("....#"), row("...#."), row("..##."), row("....#"), row("....#"), row("#...#"), row(".###.")}},
-    {U'4', 5, {row("...#."), row("..##."), row("..##."), row(".#.#."), row("#..#."), row("#..#."), row("#####"), row("...#."), row("...#.")}},
-    {U'5', 5, {row("#####"), row("#...."), row("#...."), row("#...."), row("####."), row("....#"), row("....#"), row("#...#"), row(".###.")}},
-    {U'6', 5, {row("..##."), row(".#..."), row("#...."), row("#...."), row("####."), row("#...#"), row("#...#"), row("#...#"), row(".###.")}},
-    {U'7', 5, {row("#####"), row("....#"), row("...#."), row("...#."), row("..#.."), row("..#.."), row(".#..."), row(".#..."), row(".#...")}},
-    {U'8', 5, {row(".###."), row("#...#"), row("#...#"), row("#...#"), row(".###."), row("#...#"), row("#...#"), row("#...#"), row(".###.")}},
-    {U'9', 5, {row(".###."), row("#...#"), row("#...#"), row("#...#"), row(".####"), row("....#"), row("....#"), row("...#."), row(".##..")}},
+    {U'0', 5, {0, 0, row(".###."), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row("#...#"), row(".###.")}},
+    {U'1', 4, {0, 0, row("..#."), row(".##."), row("#.#."), row("..#."), row("..#."), row("..#."), row("####")}},
+    {U'2', 5, {0, 0, row(".###."), row("#...#"), row("....#"), row("...#."), row("..#.."), row(".#..."), row("#####")}},
+    {U'3', 5, {0, 0, row("####."), row("....#"), row("...#."), row("..##."), row("....#"), row("#...#"), row(".###.")}},
+    {U'4', 5, {0, 0, row("...#."), row("..##."), row(".#.#."), row("#..#."), row("#####"), row("...#."), row("...#.")}},
+    {U'5', 5, {0, 0, row("#####"), row("#...."), row("####."), row("....#"), row("....#"), row("#...#"), row(".###.")}},
+    {U'6', 5, {0, 0, row("..##."), row(".#..."), row("#...."), row("####."), row("#...#"), row("#...#"), row(".###.")}},
+    {U'7', 5, {0, 0, row("#####"), row("....#"), row("...#."), row("..#.."), row("..#.."), row(".#..."), row(".#...")}},
+    {U'8', 5, {0, 0, row(".###."), row("#...#"), row("#...#"), row(".###."), row("#...#"), row("#...#"), row(".###.")}},
+    {U'9', 5, {0, 0, row(".###."), row("#...#"), row("#...#"), row(".####"), row("....#"), row("...#."), row(".##..")}},
 };
+
+constexpr Letter colon{U':', 1, {0, 0, 0, 0, 1, 0, 0, 1}};
 
 constexpr Letter letters[] = {
     {U'А', 6, {row("..##.."), row(".#..#."), row("#....#"), row("#....#"), row("######"),
@@ -98,7 +101,7 @@ constexpr Letter letters[] = {
              row("...#.#"), row("..#..#"), row(".#...#"), row("#....#")}},
     {U'а', 5, {0, 0, 0, row(".###."), row("....#"),
              row(".####"), row("#...#"), row("#..##"), row(".##.#")}},
-    {U'б', 6, {row("..####"), row(".#...."), row(".#...."), row(".####."), row("#....#"),
+    {U'б', 6, {row(".#####"), row(".#...."), row(".#...."), row(".#...."), row(".####."),
              row("#....#"), row("#....#"), row("#....#"), row(".####.")}},
     {U'в', 5, {0, 0, 0, row("####."), row("#...#"),
              row("###.."), row("#..#."), row("#...#"), row("####.")}},
@@ -170,8 +173,10 @@ constexpr Letter letters[] = {
              row("#...#"), row(".####"), row("..#.#"), row(".#..#")}},
 };
 
-inline const Letter* find(char32_t code)
+inline const Letter* find(char32_t code, bool russianText = false)
 {
+    if (russianText && code >= U'0' && code <= U'9') return &digits[code - U'0'];
+    if (russianText && code == U':') return &colon;
     if ((code < U'А' || code > U'я') && code != U'Ё' && code != U'ё') return nullptr;
     for (const auto& letter : letters)
         if (letter.code == code) return &letter;

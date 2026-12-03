@@ -120,11 +120,10 @@ namespace
         std::vector<SDL_Point> sites;
     };
 
-    MatrixLetter readLetter(char32_t code, int stockFont, bool russianDigits)
+    MatrixLetter readLetter(char32_t code, int stockFont, bool russianText)
     {
         MatrixLetter ch;
-        const bool useDigit = russianDigits && code >= U'0' && code <= U'9';
-        if (const auto* letter = useDigit ? &cabinetCyrillic::digits[code-U'0'] : cabinetCyrillic::find(code))
+        if (const auto* letter = cabinetCyrillic::find(code, russianText))
         {
             ch.width = 2 * letter->width;
             for (int y = 0; y < 11; ++y)
@@ -185,7 +184,7 @@ namespace
 
     using Word = std::vector<MatrixLetter>;
     using Paragraph = std::vector<Word>;
-    std::vector<Paragraph> readWords(const char* text, bool russianDigits)
+    std::vector<Paragraph> readWords(const char* text, bool russianText)
     {
         const int stockFont=pb::record_table && !pb::FullTiltMode ? pb::record_table->record_labeled("pbmsg_ft") : -1;
         std::vector<Paragraph> paragraphs(1);
@@ -202,7 +201,7 @@ namespace
                 if (!word.empty()) { paragraphs.back().push_back(std::move(word)); word.clear(); }
                 if (code=='\n') paragraphs.emplace_back();
             }
-            else word.push_back(readLetter(code,stockFont,russianDigits));
+            else word.push_back(readLetter(code,stockFont,russianText));
         }
         if (!word.empty()) paragraphs.back().push_back(std::move(word));
         return paragraphs;
@@ -315,10 +314,10 @@ namespace
     }
 
     constexpr int pageGuard = 2; // separate the filtered edges of neighboring pages
-    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool hd, bool russianDigits, int& pageCount)
+    SDL_Texture* rasterize(SDL_Renderer* renderer, const char* text, int width, int panelHeight, bool hd, bool russianText, int& pageCount)
     {
         static const auto samples=counterSamples();
-        const auto paragraphs=readWords(text,russianDigits);
+        const auto paragraphs=readWords(text,russianText);
         constexpr int marginX=2, leading=22;
         const auto lines=wrap(paragraphs,std::max(1,width-2*marginX));
         const int rowsPerPage=std::max(1,panelHeight/leading);
@@ -382,6 +381,36 @@ bool CabinetDisplay::SupportsLanguage()
     return lang == Lang::Russian || lang == Lang::English;
 }
 
+bool CabinetDisplay::ExportFontSamples(const std::string& path)
+{
+    const int stock = pb::record_table->record_labeled("pbmsg_ft");
+    const auto ink = counterSamples();
+    if (stock < 0 || ink.empty()) return false;
+    auto file = fopenu(path.c_str(), "w");
+    if (!file) return false;
+    for (bool russian : {false, true})
+    {
+        const auto writeGlyph = [&](char32_t code) {
+            const auto letter = readLetter(code, stock, russian);
+            fprintf(file, "g %d %u %d", int(russian), unsigned(code), letter.width);
+            for (const auto& p : letter.sites) fprintf(file, " %d %d", p.x, p.y);
+            fputc('\n', file);
+        };
+        for (char32_t c = U'!'; c <= U'~'; ++c) writeGlyph(c);
+        for (char32_t c = U'А'; c <= U'я'; ++c) writeGlyph(c);
+        for (char32_t c : std::u32string(U"Ёё×№«»–—‑−“”‘’…·")) writeGlyph(c);
+    }
+    for (const auto& sample : ink)
+    {
+        fprintf(file, "i %u ", sample.neighborhood);
+        for (const auto& scanline : sample.color)
+            for (const auto& p : scanline) fprintf(file, "%02x%02x%02x%02x", p.r, p.g, p.b, p.a);
+        fputc('\n', file);
+    }
+    const bool ok = !ferror(file);
+    return fclose(file) == 0 && ok;
+}
+
 void CabinetDisplay::DrawNumber(const std::string& digits, float right, float centerY, float pitch, Uint32 color)
 {
     if (digits.empty()) return;
@@ -415,16 +444,16 @@ void CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth
 {
     if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return;
     const bool hd=render::EnhancedGraphics && render::HdAssetCount>0;
-    const bool russianDigits = translations::GetCurrentLanguage()->Language == Lang::Russian;
-    if (!texture || cachedRussianDigits != russianDigits || cachedText != text || width != nativeWidth || height != nativeHeight || cachedHD!=hd)
+    const bool russianText = translations::GetCurrentLanguage()->Language == Lang::Russian;
+    if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight || cachedHD!=hd)
     {
-        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, hd, russianDigits, pages);
+        auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, hd, russianText, pages);
         if (!replacement) return;
         if (cachedText != text) BeginMessage(pb::time_ticks);
         if (texture) SDL_DestroyTexture(texture);
         texture = replacement;
         cachedText = text;
-        cachedRussianDigits = russianDigits;
+        cachedRussianText = russianText;
         width = nativeWidth; height = nativeHeight; cachedHD=hd;
     }
     const ImVec2 scale = ImGui::GetIO().DisplayFramebufferScale;
