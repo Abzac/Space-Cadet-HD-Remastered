@@ -158,11 +158,10 @@ optionsStruct options::Options
 	{"Debug Overlay AABB", true},
 #ifdef _WIN32
 	{"FontFileName", "C:/Windows/Fonts/segoeui.ttf"},
-	{"Language", "ru"},
 #else
 	{"FontFileName", ""},
-	{"Language", "en"},
 #endif
+	{"Language", "en"},
 	{"Hide Cursor", false},
 	{"Meditative mode", false},
 	{"Enhanced artwork", true},
