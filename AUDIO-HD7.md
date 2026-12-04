@@ -36,7 +36,7 @@ The game remembers the voice limit. On first launch, a 6.x profile with the old 
 
 ## Cabinet sound options in 7.3
 
-**Ball impact sounds** adds contact clicks according to speed and surface. The plunger seat gets a quiet click when the ball lands or rolls back. The option is off on fresh profiles. **Positional table stereo** and **Table reverb** are experimental and enabled by default. Stereo follows the horizontal position of mechanical sounds. Electronic cues stay centered. Reverb is applied during playback, so it can be switched off without changing the original WAV files.
+**Ball impact sounds** adds contact clicks according to speed and surface. The plunger seat gets a quiet click when the ball lands or rolls back. New profiles start with ball impact sounds enabled. **Positional table stereo** and **Table reverb** are experimental and switched off by default. Enable either in **Esc → Settings**. Stereo follows the horizontal position of mechanical sounds. Electronic cues stay centered. Reverb is applied during playback, so it can be switched off without changing the original WAV files.
 
 Set `SPACECADET_VERIFY_SURFACE_AUDIO=1` in place of `SPACECADET_VERIFY_AUDIO` in the test below to check routing, gain, contact samples and plunger returns.
 

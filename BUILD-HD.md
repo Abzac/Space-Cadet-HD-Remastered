@@ -8,7 +8,7 @@ The moving body of the upper-left bumper in the group of three now lines up with
 
 ## HD 7.0.1
 
-New profiles select the GeneralUser GS bank. Music volume defaults to 64 out of 128 and table effects to 128 out of 128. Music starts switched off. Display settings include an edge-smoothing option for the ball and individual HD components. The poster artwork restores the edge of the planet at the left frame. See `README.md` and `docs/screenshots` for the remaster overview, controls and screenshots.
+New profiles select the GeneralUser GS bank. Music volume defaults to 50 out of 128 and table effects to 128 out of 128. Music starts switched off. Display settings include an edge-smoothing option for the ball and individual HD components. The poster artwork restores the edge of the planet at the left frame. See `README.md` and `docs/screenshots` for the remaster overview, controls and screenshots.
 
 ## HD 7.0
 

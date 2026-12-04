@@ -208,8 +208,9 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_SURFACE_AUDIO",SDL_FALSE))
     {
         const bool personal=SDL_GetHintBoolean("SPACECADET_VERIFY_PERSONAL_AUDIO",SDL_FALSE)!=0;
-        fprintf(report,"Loaded options: impacts %d, stereo %d, reverb %d.\n",options::Options.ContactAudio.V,options::Options.SoundStereo.V,options::Options.RoomAudio.V);
-        if (!personal) check("clean cabinet audio defaults",!options::Options.ContactAudio.V && options::Options.SoundStereo.V && options::Options.RoomAudio.V);
+        fprintf(report,"Loaded options: impacts %d, stereo %d, reverb %d, music volume %d.\n",
+                options::Options.ContactAudio.V,options::Options.SoundStereo.V,options::Options.RoomAudio.V,options::Options.MusicVolume.V);
+        if (!personal) check("clean cabinet audio defaults",options::Options.ContactAudio.V && !options::Options.SoundStereo.V && !options::Options.RoomAudio.V);
         // The isolated verification copy can exercise stereo even when the player chose mono.
         options::Options.SoundStereo=true;
         freshBall();
@@ -672,9 +673,9 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_MUSIC",SDL_FALSE))
     {
         check("packaged instrument banks are available", mixOpened && midi::HasInstrumentChoice());
-        check("fresh profile uses GeneralUser GS at 64 and table sounds at 128, music initially off",
+        check("fresh profile uses GeneralUser GS at 50 and table sounds at 128, music initially off",
               options::Options.MusicBank.V == 1 && !options::Options.Music && options::Options.Sounds &&
-              options::Options.MusicVolume.V == 64 && options::Options.SoundVolume.V == 128 && Mix_VolumeMusic(-1) == 64);
+              options::Options.MusicVolume.V == 50 && options::Options.SoundVolume.V == 128 && Mix_VolumeMusic(-1) == 50);
         check("bank is silent until enabled", !Mix_PlayingMusic());
         options::toggle(Menu1::Music);
         midi::play_track(MidiTracks::Track1, true);
@@ -721,7 +722,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             const double position = Mix_GetMusicPosition(nullptr);
             check("live switch retains track, volume and loop position", midi::SelectedBank() == bank &&
                   Mix_GetMusicType(nullptr) == MUS_OGG && Mix_PlayingMusic() && position >= 11.8 &&
-                  position < 13 && Mix_VolumeMusic(-1) == 64 && Mix_MusicDuration(nullptr) > 58.0);
+                  position < 13 && Mix_VolumeMusic(-1) == 50 && Mix_MusicDuration(nullptr) > 58.0);
         }
         Mix_SetMusicPosition(23.0);
         midi::music_stop();
@@ -785,7 +786,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         else if (strcmp(scoreTest,"settings-write")==0)
         {
             check("a new profile enables the resume countdown by default", options::Options.ResumeCountdown.V);
-            check("new profiles select GeneralUser GS at half volume", options::Options.MusicBank.V == 1 && options::Options.MusicVolume.V == 64);
+            check("new profiles select GeneralUser GS at volume 50", options::Options.MusicBank.V == 1 && options::Options.MusicVolume.V == 50);
             inputChecks::tap(SDLK_F3);
             inputChecks::tap(SDLK_ESCAPE);
             auto menuFrame = [&]() { capture("",drawUi,false); };
