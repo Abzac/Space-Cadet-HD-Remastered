@@ -51,7 +51,11 @@ void TKickback::Collision(TBall* ball, vector2* nextPosition, vector2* direction
 			Timer = timer::set(TimerTime, this, TimerExpired);
 		}
 		if (DefaultCollision(ball, nextPosition, direction))
+		{
+			// A resting ball can enter slowly and still receive the full spring kick.
+			options::Rumble(options::Pulse::Kickback,1.f);
 			KickActiveFlag = 0;
+		}
 	}
 }
 

@@ -213,8 +213,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             UsingSdlHint background(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
             inputChecks::VirtualPad pad(0x054c,0x0ce6,"Virtual event-feedback pad");
             if (!pad.controller) { check("event feedback fixture",false); fclose(report); return false; }
-            check("new profiles default to 70 percent with space effect vibration enabled",
-                  options::Options.RumbleStrength.V==70 && options::Options.EventVibration);
+            check("new profiles default to 50 percent with space effect vibration enabled",
+                  options::Options.RumbleStrength.V==50 && options::Options.EventVibration);
             auto trace = [&]() {
                 const auto start = SDL_GetTicks64();
                 std::vector<std::pair<Uint16,Uint16>> frames;
@@ -225,12 +225,17 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 return frames;
             };
             auto hasDynamics = [](const std::vector<std::pair<Uint16,Uint16>>& frames) {
-                unsigned changes = 0, peak = 0;
+                unsigned changes = 0, peak = 0, taps = 0, run = 0, longest = 0;
                 for (size_t i=1;i<frames.size();++i) {
                     if (frames[i]!=frames[i-1]) ++changes;
+                    if (frames[i].first || frames[i].second) {
+                        if (!run++) ++taps;
+                        longest=std::max(longest,run);
+                    } else run=0;
                     peak=std::max<unsigned>(peak,std::max(frames[i].first,frames[i].second));
                 }
-                return changes>=5 && peak>=12000 && peak<=45875 && frames.back().first==0 && frames.back().second==0;
+                return changes>=4 && taps>=2 && longest<=3 && peak>=6500 && peak<=20644 &&
+                       frames.back().first==0 && frames.back().second==0;
             };
             auto opening=trace();
             check("cold-start fanfare drives the only pad before a press and ends in silence",hasDynamics(opening));
@@ -246,11 +251,27 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             check("an original scoring cue drives both motors with audio muted",hasDynamics(bonus) &&
                   std::any_of(bonus.begin(),bonus.end(),[](std::pair<Uint16,Uint16> f){return f.first && f.second && f.first!=f.second;}));
             options::StopRumble();
+            // A second cue during an audible attack must neither truncate the first tap
+            // nor stretch it. Its next separated note still lands on the original beat.
+            const CabinetHaptics::Envelope first{{.9f,.2f},{.9f,.2f},{.6f,.1f}};
+            const CabinetHaptics::Envelope next{{.1f,1.f},{.1f,1.f},{.1f,.6f},{},{},{},{},{.1f,.9f}};
+            CabinetHaptics::Play(first,CabinetHaptics::Role::Event);
+            CabinetHaptics::Update(SDL_GetTicks64());
+            CabinetHaptics::Play(next,CabinetHaptics::Role::Event);
+            const auto time=SDL_GetTicks64();
+            CabinetHaptics::Update(time+32);
+            const bool firstIntact=pad.low>pad.high && pad.low>10000;
+            CabinetHaptics::Update(time+107);
+            const bool gap=!pad.low && !pad.high;
+            CabinetHaptics::Update(time+225);
+            check("overlapping cues finish one tap, leave a gap, and preserve the later note on time",
+                  firstIntact && gap && pad.high>10000 && pad.low<2000);
+            options::StopRumble();
             mission->Play(nullptr,"verify simultaneous contact");
             options::Rumble(options::Pulse::Tilt,1);
             const auto heavy=pad.low, light=pad.high;
             CabinetHaptics::Update(SDL_GetTicks64()+32);
-            check("a physical tilt takes priority over a simultaneous space cue",heavy>40000 && pad.low==heavy && pad.high==light);
+            check("a physical tilt takes priority over a simultaneous space cue",heavy>=32766 && pad.low==heavy && pad.high==light);
             options::StopRumble();
             int pulses=pad.pulses;
             loader::play_sound(table->FlipperL->HardHitSoundId,table->FlipperL,"verify physical sample");
@@ -265,7 +286,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             mission->Play(nullptr,"verify silent pad");
             trace();
             check("the master slider also silences space cues",pulses==pad.pulses);
-            options::Options.RumbleStrength=70;
+            options::Options.RumbleStrength=50;
             pb::mode_change(GameModes::GameOver); // The last drain changes mode before the fanfare fires.
             table->Message(MessageCode::GameOver,0.f);
             auto ending=trace();
@@ -368,8 +389,58 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         menuFrame();
         freshBall();
         options::Options.RumbleStrength=50;
-        pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,true);
-        pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,false);
+        for (auto button : {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER}) {
+            options::StopRumble();
+            const auto prior=pad.pulses;
+            pad.button(button,true);
+            const auto clickLow=pad.low;
+            check("each shoulder clicks immediately on a free flipper stroke at 50 percent",
+                  pad.pulses==prior+1 && pad.high==32767 && pad.low<20000);
+            auto bat=(button==SDL_CONTROLLER_BUTTON_LEFTSHOULDER ? table->FlipperL : table->FlipperR);
+            bat->Message(MessageCode::TFlipperExtend,0.f);
+            check("holding the raised control does not retrigger its click",pad.pulses==prior+1);
+            auto edge=bat->FlipperEdge;
+            edge->NextBallPosition=edge->T1;
+            edge->CollisionDirection=edge->LineA.PerpendicularC;
+            ball->Direction={-edge->CollisionDirection.X,-edge->CollisionDirection.Y,0};
+            ball->Speed=22.f;
+            edge->EdgeCollision(ball,0);
+            check("a real ball contact on the moving rubber overrides the click with a heavier knock",
+                  pad.pulses==prior+2 && pad.low>clickLow && pad.low>pad.high);
+            pad.button(button,false);
+            freshBall();
+        }
+        options::Options.EventVibration=false;
+        for (int lane=0; lane<2; ++lane) {
+            freshBall();
+            auto kick=static_cast<TKickback*>(table->find_component(lane ? "a_kick2" : "a_kick1"));
+            for (auto active:table->BallList) active->Disable();
+            ball=table->AddBall({lane ? -5.85f : 7.f,7.f});
+            ball->Direction={0,1,0};
+            ball->Speed=8;
+            table->MultiballCount=1;
+            bool fired=false;
+            for (int frame=0; frame<420 && ball->ActiveFlag && !fired; ++frame) {
+                const bool armed=kick->KickActiveFlag!=0;
+                step(1);
+                if (armed && !kick->KickActiveFlag) fired=pad.high==32767 && pad.low>27000 && pad.low<28000;
+            }
+            check(lane ? "second outlane spring kicks on ejection" : "first outlane spring kicks on ejection",fired);
+        }
+        freshBall();
+        for (const char* saveLight : {"lite199","lite200"})
+            table->find_component(saveLight)->Message(MessageCode::TLightResetAndTurnOff,0);
+        ball=table->BallList.front();
+        auto drain=static_cast<TDrain*>(table->find_component("drain"));
+        const int remaining=table->BallCount;
+        drain->Collision(ball,nullptr,nullptr,0,nullptr);
+        check("losing a ball before game over gives a separate heavy drop even with space vibration off",
+              table->BallCount==remaining-1 && table->BallCount>0 && pad.low>30000 && pad.high<11000);
+        options::Options.EventVibration=true;
+        freshBall();
+        ball=table->BallList.front();
+        options::StopRumble();
+        const int earlier=pad.pulses;
         auto hit=[&](TCollisionComponent* part, float speed) {
             vector2 point{3,5}, normal{1,0};
             ball->Speed=speed;
@@ -381,24 +452,24 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         fprintf(report, "Virtual motor capability %d, amount %d, mode %d, live %d, pulse %d (%u/%u).\n",
                 SDL_GameControllerHasRumble(pad.controller), options::Options.RumbleStrength.V,
                 int(pb::game_mode), winmain::CanAdvanceGame(), pad.pulses, pad.low, pad.high);
-        check("bumper hit reaches the virtual motors",pad.pulses==1 && pad.high>pad.low);
+        check("bumper hit reaches the virtual motors",pad.pulses==earlier+1 && pad.high>pad.low);
         const auto hardPulse=pad.high;
         options::StopRumble();
         hit(secondBumper,9.f);
-        check("softer contact scales the bumper pulse",pad.pulses==2 && pad.high<hardPulse && pad.high>0);
+        check("softer contact scales the bumper pulse",pad.pulses==earlier+2 && pad.high<hardPulse && pad.high>0);
         options::StopRumble();
         hit(sling,18.f);
-        check("slingshot has a distinct low-frequency kick",pad.pulses==3 && pad.low>pad.high);
+        check("slingshot has a distinct low-frequency kick",pad.pulses==earlier+3 && pad.low>pad.high);
         options::StopRumble();
         hit(bumper,.05f);
-        check("feather contact stays quiet",pad.pulses==3);
+        check("feather contact stays quiet",pad.pulses==earlier+3);
         spring->SetAnalogPull(.65f);
         spring->ReleaseAnalog();
-        check("manual plunger release gives one small click",pad.pulses==4 && pad.high>pad.low && pad.high<hardPulse);
+        check("manual plunger release gives one small click",pad.pulses==earlier+4 && pad.high>pad.low && pad.high<hardPulse);
         options::StopRumble();
         options::Options.RumbleStrength=0;
         hit(bumper,24);
-        check("zero vibration silences the motors",pad.pulses==4);
+        check("zero vibration silences the motors",pad.pulses==earlier+4);
 
         options::Options.RumbleStrength=100;
         options::Options.ContactAudio=false;

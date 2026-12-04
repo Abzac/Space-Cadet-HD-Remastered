@@ -126,7 +126,8 @@ void TFlipperEdge::EdgeCollision(TBall* ball, float distance)
 	const float before=maths::DotProduct(ball->Direction,CollisionDirection)*ball->Speed;
 	const auto rubberHit=[&] {
 		const float after=maths::DotProduct(ball->Direction,CollisionDirection)*ball->Speed;
-		TableContact::Impact(SurfaceAudio::Material::Rubber,*ball,CollisionComponent,(after-before)*.57f);
+		const auto pulse = FlipperFlag == MessageCode::TFlipperExtend ? options::Pulse::FlipperStrike : options::Pulse::Rubber;
+		TableContact::Impact(SurfaceAudio::Material::Rubber,*ball,CollisionComponent,(after-before)*.57f,false,pulse);
 	};
 	if (FlipperFlag == MessageCode::TFlipperNull)
 	{

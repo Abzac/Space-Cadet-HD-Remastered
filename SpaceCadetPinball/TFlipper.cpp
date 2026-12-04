@@ -78,6 +78,8 @@ int TFlipper::Message(MessageCode code, float value)
 	case MessageCode::GameOver:
 		if (code == MessageCode::TFlipperExtend)
 		{
+			if (FlipperEdge->FlipperFlag != code && FlipperEdge->CurrentAngle != FlipperEdge->AngleMax)
+				options::Rumble(options::Pulse::FlipperClick,1.f);
 			control::handler(MessageCode::TFlipperExtend, this);
 			loader::play_sound(HardHitSoundId, this, "TFlipper1");
 		}
@@ -246,7 +248,7 @@ bool TFlipper::TryTipSave(TBall& ball, float deltaAngle)
 	const float before=maths::DotProduct(ball.Direction,normal)*ball.Speed;
 	maths::basic_collision(&ball, &position, &normal, bat.Elasticity, bat.Smoothness, -1.f, boost, surfaceSpeed, .22f);
 	const float after=maths::DotProduct(ball.Direction,normal)*ball.Speed;
-	TableContact::Impact(SurfaceAudio::Material::Rubber,ball,this,(after-before)*.57f);
+	TableContact::Impact(SurfaceAudio::Material::Rubber,ball,this,(after-before)*.57f,false,options::Pulse::FlipperStrike);
 	ball.HadFlipperOpportunity = true;
 	return true;
 }

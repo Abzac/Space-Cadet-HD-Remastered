@@ -174,7 +174,7 @@ optionsStruct options::Options
 	{"Cabinet lamp wear", 85},
 	{"Cabinet contact audio", true},
 	{"Cabinet room reverb", false},
-	{"Controller vibration", 70},
+	{"Controller vibration", 50},
 	{"Event vibration", true},
 	{"Window width", 0},
 	{"Window height", 0},
@@ -593,14 +593,15 @@ static bool canRumble(SDL_GameController* pad)
 	return true;
 }
 
-void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare)
+void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare, Uint32 duration)
 {
 	// An attached pad can play the opening before the first button press.
 	// With several pads, wait until the player has selected one by using it.
 	if (feedbackDevice < 0 && fanfare && !keyboardPlaying && controllers.size() == 1)
 		feedbackDevice = controllers.begin()->first;
 	const auto pad = controllers.find(feedbackDevice);
-	if (pad == controllers.end() || now < rumbleUntil) return;
+	// Leave a short quiet edge after each physical click before music can take over.
+	if (pad == controllers.end() || (rumbleUntil && now < rumbleUntil + 40)) return;
 	if (low <= 0 && high <= 0) {
 		if (cueDriving) SDL_GameControllerRumble(pad->second,0,0,0);
 		cueDriving = false;
@@ -608,7 +609,7 @@ void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare)
 	}
 	if (!canRumble(pad->second)) return;
 	const float strength = 65535.f * Options.RumbleStrength.V / 100.f;
-	cueDriving = SDL_GameControllerRumble(pad->second,Uint16(low*strength),Uint16(high*strength),80) == 0;
+	cueDriving = SDL_GameControllerRumble(pad->second,Uint16(low*strength),Uint16(high*strength),duration) == 0;
 }
 
 void options::Rumble(Pulse type, float strength)
@@ -622,23 +623,27 @@ void options::Rumble(Pulse type, float strength)
 	struct Response { float low, high; Uint32 milliseconds; int priority; };
 	Response hit;
 	switch (type) {
-	case Pulse::Surface:   hit={.70f,.57f, 64,1}; break;
-	case Pulse::Rail:      hit={.64f,.96f, 72,1}; break;
-	case Pulse::Post:      hit={.55f,.84f, 67,1}; break;
-	case Pulse::Rubber:    hit={.86f,.42f, 83,1}; break;
-	case Pulse::Bumper:    hit={.88f,1.f, 112,2}; break;
-	case Pulse::Slingshot: hit={1.f,.68f, 145,2}; break;
-	case Pulse::Plunger:   hit={.56f,.90f, 76,2}; break;
-	case Pulse::Launch:    hit={1.f,.90f, 158,3}; break;
-	case Pulse::Nudge:     hit={1.f,.46f, 125,2}; break;
-	case Pulse::Tilt:      hit={1.f,.73f, 310,4}; break;
+	case Pulse::Surface:       hit={.76f,.72f, 60,1}; break;
+	case Pulse::Rail:          hit={.70f,1.f,  65,1}; break;
+	case Pulse::Post:          hit={.62f,.96f, 62,1}; break;
+	case Pulse::Rubber:        hit={.91f,.52f, 74,1}; break;
+	case Pulse::FlipperClick:  hit={.52f,1.f,  54,3}; break;
+	case Pulse::FlipperStrike: hit={1.f,.82f,  94,4}; break;
+	case Pulse::Bumper:        hit={.92f,1.f, 104,2}; break;
+	case Pulse::Slingshot:     hit={1.f,.77f, 120,2}; break;
+	case Pulse::Plunger:       hit={.64f,.98f, 68,2}; break;
+	case Pulse::Launch:        hit={1.f,.98f, 132,4}; break;
+	case Pulse::Kickback:      hit={.84f,1.f, 102,4}; break;
+	case Pulse::Drain:         hit={.95f,.32f,190,5}; break;
+	case Pulse::Nudge:         hit={1.f,.58f, 112,3}; break;
+	case Pulse::Tilt:          hit={1.f,.76f, 355,6}; break;
 	default: return;
 	}
 
 	// Short, low-amplitude bursts hardly spin up a motor. Keep a distinct onset
 	// at lighter impacts, while the user's slider still reaches complete silence.
 	const float weight = std::sqrt(Clamp(strength,0.f,1.f));
-	const float level = (.34f + .66f*weight) * Options.RumbleStrength.V / 100.f;
+	const float level = (.43f + .57f*weight) * Options.RumbleStrength.V / 100.f;
 	const Uint64 now = SDL_GetTicks64();
 	if (now < rumbleUntil) {
 		if (hit.priority < rumblePriority) return;

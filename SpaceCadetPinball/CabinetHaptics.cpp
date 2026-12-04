@@ -12,10 +12,42 @@ struct Voice
 {
 	const Envelope* clip = nullptr;
 	Uint64 start = 0;
+	Uint64 allowFrom = 0;
+	bool fanfare = false;
 };
-// Reserve a voice for the table fanfare even when other cues overlap.
-Voice fanfare, events[2];
-Uint64 nextUpdate = 0;
+Voice voice, playingTap;
+Uint64 nextUpdate = 0, tapEnd = 0;
+
+bool hasSignal(Frame f) { return f.low > 0 || f.high > 0; }
+
+// Keep a maximum of three slices of each attack at its original time. A steady
+// note cannot keep re-triggering; a fresh rise in either band can start a new tap.
+void keepAttacks(Envelope& frames)
+{
+	Frame floor{}, previous{};
+	int age = 6;
+	bool fromRest = true;
+	for (auto& f : frames) {
+		const Frame input = f;
+		const auto rises = [](float current, float valley, float prior) {
+			return current >= .11f && current > prior && current-valley > .10f+.16f*valley;
+		};
+		const float level = std::max(input.low,input.high);
+		if (level < .06f) fromRest = true;
+		if (age >= 6 && ((fromRest && level >= .12f) ||
+		    rises(input.low,floor.low,previous.low) || rises(input.high,floor.high,previous.high))) {
+			fromRest = false;
+			age = 0;
+			floor = input;
+		}
+		if (age >= 3) f = {};
+		else if (age == 2) { f.low *= .52f; f.high *= .52f; }
+		floor.low = std::min(input.low,floor.low+.026f);
+		floor.high = std::min(input.high,floor.high+.026f);
+		previous = input;
+		++age;
+	}
+}
 
 bool enabled()
 {
@@ -74,14 +106,14 @@ Envelope FromWave(const char* path)
 		const auto drive = [peak](float v) { return std::pow(std::max(0.f,v-.009f)/peak, .74f); };
 		f = {drive(f.low), drive(f.high)};
 	}
+	keepAttacks(result);
 	return result;
 }
 
 void Clear()
 {
-	fanfare = {};
-	for (auto& event : events) event = {};
-	nextUpdate = 0;
+	voice = playingTap = {};
+	nextUpdate = tapEnd = 0;
 }
 
 void Play(const Envelope& clip, Role role)
@@ -90,26 +122,18 @@ void Play(const Envelope& clip, Role role)
 	// Some original data sets reference SOUND2.WAV for game over but omit the file.
 	// Use a short descending cadence only when that final cue has no recording.
 	static const Envelope lossCadence{
-		{.55f,.80f},{.70f,.85f},{.60f,.53f},{.35f,.22f},{.12f,0},
-		{0,0},{0,0},{0,0},
-		{.88f,.54f},{1,.57f},{.96f,.45f},{.90f,.33f},{.81f,.23f},
-		{.70f,.14f},{.58f,.08f},{.46f,.04f},{.34f,0},{.22f,0},{.10f,0}
+		{.63f,.85f},{.70f,.63f},{.38f,.26f},{0,0},{0,0},{0,0},
+		{1.f,.55f},{.79f,.28f},{.43f,.09f}
 	};
 	const Envelope& envelope = clip.empty() && role == Role::Ending ? lossCadence : clip;
 	if (envelope.empty()) return;
 	const auto now = SDL_GetTicks64();
-	if (role != Role::Event) {
-		Clear();
-		fanfare = {&envelope, now};
-	} else {
-		// Prefer a free slot, then the oldest cue. Re-triggering a sound restarts its envelope.
-		Voice* target = &events[0];
-		for (auto& event : events) {
-			if (event.clip == &clip) { target = &event; break; }
-			if (!event.clip || (target->clip && event.start < target->start)) target = &event;
-		}
-		*target = {&clip, now};
-	}
+	const bool fanfare = role != Role::Event;
+	if (!fanfare && voice.fanfare && now-voice.start < voice.clip->size()*frameMs) return;
+	// Follow one cue at a time. If a new event lands in the gap after a tap,
+	// skip just that attack; any later notes still play at their original time.
+	if (fanfare) { playingTap = {}; tapEnd = 0; }
+	voice = {&envelope, now, tapEnd ? tapEnd + 64 : now, fanfare};
 	nextUpdate = 0;
 }
 
@@ -118,24 +142,40 @@ void Update(Uint64 now)
 	if (nextUpdate && now < nextUpdate) return;
 	if (!enabled()) {
 		Clear();
-		options::SetCueMotors(0,0,now,false);
+		options::SetCueMotors(0,0,now,false,0);
 		return;
 	}
-	Frame mix{};
+	Frame output{};
 	Uint64 delay = frameMs;
-	const auto sample = [&](Voice& voice, float gain) {
-		if (!voice.clip) return;
-		const Uint64 elapsed = now >= voice.start ? now-voice.start : 0;
-		const auto index = elapsed/frameMs;
-		if (index >= voice.clip->size()) { voice = {}; return; }
-		const auto& frame = (*voice.clip)[size_t(index)];
-		mix.low = std::max(mix.low, frame.low*gain);
-		mix.high = std::max(mix.high, frame.high*gain);
-		delay = std::min(delay, frameMs - elapsed%frameMs);
-	};
-	sample(fanfare,1.f);
-	for (auto& event : events) sample(event, fanfare.clip ? .42f : .72f);
-	options::SetCueMotors(mix.low, mix.high, now, fanfare.clip != nullptr);
+	// Finish the tap already under the player's fingers. The next cue can replace
+	// the rest of the phrase, but cannot splice a new note into this short pulse.
+	auto& source = now < tapEnd ? playingTap : voice;
+	if (source.clip) {
+		const Uint64 elapsed = now >= source.start ? now-source.start : 0;
+		const size_t index = size_t(elapsed/frameMs);
+		const auto& clip = *source.clip;
+		if (index >= clip.size()) source = {};
+		else {
+			delay -= elapsed%frameMs;
+			if (hasSignal(clip[index])) {
+				size_t attack = index;
+				while (attack > 0 && hasSignal(clip[attack-1])) --attack;
+				if (source.start + attack*frameMs >= source.allowFrom) {
+					const float gain = source.fanfare ? .63f : .48f;
+					output = {clip[index].low*gain, clip[index].high*gain};
+					if (now >= tapEnd) {
+						size_t end = index+1;
+						while (end < clip.size() && hasSignal(clip[end])) ++end;
+						tapEnd = source.start + end*frameMs;
+						playingTap = source;
+					}
+				}
+			}
+		}
+	}
+	// Even if the next render frame is delayed, the motor stops at the end of the tap.
+	const Uint32 duration = now < tapEnd ? Uint32(std::min<Uint64>(80, tapEnd-now)) : 0;
+	options::SetCueMotors(output.low, output.high, now, source.fanfare, duration);
 	nextUpdate = now + delay;
 }
 }
