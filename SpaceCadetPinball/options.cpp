@@ -428,7 +428,10 @@ std::string bindingFeedback;
 std::map<SDL_JoystickID, SDL_GameController*> controllers;
 std::map<std::pair<SDL_JoystickID, int>, bool> triggers;
 SDL_JoystickID navigationDevice = -1, feedbackDevice = -1;
-Uint64 rumbleUntil = 0;
+Uint64 rumbleUntil = 0, rumbleStarted = 0;
+int rumblePriority = 0;
+options::Pulse lastPulse = options::Pulse::Surface;
+float rumbleLevel = 0.f;
 bool waitForNavRelease = false, virtualPadsOnly = false;
 
 struct HeldInput
@@ -508,6 +511,20 @@ SDL_GameController* CabinetNavigationController()
 	return it->second;
 }
 
+void options::WaitForControllerRelease()
+{
+	waitForNavRelease = true;
+}
+
+std::string options::NewGamePrompt(const char* keyboardPrompt)
+{
+	const auto pad = controllers.find(feedbackDevice);
+	if (pad == controllers.end()) return keyboardPrompt;
+	const auto type = SDL_GameControllerGetType(pad->second);
+	const bool cross = type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5;
+	return std::string(cross ? "×  " : "A  ") + cabinetLocale::label(Ui::Play);
+}
+
 void options::ConfigureControllers(bool virtualOnly)
 {
 	virtualPadsOnly = virtualOnly;
@@ -558,21 +575,55 @@ void options::Rumble(Pulse type, float strength)
 {
 	const auto pad = controllers.find(feedbackDevice);
 	if (pad == controllers.end() || Options.RumbleStrength.V <= 0 || !winmain::CanAdvanceGame() ||
-	    winmain::DemoActive || pb::game_mode != GameModes::InGame || !SDL_GameControllerHasRumble(pad->second)) return;
+	    winmain::DemoActive || pb::game_mode != GameModes::InGame) return;
 
-	const Uint64 now = SDL_GetTicks64();
-	if (now < rumbleUntil || strength <= .035f) return;
-	const float level = Clamp(strength, 0.f, 1.f) * Options.RumbleStrength.V * (65535.f / 100.f);
-	float low, high;
-	Uint32 duration;
+	if (strength <= .035f) return;
+	if (!SDL_GameControllerHasRumble(pad->second)) {
+		// SDL2 exposes Bluetooth PlayStation motors only in extended report mode.
+		// Request it on the first real effect; respect an explicit driver override.
+		const auto type = SDL_GameControllerGetType(pad->second);
+		const char* hint = type == SDL_CONTROLLER_TYPE_PS5 ? SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE :
+		                   type == SDL_CONTROLLER_TYPE_PS4 ? SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE : nullptr;
+		if (virtualPadsOnly || !hint || SDL_GetHint(hint)) return;
+		SDL_SetHintWithPriority(hint,"1",SDL_HINT_DEFAULT);
+		if (!SDL_GameControllerHasRumble(pad->second)) return;
+	}
+	struct Response { float low, high; Uint32 milliseconds; int priority; };
+	Response hit;
 	switch (type) {
-	case Pulse::Bumper: low=.32f; high=.95f; duration=34; break;
-	case Pulse::Slingshot: low=.82f; high=.40f; duration=62; break;
-	case Pulse::Plunger: low=.18f; high=.70f; duration=24; break;
+	case Pulse::Surface:   hit={.70f,.57f, 64,1}; break;
+	case Pulse::Rail:      hit={.64f,.96f, 72,1}; break;
+	case Pulse::Post:      hit={.55f,.84f, 67,1}; break;
+	case Pulse::Rubber:    hit={.86f,.42f, 83,1}; break;
+	case Pulse::Bumper:    hit={.88f,1.f, 112,2}; break;
+	case Pulse::Slingshot: hit={1.f,.68f, 145,2}; break;
+	case Pulse::Plunger:   hit={.56f,.90f, 76,2}; break;
+	case Pulse::Launch:    hit={1.f,.90f, 158,3}; break;
+	case Pulse::Nudge:     hit={1.f,.46f, 125,2}; break;
+	case Pulse::Tilt:      hit={1.f,.73f, 310,4}; break;
 	default: return;
 	}
-	if (SDL_GameControllerRumble(pad->second, Uint16(level*low), Uint16(level*high), duration) == 0)
+
+	// Short, low-amplitude bursts hardly spin up a motor. Keep a distinct onset
+	// at lighter impacts, while the user's slider still reaches complete silence.
+	const float weight = std::sqrt(Clamp(strength,0.f,1.f));
+	const float level = (.34f + .66f*weight) * Options.RumbleStrength.V / 100.f;
+	const Uint64 now = SDL_GetTicks64();
+	if (now < rumbleUntil) {
+		if (hit.priority < rumblePriority) return;
+		if (hit.priority == rumblePriority) {
+			if (now-rumbleStarted < 32) return;
+			if (type == lastPulse && level < rumbleLevel*1.12f) return;
+		}
+	}
+	const auto duration = Uint32(hit.milliseconds * (.78f + .22f*weight));
+	if (SDL_GameControllerRumble(pad->second, Uint16(65535.f*level*hit.low), Uint16(65535.f*level*hit.high), duration) == 0) {
+		rumbleStarted = now;
 		rumbleUntil = now + duration;
+		rumbleLevel = level;
+		rumblePriority = hit.priority;
+		lastPulse = type;
+	}
 }
 
 void options::ControllerRemoved(SDL_JoystickID id)

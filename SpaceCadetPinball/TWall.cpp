@@ -31,11 +31,9 @@ int TWall::Message(MessageCode code, float value)
 
 void TWall::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
-	float impactSpeed = 0.f;
-	if (DefaultCollision(ball,nextPosition,direction,&impactSpeed))
+	const bool sling = GroupName && (!strcmp(GroupName,"v_rebo1") || !strcmp(GroupName,"v_rebo2"));
+	if (DefaultCollision(ball,nextPosition,direction,sling ? options::Pulse::Slingshot : options::Pulse::Surface))
 	{
-		if (GroupName && (!strcmp(GroupName,"v_rebo1") || !strcmp(GroupName,"v_rebo2")))
-			options::Rumble(options::Pulse::Slingshot, impactSpeed / 18.f);
 		if (ListBitmap)
 		{
 			SpriteSet(0);

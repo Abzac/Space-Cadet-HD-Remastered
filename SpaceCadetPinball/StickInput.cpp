@@ -46,7 +46,10 @@ void StickInput::Axis(SDL_JoystickID device, int axis, int value, bool gameplay)
 		else if (pulling==device || (pulling==-1 && pad.pullReady && value>=pullThreshold))
 		{
 			float amount=float(value-releaseThreshold)/(32767-releaseThreshold);
-			if (table->Plunger->SetAnalogPull(amount)) pulling=device;
+			if (table->Plunger->SetAnalogPull(amount)) {
+				pulling=device;
+				options::ControllerUsed(device);
+			}
 		}
 		return;
 	}

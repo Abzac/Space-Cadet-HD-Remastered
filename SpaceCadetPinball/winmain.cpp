@@ -768,9 +768,9 @@ int winmain::event_handler(const SDL_Event* event)
 			StickInput::Remove(device);
 			return 1;
 		}
+		if (has_focus && std::abs(int(event->caxis.value)) > 17000) options::ControllerUsed(device);
 		StickInput::Axis(device,event->caxis.axis,event->caxis.value,has_focus && !single_step && !CabinetMenuOpen() &&
 			!options::WaitingForInput() && !DemoActive && !ImIO->WantTextInput);
-		if (std::abs(int(event->caxis.value)) > 17000) options::ControllerUsed(device);
 		if (options::TriggerChanged(device, event->caxis.axis, event->caxis.value, down))
 			input = {InputTypes::ControllerTrigger, event->caxis.axis};
 		break;
@@ -820,12 +820,23 @@ int winmain::event_handler(const SDL_Event* event)
 		GameMenu::Help();
 		return 1;
 	}
-	if (event->type == SDL_KEYDOWN && event->key.keysym.sym == SDLK_SPACE && !uiWantsInput &&
-	    !CabinetMenuOpen() && !single_step && pb::MainTable &&
-	    (pb::game_mode == GameModes::GameOver || pb::MainTable->LightShowTimer))
+	const bool padConfirm = down && input == GameInput{InputTypes::GameController, SDL_CONTROLLER_BUTTON_A};
+	const bool startKey = down && input == GameInput{InputTypes::Keyboard, SDLK_SPACE};
+	if ((startKey || padConfirm) && !uiWantsInput && !CabinetMenuOpen() && !single_step && pb::MainTable &&
+	    (pb::game_mode == GameModes::GameOver || pb::MainTable->LightShowTimer ||
+	     (padConfirm && pb::MainTable->EndGameTimeoutTimer)))
 	{
+		// If the last ball just drained, settle its score before accepting a new game.
+		if (pb::MainTable->EndGameTimeoutTimer) {
+			timer::kill(pb::MainTable->EndGameTimeoutTimer);
+			TPinballTable::EndGame_timeout(0, pb::MainTable);
+		}
+		if (high_score::pending()) {
+			if (padConfirm) options::WaitForControllerRelease();
+			return 1;
+		}
 		new_game();
-		// Holding the Space that starts play can also draw the bound plunger.
+		// A held start button can draw the plunger if it still owns that binding.
 		const auto bindings=options::MapGameInput(input);
 		if (bindings.size()==1 && bindings.front()==GameBindings::Plunger)
 			options::RouteInput(input,device,true,true);

@@ -302,6 +302,7 @@ void TPinballTable::tilt(float time)
 		}
 		LightGroup->Message(MessageCode::TLightTurnOffTimed, 0);
 		TiltLockFlag = 1;
+		options::Rumble(options::Pulse::Tilt,1.f);
 		control::table_control_handler(MessageCode::SetTiltLock);
 	}
 }

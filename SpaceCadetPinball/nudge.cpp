@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "nudge.h"
+#include "options.h"
 
 
 #include "pb.h"
@@ -29,11 +30,11 @@ void nudge::reset()
 
 bool nudge::allow_nudge()
 {
-	if (!pb::FairMode)
-		return true;
-	if (pb::time_ticks < nextFairNudgeTick)
-		return false;
-	nextFairNudgeTick = pb::time_ticks + 1250;
+	if (pb::FairMode) {
+		if (pb::time_ticks < nextFairNudgeTick) return false;
+		nextFairNudgeTick = pb::time_ticks + 1250;
+	}
+	options::Rumble(options::Pulse::Nudge, pb::FairMode ? .65f : .90f);
 	return true;
 }
 

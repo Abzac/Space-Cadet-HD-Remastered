@@ -133,10 +133,12 @@ public:
 	static void ConfigureControllers(bool virtualOnly);
 	static void ControllerAdded(int index);
 	static void ControllerRemoved(SDL_JoystickID id);
-	enum class Pulse { Bumper, Slingshot, Plunger };
+	enum class Pulse { Surface, Rail, Post, Rubber, Bumper, Slingshot, Plunger, Launch, Nudge, Tilt };
 	static void Rumble(Pulse type, float strength);
 	static void StopRumble();
 	static void ControllerUsed(SDL_JoystickID id);
+	static void WaitForControllerRelease();
+	static std::string NewGamePrompt(const char* keyboardPrompt);
 	static bool TriggerChanged(SDL_JoystickID id, int axis, int value, bool& down);
 	static void RouteInput(GameInput input, SDL_JoystickID device, bool down, bool allowGame);
 	static void ReleaseActiveInputs();

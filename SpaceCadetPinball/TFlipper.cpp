@@ -246,7 +246,7 @@ bool TFlipper::TryTipSave(TBall& ball, float deltaAngle)
 	const float before=maths::DotProduct(ball.Direction,normal)*ball.Speed;
 	maths::basic_collision(&ball, &position, &normal, bat.Elasticity, bat.Smoothness, -1.f, boost, surfaceSpeed, .22f);
 	const float after=maths::DotProduct(ball.Direction,normal)*ball.Speed;
-	SurfaceAudio::Impact(SurfaceAudio::Material::Rubber,ball,this,(after-before)*.57f);
+	TableContact::Impact(SurfaceAudio::Material::Rubber,ball,this,(after-before)*.57f);
 	ball.HadFlipperOpportunity = true;
 	return true;
 }

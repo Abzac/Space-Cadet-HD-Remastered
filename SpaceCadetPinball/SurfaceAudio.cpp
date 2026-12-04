@@ -125,13 +125,23 @@ void SurfaceAudio::PlungerLanding(TBall& ball, float normalSpeed)
 	Sound::PlaySound(clips[static_cast<size_t>(Material::Rail)],&ball,"Plunger landing",gain);
 }
 
-void SurfaceAudio::Impact(Material material,TBall& ball,const TCollisionComponent* part,float speed,bool layered)
+void TableContact::Impact(SurfaceAudio::Material material,TBall& ball,const TCollisionComponent* part,float speed,bool layered,options::Pulse pulse)
 {
-	if (!options::Options.ContactAudio || !part || !pb::MainTable || pb::MainTable->TiltLockFlag || speed<=.65f) return;
+	if (!part || !pb::MainTable || pb::MainTable->TiltLockFlag || speed<=.65f) return;
+	if (pulse==options::Pulse::Surface) {
+		switch (material) {
+		case Material::Rail: pulse=options::Pulse::Rail; break;
+		case Material::Post: pulse=options::Pulse::Post; break;
+		case Material::Rubber: pulse=options::Pulse::Rubber; break;
+		case Material::Board: break;
+		}
+	}
+	options::Rumble(pulse,speed/18.f);
+	if (!options::Options.ContactAudio) return;
 	const float dt=pb::time_now-ball.LastImpactSoundTime;
 	if (ball.LastImpactSoundPart && dt>=0.f && dt<(ball.LastImpactSoundPart==part?.055f:.014f)) return;
 	const size_t idx=static_cast<size_t>(material);
-	const float gain=ImpactGain(speed,layered);
+	const float gain=SurfaceAudio::ImpactGain(speed,layered);
 	if (Sound::PlaySound(clips[idx],&ball,"Surface impact",gain)) {
 		ball.LastImpactSoundTime=pb::time_now;
 		ball.LastImpactSoundPart=part;

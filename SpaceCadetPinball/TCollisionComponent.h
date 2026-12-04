@@ -26,7 +26,7 @@ public:
 	virtual void Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance,
 	                       TEdgeSegment* edge);
 	virtual int FieldEffect(TBall* ball, vector2* vecDst);
-	bool DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction, float* impactSpeed = nullptr);
+	bool DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction, options::Pulse firedPulse = options::Pulse::Surface);
 protected:
-	void PlayContact(TBall& ball, float speed, int nativeSound);
+	void PlayContact(TBall& ball, float speed, int nativeSound, options::Pulse pulse = options::Pulse::Surface);
 };

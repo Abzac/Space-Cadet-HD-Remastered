@@ -36,7 +36,7 @@ void TDrain::Collision(TBall* ball, vector2* nextPosition, vector2* direction, f
 	VisualPosNormX=location.X;
 	VisualPosNormY=location.Y;
 	EntrySpeed=edge && direction ? std::abs(maths::DotProduct(ball->Direction,*direction))*ball->Speed : ball->Speed;
-	if (edge) SurfaceAudio::Impact(SurfaceAudio::Material::Board,*ball,this,EntrySpeed,true);
+	if (edge) TableContact::Impact(SurfaceAudio::Material::Board,*ball,this,EntrySpeed,true);
 	ball->Disable();
 	--PinballTable->MultiballCount;
 	if (PinballTable->MultiballCount <= 0)

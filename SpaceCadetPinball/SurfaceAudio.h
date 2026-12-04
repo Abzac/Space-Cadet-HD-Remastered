@@ -1,4 +1,5 @@
 #pragma once
+#include "options.h"
 
 class TBall;
 class TCollisionComponent;
@@ -12,5 +13,10 @@ Mix_Chunk* BumperSound();
 Mix_Chunk* RailSound();
 float ImpactGain(float speed, bool layered);
 void PlungerLanding(TBall& ball, float normalSpeed);
-void Impact(Material material, TBall& ball, const TCollisionComponent* part, float speed, bool layered=false);
+}
+
+namespace TableContact
+{
+void Impact(SurfaceAudio::Material material, TBall& ball, const TCollisionComponent* part, float speed,
+            bool layered=false, options::Pulse pulse=options::Pulse::Surface);
 }

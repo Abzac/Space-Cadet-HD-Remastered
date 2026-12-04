@@ -18,6 +18,7 @@ CabinetText::CabinetText(const char* resource)
 std::string CabinetText::Render() const
 {
 	if (key==Msg::Max) return value;
+	if (key==Msg::STRING125) return options::NewGamePrompt(translations::GetTranslation(key));
 	std::string result=translations::GetTranslation(key);
 	if (key==Msg::STRING123 && result.find("%s")!=std::string::npos)
 	{

@@ -79,7 +79,8 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		if (arriving && ball->AwaitingPlungerStrike)
 			SurfaceAudio::PlungerLanding(*ball,rebound);
 		else if (!ball->AwaitingPlungerStrike) {
-			SurfaceAudio::Impact(SurfaceAudio::Material::Rail,*ball,this,boost*.25f,true);
+			TableContact::Impact(SurfaceAudio::Material::Rail,*ball,this,boost*.25f,true,
+			                     manualStrokeEndMs > 0.0 ? options::Pulse::Launch : options::Pulse::Rail);
 			if (manualStrokeEndMs >= 0.0) manualStrokeEndMs=0.0;
 		}
 	}
@@ -93,7 +94,8 @@ void TPlunger::ReleaseStroke(bool manual)
 	Threshold=0.f;
 	if (PullbackTimer_) timer::kill(PullbackTimer_);
 	PullbackTimer_=0;
-	if (manual && MaxPullback > 0.f) options::Rumble(options::Pulse::Plunger, Boost / MaxPullback);
+	if (manual && Boost > 0.f && MaxPullback > 0.f)
+		options::Rumble(options::Pulse::Plunger, std::max(.08f,Boost / MaxPullback));
 	loader::play_sound(SoundIndexP2,this,"TPlunger3");
 	SpriteSet(0);
 	manualStrokeEndMs=manual ? pb::time_ticks+double(pb::time_ticks_remainder)+1000.0*PullbackDelay : -1.0;

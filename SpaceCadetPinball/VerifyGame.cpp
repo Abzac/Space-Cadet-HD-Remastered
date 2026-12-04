@@ -231,6 +231,68 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         if (!pad.controller || !bumper || !secondBumper || !sling) {
             check("feedback fixtures loaded",false); fclose(report); return false;
         }
+        options::Options.RumbleStrength=0;
+        inputChecks::VirtualPad xbox(0x045e,0x02ea,"Virtual Xbox feedback pad");
+        auto tapPad=[](inputChecks::VirtualPad& p, SDL_GameControllerButton button) {
+            p.button(button,true); p.button(button,false);
+        };
+        auto menuFrame=[&]() { capture("",drawUi,false); };
+        if (!xbox.controller) { check("Xbox fixture",false); fclose(report); return false; }
+        for (auto p:{&xbox,&pad}) {
+            pb::mode_change(GameModes::GameOver);
+            table->CurScore=777;
+            tapPad(*p,SDL_CONTROLLER_BUTTON_A);
+            check(p==&pad ? "Cross starts a new game after Game Over" : "Xbox A starts a new game after Game Over",
+                  pb::game_mode==GameModes::InGame && table->CurScore==0 && !GameMenu::IsOpen());
+            const auto prompt=CabinetText(Msg::STRING125).Render();
+            check("new-game display names the active controller button",
+                  prompt.find(p==&pad ? "×" : "A")==0);
+            freshBall();
+        }
+        high_score::erase_records(pb::FairMode);
+        table->PlayerScores[0].ScoreStruct->Score=812345;
+        table->Message(MessageCode::GameOver,0.f);
+        pad.button(SDL_CONTROLLER_BUTTON_A,true);
+        menuFrame(); menuFrame();
+        pad.button(SDL_CONTROLLER_BUTTON_A,false);
+        menuFrame(); menuFrame();
+        check("confirm during the final drain preserves the pending record",
+              pb::game_mode==GameModes::GameOver && high_score::pending() && GameMenu::IsOpen());
+        auto confirmInMenu=[&]() {
+            pad.button(SDL_CONTROLLER_BUTTON_A,true); menuFrame();
+            pad.button(SDL_CONTROLLER_BUTTON_A,false); menuFrame(); menuFrame();
+        };
+        confirmInMenu();
+        check("Cross accepts the record name without a keyboard",!high_score::pending() && GameMenu::IsOpen());
+        confirmInMenu();
+        check("Cross plays again from the post-game scores",!GameMenu::IsOpen() && pb::game_mode==GameModes::InGame);
+        freshBall();
+        tapPad(pad,SDL_CONTROLLER_BUTTON_START);
+        menuFrame(); menuFrame();
+        auto panel=ImGui::FindWindowByName("##FlightMenu");
+        const auto settingsId=panel->GetID(cabinetLocale::label(Ui::Settings));
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,28500);
+        menuFrame(); menuFrame();
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0);
+        menuFrame();
+        check("left stick Down focuses Settings without nudging the paused table",
+              ImGui::GetCurrentContext()->NavId==settingsId && !nudge::nudged_up && winmain::single_step);
+        pad.button(SDL_CONTROLLER_BUTTON_A,true); menuFrame();
+        pad.button(SDL_CONTROLLER_BUTTON_A,false); menuFrame(); menuFrame();
+        const auto languageId=panel->GetID("##language");
+        check("Cross opens the focused Settings page",ImGui::GetCurrentContext()->NavId==languageId);
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,27000); menuFrame(); menuFrame();
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0); menuFrame();
+        const auto secondItem=ImGui::GetCurrentContext()->NavId;
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,-27000); menuFrame(); menuFrame();
+        pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0); menuFrame();
+        check("stick moves down and back up between settings",secondItem!=languageId &&
+              ImGui::GetCurrentContext()->NavId==languageId);
+        if (GameMenu::IsOpen()) tapPad(pad,SDL_CONTROLLER_BUTTON_B);
+        if (GameMenu::IsOpen()) tapPad(pad,SDL_CONTROLLER_BUTTON_B);
+        inputChecks::finishResumeCountdown();
+        menuFrame();
+        freshBall();
         options::Options.RumbleStrength=50;
         pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,true);
         pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,false);
@@ -264,6 +326,33 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         hit(bumper,24);
         check("zero vibration silences the motors",pad.pulses==4);
 
+        options::Options.RumbleStrength=100;
+        options::Options.ContactAudio=false;
+        Sound::Enable(false);
+        auto railPart=dynamic_cast<TWall*>(table->find_component(329));
+        if (!railPart) { check("rail fixture",false); fclose(report); return false; }
+        hit(railPart,16.f);
+        check("ordinary rail transmits feedback with sound and extra impacts off",pad.high>pad.low && pad.low>35000);
+        const auto beforeNudge=pad.pulses;
+        tapPad(pad,SDL_CONTROLLER_BUTTON_DPAD_UP);
+        check("an accepted nudge overrides an ordinary rail contact",pad.pulses==beforeNudge+1 && pad.low>57000 && pad.low>pad.high);
+        options::StopRumble();
+        freshBall();
+        options::StopRumble();
+        step(420);
+        const bool seated = ball->ActiveFlag && ball->AwaitingPlungerStrike && !ball->PendingPlungerLanding;
+        pad.axis(SDL_CONTROLLER_AXIS_RIGHTY,32767);
+        const float charge = spring->Boost;
+        pad.axis(SDL_CONTROLLER_AXIS_RIGHTY,0);
+        step(5);
+        fprintf(report,"Launch: seated %d, charge %.2f, speed %.2f, motors %u/%u.\n",
+                seated,charge,ball->Speed,pad.low,pad.high);
+        check("a fully charged right-stick launch hits the ball and drives the low motor at full power",
+              ball->Speed>10 && pad.low==65535 && pad.high>55000);
+        table->tilt(pb::time_now);
+        check("actual tilt overrides launch with a distinct warning",table->TiltLockFlag && pad.low==65535 && pad.high<51000);
+        options::StopRumble();
+        freshBall();
         options::Options.SoundStereo=true;
         options::Options.ContactAudio=true;
         Sound::SetReverb(true);

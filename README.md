@@ -65,17 +65,17 @@ Open the in-game menu with **Esc**. **F1** brings up a short guide at the table.
 | Action | Keyboard or mouse | Controller |
 | --- | --- | --- |
 | Flip left / right | Left: **Left Shift**, **Left Ctrl** or **Z**. Right: **Right Shift**, **Right Ctrl** or **.** (period). Mouse: left / right button | **LB / RB** on Xbox, **L1 / R1** on PlayStation |
-| Pull and release the plunger | Hold and release **Space**, **↓** or the middle mouse button | Hold and release **A / Cross**, or pull the **right stick** down and let it return |
+| Launch the ball | Hold **Space** or the **Down Arrow (↓)** to pull back the plunger, then release the key to launch. The middle mouse button works the same way. | Hold and release **A / Cross**, or pull the **right stick** down and let it return |
 | Nudge left / right / up | **X / → / ↑**, or the side mouse buttons for left and right | **D-pad** or **left stick** in that direction |
 | Open the menu or go back | **Esc** | **Menu / Options** |
 | Open in-game help | **F1** | Choose **Help** in the menu |
-| Start a new game | **F2**, or **Space** after game over | Can be bound in Controls |
+| Start a new game | **F2**, or **Space** after game over | **Cross** (PlayStation) or **A** (Xbox) after game over |
 | Pause or resume | **F3**, or **Space** to resume a manual pause with the menu closed | Can be bound in Controls |
 | Toggle fullscreen / cycle window sizes | **F4 / F7**. Double-clicking the backglass also toggles fullscreen. | Can be bound in Controls |
 | Toggle table sounds / music | **S** or **F5** for sounds, **M** or **F6** for music | Can be bound in Controls |
 | Rebind controls | **F8** or **Esc → Controls** | Choose **Controls** in the menu |
 
-Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controllers exposed by Steam Input use SDL's game-controller mappings. In **Controls**, choose keyboard binding **1**, **2** or **3** before selecting an action to edit that key independently. Select an action and press the physical key, mouse button, trigger or controller button you want. Left and right modifiers have separate bindings. On controllers with rumble, **Controller vibration** adjusts feedback from bumpers, slingshots and the plunger. Set the slider to zero for silent motors. The analog plunger remembers the deepest pull before release. Analog nudging and analog launching can be switched independently.
+Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controllers exposed by Steam Input use SDL's game-controller mappings. In **Controls**, choose keyboard binding **1**, **2** or **3** before selecting an action to edit that key independently. Select an action and press the physical key, mouse button, trigger or controller button you want. Left and right modifiers have separate bindings. In menus, use the left stick or D-pad to move the highlight and press **Cross / A** to confirm. **Controller vibration** adjusts feedback from rail and rubber impacts, posts, bumpers, slingshots, the spring release and launch, table nudges and tilt. Stronger hits give stronger feedback, including with table audio muted. Set the slider to zero for silent motors. The analog plunger remembers the deepest pull before release. Analog nudging and analog launching can be switched independently.
 
 ## Language support
 

@@ -244,6 +244,10 @@ namespace
 	}
 	void scores()
 	{
+		if (pb::game_mode == GameModes::GameOver) {
+			if (focusNext) { primaryFocus(); focusScoreTab=false; }
+			if (button(cabinetLocale::label(Ui::Play),true,-1,Icon::Play)) { play(); return; }
+		}
 		const float tabWidth = (ImGui::GetContentRegionAvail().x-ImGui::GetStyle().ItemSpacing.x)*.5f;
 		for (int i=0; i<2; ++i)
 		{
@@ -385,7 +389,9 @@ namespace
 		ImGui::SetNextItemWidth(-1);
 		const bool submitted = ImGui::InputText("##pilot",entry->Entry.Name,sizeof(entry->Entry.Name),
 			ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
-		if (button(cabinetLocale::label(Ui::SaveName),true) || submitted) endRecord(true);
+		const bool padSubmit = (ImGui::IsItemFocused() || ImGui::IsItemActive()) &&
+		                       ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown,false);
+		if (button(cabinetLocale::label(Ui::SaveName),true) || submitted || padSubmit) endRecord(true);
 	}
 }
 void GameMenu::SelectCabinetPaint(int preset)
@@ -544,7 +550,7 @@ void GameMenu::Draw()
 		ImGui::Spacing();
 		if (button(cabinetLocale::label(Ui::QuitGame),false,-1,Icon::Power)) go(Page::Quit);
 		if (change) hint(cabinetLocale::label(Ui::ModeChange));
-		else if (pb::game_mode==GameModes::GameOver) hint(cabinetLocale::label(Ui::NewGame));
+		else if (pb::game_mode==GameModes::GameOver) hint(options::NewGamePrompt(cabinetLocale::label(Ui::NewGame)).c_str());
 		cabinetMenuArt::starChart();
 	}
 	else

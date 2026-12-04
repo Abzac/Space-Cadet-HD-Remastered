@@ -93,6 +93,8 @@ struct ImGui_ImplSDL2_Data
     int             PendingMouseLeaveFrame;
     char*           ClipboardTextData;
     bool            MouseCanUseGlobalState;
+    ImGuiKey        StickDirection;
+    SDL_JoystickID  StickDevice;
 
     ImGui_ImplSDL2_Data()   { memset((void*)this, 0, sizeof(*this)); }
 };
@@ -489,6 +491,25 @@ static void ImGui_ImplSDL2_UpdateMouseCursor()
 
 extern SDL_GameController* CabinetNavigationController();
 
+// Feed the same four navigation keys for a physical D-pad and a digitalized stick.
+static ImGuiKey CabinetStickDirection(int x, int y, ImGuiKey held)
+{
+    const int ax = SDL_abs(x), ay = SDL_abs(y);
+    int heldPower = 0;
+    switch (held) {
+    case ImGuiKey_GamepadDpadLeft:  heldPower = -x; break;
+    case ImGuiKey_GamepadDpadRight: heldPower =  x; break;
+    case ImGuiKey_GamepadDpadUp:    heldPower = -y; break;
+    case ImGuiKey_GamepadDpadDown:  heldPower =  y; break;
+    default: break;
+    }
+    const int peak = SDL_max(ax, ay);
+    if (heldPower > 10000 && heldPower + 4000 >= peak) return held;
+    if (peak < 16500) return ImGuiKey_None;
+    if (ax > ay) return x < 0 ? ImGuiKey_GamepadDpadLeft : ImGuiKey_GamepadDpadRight;
+    return y < 0 ? ImGuiKey_GamepadDpadUp : ImGuiKey_GamepadDpadDown;
+}
+
 static void ImGui_ImplSDL2_UpdateGamepads()
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -497,9 +518,11 @@ static void ImGui_ImplSDL2_UpdateGamepads()
 
     // Get gamepad
     io.BackendFlags &= ~ImGuiBackendFlags_HasGamepad;
+    auto* bd = ImGui_ImplSDL2_GetBackendData();
     SDL_GameController* game_controller = CabinetNavigationController();
     if (!game_controller)
     {
+        bd->StickDirection = ImGuiKey_None;
         // Releases also matter while capturing a binding or unplugging a pad.
         for (int key = ImGuiKey_GamepadStart; key <= ImGuiKey_GamepadRStickDown; ++key)
             io.AddKeyEvent(static_cast<ImGuiKey>(key), false);
@@ -518,20 +541,24 @@ static void ImGui_ImplSDL2_UpdateGamepads()
     MAP_BUTTON(ImGuiKey_GamepadFaceRight,       SDL_CONTROLLER_BUTTON_B);              // Xbox B, PS Circle
     MAP_BUTTON(ImGuiKey_GamepadFaceUp,          SDL_CONTROLLER_BUTTON_Y);              // Xbox Y, PS Triangle
     MAP_BUTTON(ImGuiKey_GamepadFaceDown,        SDL_CONTROLLER_BUTTON_A);              // Xbox A, PS Cross
-    MAP_BUTTON(ImGuiKey_GamepadDpadLeft,        SDL_CONTROLLER_BUTTON_DPAD_LEFT);
-    MAP_BUTTON(ImGuiKey_GamepadDpadRight,       SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
-    MAP_BUTTON(ImGuiKey_GamepadDpadUp,          SDL_CONTROLLER_BUTTON_DPAD_UP);
-    MAP_BUTTON(ImGuiKey_GamepadDpadDown,        SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+    const auto id = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(game_controller));
+    bd->StickDirection = CabinetStickDirection(SDL_GameControllerGetAxis(game_controller, SDL_CONTROLLER_AXIS_LEFTX),
+                                               SDL_GameControllerGetAxis(game_controller, SDL_CONTROLLER_AXIS_LEFTY),
+                                               id == bd->StickDevice ? bd->StickDirection : ImGuiKey_None);
+    bd->StickDevice = id;
+    const auto navButton = [&](ImGuiKey key, SDL_GameControllerButton button) {
+        io.AddKeyEvent(key, bd->StickDirection == key || SDL_GameControllerGetButton(game_controller, button));
+    };
+    navButton(ImGuiKey_GamepadDpadLeft, SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+    navButton(ImGuiKey_GamepadDpadRight, SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+    navButton(ImGuiKey_GamepadDpadUp, SDL_CONTROLLER_BUTTON_DPAD_UP);
+    navButton(ImGuiKey_GamepadDpadDown, SDL_CONTROLLER_BUTTON_DPAD_DOWN);
     MAP_BUTTON(ImGuiKey_GamepadL1,              SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
     MAP_BUTTON(ImGuiKey_GamepadR1,              SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
     MAP_ANALOG(ImGuiKey_GamepadL2,              SDL_CONTROLLER_AXIS_TRIGGERLEFT,  0.0f, 32767);
     MAP_ANALOG(ImGuiKey_GamepadR2,              SDL_CONTROLLER_AXIS_TRIGGERRIGHT, 0.0f, 32767);
     MAP_BUTTON(ImGuiKey_GamepadL3,              SDL_CONTROLLER_BUTTON_LEFTSTICK);
     MAP_BUTTON(ImGuiKey_GamepadR3,              SDL_CONTROLLER_BUTTON_RIGHTSTICK);
-    MAP_ANALOG(ImGuiKey_GamepadLStickLeft,      SDL_CONTROLLER_AXIS_LEFTX,  -thumb_dead_zone, -32768);
-    MAP_ANALOG(ImGuiKey_GamepadLStickRight,     SDL_CONTROLLER_AXIS_LEFTX,  +thumb_dead_zone, +32767);
-    MAP_ANALOG(ImGuiKey_GamepadLStickUp,        SDL_CONTROLLER_AXIS_LEFTY,  -thumb_dead_zone, -32768);
-    MAP_ANALOG(ImGuiKey_GamepadLStickDown,      SDL_CONTROLLER_AXIS_LEFTY,  +thumb_dead_zone, +32767);
     MAP_ANALOG(ImGuiKey_GamepadRStickLeft,      SDL_CONTROLLER_AXIS_RIGHTX, -thumb_dead_zone, -32768);
     MAP_ANALOG(ImGuiKey_GamepadRStickRight,     SDL_CONTROLLER_AXIS_RIGHTX, +thumb_dead_zone, +32767);
     MAP_ANALOG(ImGuiKey_GamepadRStickUp,        SDL_CONTROLLER_AXIS_RIGHTY, -thumb_dead_zone, -32768);
