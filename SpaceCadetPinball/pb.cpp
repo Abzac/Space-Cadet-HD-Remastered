@@ -263,7 +263,10 @@ void pb::toggle_demo()
 
 void pb::replay_level(bool demoMode)
 {
-	options::StopRumble();
+	// Confirming during the opening feeds the first ball while its WAV continues.
+	// Keep the motors on the same playback clock as that sound.
+	if (!MainTable->LightShowTimer || demoMode || demo_mode)
+		options::StopRumble();
 	demo_mode = demoMode;
 	mode_change(GameModes::InGame);
 	if (options::Options.Music)

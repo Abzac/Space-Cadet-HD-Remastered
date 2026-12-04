@@ -76,8 +76,10 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 		// return and physically land on the resting plunger for another try.
 		const bool arriving = ball->PendingPlungerLanding || !ball->AwaitingPlungerStrike;
 		ball->AwaitingPlungerStrike = !(rebound >= Threshold && boost > 0.f);
-		if (arriving && ball->AwaitingPlungerStrike)
+		if (arriving && ball->AwaitingPlungerStrike) {
+			options::Rumble(options::Pulse::PlungerLanding, Clamp(rebound/12.f,.38f,1.f));
 			SurfaceAudio::PlungerLanding(*ball,rebound);
+		}
 		else if (!ball->AwaitingPlungerStrike) {
 			TableContact::Impact(SurfaceAudio::Material::Rail,*ball,this,boost*.25f,true,
 			                     manualStrokeEndMs > 0.0 ? options::Pulse::Launch : options::Pulse::Rail);

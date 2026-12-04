@@ -266,8 +266,44 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             check("starting another game replays the full uncut opening from its first frame",
                   table->LightShowTimer && matchesWave(trace(),introWave,0,1.f,1));
             freshBall();
+            winmain::new_game();
+            pad.button(SDL_CONTROLLER_BUTTON_A,true);
+            pad.button(SDL_CONTROLLER_BUTTON_A,false);
+            bool openingAudible=false;
+            for (int channel=0;channel<Mix_AllocateChannels(-1);++channel) {
+                if (Mix_Playing(channel) && Mix_GetChunk(channel)==loader::sound_clip(table->SoundIndex1))
+                    openingAudible=true;
+            }
+            check("Cross during the opening feeds the ball and keeps both motors following the audible intro",
+                  !table->LightShowTimer && openingAudible && matchesWave(trace(),introWave,8,1.f,1));
+
             options::StopRumble();
+            options::Options.ContactAudio=false;
+            options::Options.EventVibration=false;
             Sound::Enable(false);
+            auto served=table->BallList.front();
+            const auto prior=pad.pulses;
+            bool falling=false, early=false, landed=false;
+            for (int frame=0;frame<540 && !landed;++frame) {
+                step(1);
+                if (served->ActiveFlag && served->PendingPlungerLanding) falling=true;
+                landed=falling && served->ActiveFlag && !served->PendingPlungerLanding && served->AwaitingPlungerStrike;
+                if (!landed && pad.pulses!=prior) early=true;
+            }
+            const auto landingLow=pad.low, landingHigh=pad.high;
+            const bool oneTap=pad.pulses==prior+1;
+            // Reset the output limiter so it cannot hide spurious repeats while the ball settles.
+            options::StopRumble();
+            step(300);
+            fprintf(report,"Shelf contact at 50 percent: %u/%u, repeat count %d.\n",
+                    landingLow,landingHigh,pad.pulses-prior-1);
+            check("first serve taps once on shelf contact, with no airborne or settling pulses and all audio off",
+                  falling && landed && !early && oneTap && pad.pulses==prior+1 &&
+                  landingHigh>20000 && landingHigh<32767 && landingLow>14000 && landingLow<landingHigh);
+            options::Options.ContactAudio=true;
+            options::Options.EventVibration=true;
+            freshBall();
+            options::StopRumble();
             auto mission=dynamic_cast<TSound*>(table->find_component("soundwave9"));
             if (!mission) { check("mission cue fixture",false); fclose(report); return false; }
             mission->Play(nullptr,"verify mission cue");

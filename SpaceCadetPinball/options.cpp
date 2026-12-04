@@ -593,12 +593,15 @@ static bool canRumble(SDL_GameController* pad)
 	return true;
 }
 
+static void selectSinglePadIfIdle()
+{
+	if (feedbackDevice < 0 && !keyboardPlaying && controllers.size() == 1)
+		feedbackDevice = controllers.begin()->first;
+}
+
 void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare, Uint32 duration)
 {
-	// An attached pad can play the opening before the first button press.
-	// With several pads, wait until the player has selected one by using it.
-	if (feedbackDevice < 0 && fanfare && !keyboardPlaying && controllers.size() == 1)
-		feedbackDevice = controllers.begin()->first;
+	if (fanfare) selectSinglePadIfIdle();
 	const auto pad = controllers.find(feedbackDevice);
 	// Leave a short quiet edge after each physical click before music can take over.
 	if (pad == controllers.end() || (rumbleUntil && now < rumbleUntil + 40)) return;
@@ -614,12 +617,11 @@ void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare, Uint
 
 void options::Rumble(Pulse type, float strength)
 {
+	if (Options.RumbleStrength.V <= 0 || !winmain::CanAdvanceGame() || winmain::DemoActive ||
+	    pb::game_mode != GameModes::InGame || strength <= .035f) return;
+	if (type == Pulse::PlungerLanding) selectSinglePadIfIdle();
 	const auto pad = controllers.find(feedbackDevice);
-	if (pad == controllers.end() || Options.RumbleStrength.V <= 0 || !winmain::CanAdvanceGame() ||
-	    winmain::DemoActive || pb::game_mode != GameModes::InGame) return;
-
-	if (strength <= .035f) return;
-	if (!canRumble(pad->second)) return;
+	if (pad == controllers.end() || !canRumble(pad->second)) return;
 	struct Response { float low, high; Uint32 milliseconds; int priority; };
 	Response hit;
 	switch (type) {
@@ -631,6 +633,7 @@ void options::Rumble(Pulse type, float strength)
 	case Pulse::FlipperStrike: hit={1.f,.82f,  94,4}; break;
 	case Pulse::Bumper:        hit={.92f,1.f, 104,2}; break;
 	case Pulse::Slingshot:     hit={1.f,.77f, 120,2}; break;
+	case Pulse::PlungerLanding: hit={.67f,.90f, 68,2}; break;
 	case Pulse::Plunger:       hit={.64f,.98f, 68,2}; break;
 	case Pulse::Launch:        hit={1.f,.98f, 132,4}; break;
 	case Pulse::Kickback:      hit={.84f,1.f, 102,4}; break;

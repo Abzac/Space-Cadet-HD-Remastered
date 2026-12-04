@@ -133,7 +133,7 @@ public:
 	static void ConfigureControllers(bool virtualOnly);
 	static void ControllerAdded(int index);
 	static void ControllerRemoved(SDL_JoystickID id);
-	enum class Pulse { Surface, Rail, Post, Rubber, FlipperClick, FlipperStrike, Bumper, Slingshot, Plunger, Launch, Kickback, Drain, Nudge, Tilt };
+	enum class Pulse { Surface, Rail, Post, Rubber, FlipperClick, FlipperStrike, Bumper, Slingshot, PlungerLanding, Plunger, Launch, Kickback, Drain, Nudge, Tilt };
 	static void Rumble(Pulse type, float strength);
 	static void StopRumble();
 	static void SetCueMotors(float low, float high, Uint64 now, bool fanfare, Uint32 duration);
