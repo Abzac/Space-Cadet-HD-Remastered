@@ -209,6 +209,10 @@ if(WIN32)
 endif(WIN32)
 
 add_executable(SpaceCadetPinball ${SOURCE_FILES})
+option(SPACECADET_FEEDBACK_PREVIEW "Use a separate profile for the cabinet feedback preview" OFF)
+if(SPACECADET_FEEDBACK_PREVIEW)
+    target_compile_definitions(SpaceCadetPinball PRIVATE SPACECADET_FEEDBACK_PREVIEW)
+endif()
 target_sources(SpaceCadetPinball PRIVATE
 	SpaceCadetPinball/GameMenu.cpp
 	SpaceCadetPinball/StickInput.cpp

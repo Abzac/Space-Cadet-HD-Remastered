@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ru">
+  <ui id="RumbleStrength">Вибрация геймпада</ui>
+  <ui id="Listen">Послушать</ui>
   <ui id="Action">Действие</ui>
   <ui id="Back">Назад</ui>
   <ui id="Circle">Круг</ui>

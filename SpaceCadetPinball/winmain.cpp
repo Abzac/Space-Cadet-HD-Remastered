@@ -43,6 +43,7 @@ namespace
 
 	void releaseForPause()
 	{
+		options::StopRumble();
 		// Releasing a held launch key here would arm a shot on the first live tick.
 		if (pb::MainTable && pb::MainTable->Plunger) pb::MainTable->Plunger->CancelUserPull();
 		options::ReleaseActiveInputs();
@@ -187,7 +188,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	const char* verifyDir = verifyPath.empty() ? nullptr : verifyPath.c_str();
 	if (verifyDir) SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
 	SDL_SetMainReady();
-	options::ConfigureControllers();
+	options::ConfigureControllers(verifyDir != nullptr);
 #ifdef _WIN32
 	SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
 	SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, "direct3d11", SDL_HINT_DEFAULT);
@@ -240,7 +241,12 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 
-	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD");
+	#ifdef SPACECADET_FEEDBACK_PREVIEW
+	const char* profileName = "SpaceCadetHD-FeedbackPreview";
+#else
+	const char* profileName = "SpaceCadetHD";
+#endif
+	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", profileName);
 	auto basePath = SDL_GetBasePath();
 	const std::string packagedData = std::string(basePath) + "Data" + PathSeparator;
 

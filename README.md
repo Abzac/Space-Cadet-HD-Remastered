@@ -46,7 +46,7 @@ Open **Esc**, tick **Meditative**, then select **Play** to start a new game. Bot
 
 All 60 original WAV effects are preserved. The mixer has **32 simultaneous effect voices**, up from eight, so a flipper, a bumper and a long mission cue can finish together even when the table gets busy. A stereo-linked peak limiter protects loud combinations while keeping individual hits at their recorded level.
 
-Ball impact sounds are on by default and add speed-sensitive clicks at the rails, flippers and other impact surfaces. Rubber contacts have a softer tone. In **Esc → Settings**, enable **Positional table stereo** to hear mechanical sounds follow the ball across the table, or **Table reverb** to add a short room response. Both effects are experimental and start switched off.
+Ball impact sounds are on by default and add speed-sensitive clicks at the rails, flippers and other impact surfaces. Rubber contacts have a softer tone. In **Esc → Settings**, enable **Positional table stereo** to hear mechanical sounds follow the ball across the table, or **Table reverb** to add a short room response. Both effects are experimental and start switched off. **Listen** plays the left flipper, a right rail hit and the plunger through the selected settings while the game stays paused. Switch off ball impact sounds to hear the same sequence without the rail click.
 
 The original score pairs synth bass, vibraphone, muted guitar and drums. Choose **Original MIDI** for playback through the available MIDI synthesizer, or hear the same performance rendered with **GeneralUser GS**, **Arachno**, **FluidR3 GM** or **TimGM6mb**. The four stereo recordings share a 28-bar loop and are matched at about −18.8 LUFS. To compare them during a game, open **Esc → Settings**, enable **Music**, choose an **Instrument bank** and resume play. Switching between recordings keeps your place in the phrase. Table sounds have a separate volume control. New profiles default to GeneralUser GS, music off at **50/128**, and table sounds on at **128/128**.
 
@@ -65,7 +65,7 @@ Open the in-game menu with **Esc**. **F1** brings up a short guide at the table.
 | Action | Keyboard or mouse | Controller |
 | --- | --- | --- |
 | Flip left / right | Left: **Left Shift**, **Left Ctrl** or **Z**. Right: **Right Shift**, **Right Ctrl** or **.** (period). Mouse: left / right button | **LB / RB** on Xbox, **L1 / R1** on PlayStation |
-| Pull and release the plunger | Hold and release **Space** or the middle mouse button | Hold and release **A / Cross**, or pull the **right stick** down and let it return |
+| Pull and release the plunger | Hold and release **Space**, **↓** or the middle mouse button | Hold and release **A / Cross**, or pull the **right stick** down and let it return |
 | Nudge left / right / up | **X / → / ↑**, or the side mouse buttons for left and right | **D-pad** or **left stick** in that direction |
 | Open the menu or go back | **Esc** | **Menu / Options** |
 | Open in-game help | **F1** | Choose **Help** in the menu |
@@ -75,7 +75,7 @@ Open the in-game menu with **Esc**. **F1** brings up a short guide at the table.
 | Toggle table sounds / music | **S** or **F5** for sounds, **M** or **F6** for music | Can be bound in Controls |
 | Rebind controls | **F8** or **Esc → Controls** | Choose **Controls** in the menu |
 
-Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controllers exposed by Steam Input use SDL's game-controller mappings. In **Controls**, choose keyboard binding **1**, **2** or **3** before selecting an action to edit that key independently. Select an action and press the physical key, mouse button, trigger or controller button you want. Left and right modifiers have separate bindings. The analog plunger remembers the deepest pull before release. Analog nudging and analog launching can be switched independently.
+Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controllers exposed by Steam Input use SDL's game-controller mappings. In **Controls**, choose keyboard binding **1**, **2** or **3** before selecting an action to edit that key independently. Select an action and press the physical key, mouse button, trigger or controller button you want. Left and right modifiers have separate bindings. On controllers with rumble, **Controller vibration** adjusts feedback from bumpers, slingshots and the plunger. Set the slider to zero for silent motors. The analog plunger remembers the deepest pull before release. Analog nudging and analog launching can be switched independently.
 
 ## Language support
 

@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="hu">
+  <ui id="RumbleStrength">Kontrollerrezgés</ui>
+  <ui id="Listen">Meghallgatás</ui>
   <ui id="Action">Művelet</ui>
   <ui id="Back">Vissza</ui>
   <ui id="Circle">Kör</ui>

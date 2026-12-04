@@ -205,6 +205,103 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::finishResumeCountdown();
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_FEEDBACK",SDL_FALSE))
+    {
+        freshBall();
+        auto table = pb::MainTable;
+        auto spring = table->Plunger;
+        auto ball = table->BallList.front();
+        inputChecks::key(SDLK_DOWN,true);
+        const bool drew = spring->PullbackStartedFlag;
+        step(12);
+        inputChecks::key(SDLK_SPACE,true);
+        inputChecks::key(SDLK_DOWN,false);
+        const bool stillDrawing = spring->PullbackStartedFlag;
+        inputChecks::key(SDLK_SPACE,false);
+        check("Down draws; Space overlaps without firing until the last release",
+              drew && stillDrawing && !spring->PullbackStartedFlag && spring->Threshold == 0);
+        const auto up = options::MapGameInput({InputTypes::Keyboard,SDLK_UP});
+        check("Up keeps its original table nudge",up == std::vector<GameBindings>{GameBindings::BottomTableBump});
+
+        UsingSdlHint background(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+        inputChecks::VirtualPad pad(0x054c,0x0ce6,"Virtual feedback pad");
+        auto bumper = dynamic_cast<TBumper*>(table->find_component("a_bump1"));
+        auto secondBumper = dynamic_cast<TBumper*>(table->find_component("a_bump2"));
+        auto sling = dynamic_cast<TWall*>(table->find_component("v_rebo1"));
+        if (!pad.controller || !bumper || !secondBumper || !sling) {
+            check("feedback fixtures loaded",false); fclose(report); return false;
+        }
+        options::Options.RumbleStrength=50;
+        pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,true);
+        pad.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,false);
+        auto hit=[&](TCollisionComponent* part, float speed) {
+            vector2 point{3,5}, normal{1,0};
+            ball->Speed=speed;
+            ball->Direction={-1,0,0};
+            ball->AngularVelocity={};
+            part->Collision(ball,&point,&normal,0,nullptr);
+        };
+        hit(bumper,18.f);
+        fprintf(report, "Virtual motor capability %d, amount %d, mode %d, live %d, pulse %d (%u/%u).\n",
+                SDL_GameControllerHasRumble(pad.controller), options::Options.RumbleStrength.V,
+                int(pb::game_mode), winmain::CanAdvanceGame(), pad.pulses, pad.low, pad.high);
+        check("bumper hit reaches the virtual motors",pad.pulses==1 && pad.high>pad.low);
+        const auto hardPulse=pad.high;
+        options::StopRumble();
+        hit(secondBumper,9.f);
+        check("softer contact scales the bumper pulse",pad.pulses==2 && pad.high<hardPulse && pad.high>0);
+        options::StopRumble();
+        hit(sling,18.f);
+        check("slingshot has a distinct low-frequency kick",pad.pulses==3 && pad.low>pad.high);
+        options::StopRumble();
+        hit(bumper,.05f);
+        check("feather contact stays quiet",pad.pulses==3);
+        spring->SetAnalogPull(.65f);
+        spring->ReleaseAnalog();
+        check("manual plunger release gives one small click",pad.pulses==4 && pad.high>pad.low && pad.high<hardPulse);
+        options::StopRumble();
+        options::Options.RumbleStrength=0;
+        hit(bumper,24);
+        check("zero vibration silences the motors",pad.pulses==4);
+
+        options::Options.SoundStereo=true;
+        options::Options.ContactAudio=true;
+        Sound::SetReverb(true);
+        Sound::Enable(true);
+        auto nativeSpring=loader::sound_clip(spring->SoundIndexP2);
+        auto flip=loader::sound_clip(table->FlipperL->HardHitSoundId);
+        auto rail=SurfaceAudio::RailSound();
+        if (!mixOpened || !nativeSpring || !flip || !rail) {
+            check("audition sounds available",false); fclose(report); return false;
+        }
+        const int voices=int(Sound::Channels.size());
+        for (int i=0;i<voices;++i) Mix_PlayChannel(i, flip, -1);
+        GameMenu::Settings();
+        inputChecks::tap(SDLK_DOWN);
+        check("menu Down leaves spring at rest",!spring->PullbackStartedFlag);
+        const auto clock=pb::time_ticks;
+        const auto position=ball->Position;
+        const auto now=SDL_GetTicks64();
+        Sound::StartPreview();
+        check("audition starts left flipper; all occupied table voices stay paused",
+              Mix_AllocateChannels(-1)==voices+1 && Mix_Paused(-1)==voices &&
+              Mix_Playing(voices) && !Mix_Paused(voices) && Mix_GetChunk(voices)==flip);
+        Sound::UpdatePreview(now+550);
+        check("second beat uses actual rail contact",Mix_GetChunk(voices)==rail);
+        Sound::UpdatePreview(now+1100);
+        check("third beat uses actual spring release",Mix_GetChunk(voices)==nativeSpring);
+        Sound::UpdatePreview(now+2200);
+        check("preview ends on pause, releasing only its own voice",
+              Mix_AllocateChannels(-1)==voices && Mix_Paused(-1)==voices && winmain::single_step &&
+              pb::time_ticks==clock && ball->Position.X==position.X && ball->Position.Y==position.Y);
+        options::Options.ContactAudio=false;
+        Sound::StartPreview();
+        Sound::UpdatePreview(SDL_GetTicks64()+550);
+        check("disabling impacts leaves the rail beat empty",Mix_GetChunk(voices)!=rail);
+        inputChecks::windowEvent(SDL_WINDOWEVENT_FOCUS_LOST);
+        check("focus loss cancels audition",Mix_AllocateChannels(-1)==voices && Mix_Paused(-1)==voices);
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_SURFACE_AUDIO",SDL_FALSE))
     {
         const bool personal=SDL_GetHintBoolean("SPACECADET_VERIFY_PERSONAL_AUDIO",SDL_FALSE)!=0;

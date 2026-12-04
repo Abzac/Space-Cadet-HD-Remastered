@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="pt_PT">
+  <ui id="RumbleStrength">Vibração do comando</ui>
+  <ui id="Listen">Ouvir</ui>
   <ui id="Action">Ação</ui>
   <ui id="Back">Voltar</ui>
   <ui id="Circle">Círculo</ui>

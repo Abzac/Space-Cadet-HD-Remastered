@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "options.h"
 #include "TPlunger.h"
 #include "HdRenderer.h"
 
@@ -92,6 +93,7 @@ void TPlunger::ReleaseStroke(bool manual)
 	Threshold=0.f;
 	if (PullbackTimer_) timer::kill(PullbackTimer_);
 	PullbackTimer_=0;
+	if (manual && MaxPullback > 0.f) options::Rumble(options::Pulse::Plunger, Boost / MaxPullback);
 	loader::play_sound(SoundIndexP2,this,"TPlunger3");
 	SpriteSet(0);
 	manualStrokeEndMs=manual ? pb::time_ticks+double(pb::time_ticks_remainder)+1000.0*PullbackDelay : -1.0;

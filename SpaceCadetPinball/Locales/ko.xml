@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ko">
+  <ui id="RumbleStrength">컨트롤러 진동</ui>
+  <ui id="Listen">미리 듣기</ui>
   <ui id="Action">동작</ui>
   <ui id="Back">뒤로</ui>
   <ui id="Circle">동그라미</ui>

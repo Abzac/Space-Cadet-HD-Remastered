@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ja">
+  <ui id="RumbleStrength">コントローラーの振動</ui>
+  <ui id="Listen">試聴</ui>
   <ui id="Action">操作</ui>
   <ui id="Back">戻る</ui>
   <ui id="Circle">丸</ui>

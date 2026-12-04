@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="pt_BR">
+  <ui id="RumbleStrength">Vibração do controle</ui>
+  <ui id="Listen">Ouvir</ui>
   <ui id="Action">Ação</ui>
   <ui id="Back">Voltar</ui>
   <ui id="Circle">Círculo</ui>

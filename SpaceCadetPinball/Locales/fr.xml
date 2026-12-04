@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="fr">
+  <ui id="RumbleStrength">Vibration de la manette</ui>
+  <ui id="Listen">Écouter</ui>
   <ui id="Action">Action</ui>
   <ui id="Back">Retour</ui>
   <ui id="Circle">Rond</ui>

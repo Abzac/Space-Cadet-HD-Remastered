@@ -21,6 +21,10 @@ public:
 	static void Activate();
 	static void Deactivate();
 	static void Close();
+	static bool CanPreview();
+	static void StartPreview();
+	static void UpdatePreview(Uint64 now);
+	static void StopPreview();
 	static bool IsVoicePlaying(Uint64 startOrder);
 	static Uint64 PlaySound(Mix_Chunk* wavePtr, TPinballComponent *soundSource, const char* info, float gain=1.f);
 	static Mix_Chunk* LoadWaveFile(const std::string& lpName);
@@ -30,6 +34,7 @@ public:
 	static void SetReverb(bool enabled);
 	static void SDLCALL LimitOutput(void*, Uint8* pcm, int bytes);
 private:
+	static Uint64 PlayOnChannel(int channel, ChannelInfo& voice, Mix_Chunk* wave, const vector2* source, float gain);
 	static bool enabled_flag;
 	static int Volume;
 	static bool MixOpen;

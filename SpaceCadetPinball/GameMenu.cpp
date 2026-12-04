@@ -29,6 +29,7 @@ namespace
 	const ImVec4 muted{.67f,.72f,.8f,1};
 	void go(Page next)
 	{
+		Sound::StopPreview();
 		options::CancelBinding();
 		page=next; focusNext=true; resetScroll=true;
 		if (next==Page::Scores) focusScoreTab=true;
@@ -43,6 +44,7 @@ namespace
 	}
 	void resume(bool keepPriorPause=false)
 	{
+		Sound::StopPreview();
 		options::CancelBinding();
 		open=false;
 		if (menuPausedGame || !keepPriorPause) winmain::RequestResume();
@@ -177,6 +179,10 @@ namespace
 		if (ImGui::Checkbox(cabinetLocale::label(Ui::Reverb),&opt.RoomAudio.V))
 			Sound::SetReverb(opt.RoomAudio.V);
 		ImGui::Checkbox(cabinetLocale::label(Ui::Stereo),&opt.SoundStereo.V);
+		ImGui::BeginDisabled(!Sound::CanPreview());
+		if (button(cabinetLocale::label(Ui::Listen))) Sound::StartPreview();
+		ImGui::EndDisabled();
+		Sound::UpdatePreview(SDL_GetTicks64());
 		if (ImGui::Checkbox(cabinetLocale::label(Ui::Music),&music)) options::toggle(Menu1::Music);
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::SliderInt("##music",&opt.MusicVolume.V,0,MIX_MAX_VOLUME)) midi::SetVolume(opt.MusicVolume);

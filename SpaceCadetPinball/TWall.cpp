@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "options.h"
 #include "TWall.h"
 
 
@@ -30,8 +31,11 @@ int TWall::Message(MessageCode code, float value)
 
 void TWall::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
-	if (DefaultCollision(ball,nextPosition,direction))
+	float impactSpeed = 0.f;
+	if (DefaultCollision(ball,nextPosition,direction,&impactSpeed))
 	{
+		if (GroupName && (!strcmp(GroupName,"v_rebo1") || !strcmp(GroupName,"v_rebo2")))
+			options::Rumble(options::Pulse::Slingshot, impactSpeed / 18.f);
 		if (ListBitmap)
 		{
 			SpriteSet(0);

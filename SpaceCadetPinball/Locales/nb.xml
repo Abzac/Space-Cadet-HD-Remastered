@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="nb">
+  <ui id="RumbleStrength">Kontrollervibrasjon</ui>
+  <ui id="Listen">Lytt</ui>
   <ui id="Action">Handling</ui>
   <ui id="Back">Tilbake</ui>
   <ui id="Circle">Sirkel</ui>

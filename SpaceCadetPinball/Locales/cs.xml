@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="cs">
+  <ui id="RumbleStrength">Vibrace ovladače</ui>
+  <ui id="Listen">Poslechnout</ui>
   <ui id="Action">Akce</ui>
   <ui id="Back">Zpět</ui>
   <ui id="Circle">Kruh</ui>

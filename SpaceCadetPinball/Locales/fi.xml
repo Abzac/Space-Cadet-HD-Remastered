@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="fi">
+  <ui id="RumbleStrength">Ohjaimen värinä</ui>
+  <ui id="Listen">Kuuntele</ui>
   <ui id="Action">Toiminto</ui>
   <ui id="Back">Takaisin</ui>
   <ui id="Circle">Ympyrä</ui>

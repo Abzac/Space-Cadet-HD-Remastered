@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "options.h"
 #include "TBumper.h"
 
 
@@ -103,8 +104,10 @@ int TBumper::Message(MessageCode code, float value)
 
 void TBumper::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
-	if (DefaultCollision(ball, nextPosition, direction))
+	float impactSpeed = 0.f;
+	if (DefaultCollision(ball, nextPosition, direction, &impactSpeed))
 	{
+		options::Rumble(options::Pulse::Bumper, impactSpeed / 18.f);
 		Fire();
 		control::handler(MessageCode::ControlCollision, this);
 	}

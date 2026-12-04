@@ -60,7 +60,7 @@ void TCollisionComponent::PlayContact(TBall& ball,float speed,int nativeSound)
 	SurfaceAudio::Impact(ContactMaterial,ball,this,speed,voice!=0);
 }
 
-bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction)
+bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, vector2* direction, float* impactSpeed)
 {
 	if (PinballTable->TiltLockFlag)
 	{
@@ -70,6 +70,7 @@ bool TCollisionComponent::DefaultCollision(TBall* ball, vector2* nextPosition, v
 
 	const bool approaching=maths::DotProduct(ball->Direction,*direction)<0.f;
 	auto projSpeed = maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, Threshold, Boost);
+	if (impactSpeed) *impactSpeed = approaching ? projSpeed : 0.f;
 	const bool fired=projSpeed>Threshold;
 	const int sound=fired?HardHitSoundId:SoftHitSoundId;
 	PlayContact(*ball,approaching?projSpeed:-projSpeed,(fired || projSpeed>.2f)?sound:0);

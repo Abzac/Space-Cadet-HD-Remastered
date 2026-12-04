@@ -46,7 +46,8 @@ optionsStruct options::Options
 			Msg::KEYMAPPER_Plunger,
 			{InputTypes::Keyboard, SDLK_SPACE},
 			{InputTypes::Mouse,SDL_BUTTON_MIDDLE},
-			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_A}
+			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_A},
+			{InputTypes::Keyboard, SDLK_DOWN}
 		},
 		{
 			"Left Table Bump key",
@@ -172,6 +173,7 @@ optionsStruct options::Options
 	{"Cabinet lamp wear", 85},
 	{"Cabinet contact audio", true},
 	{"Cabinet room reverb", false},
+	{"Controller vibration", 50},
 	{"Window width", 0},
 	{"Window height", 0},
 	{"Analog plunger", true},
@@ -239,6 +241,21 @@ void options::InitPrimary()
 			row.Save();
 		}
 		set_int("Cabinet audio shortcut revision",1);
+	}
+	// Existing profiles persisted the old empty keyboard slots. Keep any custom assignments.
+	if (!get_int("Plunger down shortcut revision",0))
+	{
+		auto& row = Options.Key[~GameBindings::Plunger];
+		const GameInput key{InputTypes::Keyboard, SDLK_DOWN};
+		const auto owners = MapGameInput(key);
+		if (owners.size() > 1 && row.Inputs[3] == key)
+			row.Inputs[3] = {};
+		if (owners.empty()) {
+			for (int slot = 3; slot < ControlOption::SlotCount; ++slot)
+				if (row.Inputs[slot].Type == InputTypes::None) { row.Inputs[slot] = key; break; }
+		}
+		row.Save();
+		set_int("Plunger down shortcut revision",1);
 	}
 	if (!get_int("Sound voice revision",0))
 	{
@@ -410,8 +427,9 @@ int captureKeyboardSlot = 0;
 std::string bindingFeedback;
 std::map<SDL_JoystickID, SDL_GameController*> controllers;
 std::map<std::pair<SDL_JoystickID, int>, bool> triggers;
-SDL_JoystickID navigationDevice = -1;
-bool waitForNavRelease = false;
+SDL_JoystickID navigationDevice = -1, feedbackDevice = -1;
+Uint64 rumbleUntil = 0;
+bool waitForNavRelease = false, virtualPadsOnly = false;
 
 struct HeldInput
 {
@@ -461,6 +479,8 @@ void releaseDevice(SDL_JoystickID id, bool all)
 
 void closeControllers()
 {
+	options::StopRumble();
+	feedbackDevice = -1;
 	heldInputs.clear();
 	menuKeys.clear();
 	triggers.clear();
@@ -488,8 +508,9 @@ SDL_GameController* CabinetNavigationController()
 	return it->second;
 }
 
-void options::ConfigureControllers()
+void options::ConfigureControllers(bool virtualOnly)
 {
+	virtualPadsOnly = virtualOnly;
 #ifdef _WIN32
 	SDL_SetHintWithPriority(SDL_HINT_DIRECTINPUT_ENABLED, "0", SDL_HINT_OVERRIDE);
 	// SDL's WGI driver defers Xbox-compatible devices if either XInput or
@@ -505,6 +526,7 @@ void options::ConfigureControllers()
 
 void options::ControllerAdded(int index)
 {
+	if (virtualPadsOnly && !SDL_JoystickIsVirtual(index)) return;
 	if (!SDL_IsGameController(index)) return;
 	auto id = SDL_JoystickGetDeviceInstanceID(index);
 	if (id < 0 || controllers.count(id)) return;
@@ -516,11 +538,46 @@ void options::ControllerAdded(int index)
 
 void options::ControllerUsed(SDL_JoystickID id)
 {
-	if (controllers.count(id)) navigationDevice = id;
+	if (!controllers.count(id)) return;
+	navigationDevice = id;
+	if (feedbackDevice != id) {
+		StopRumble();
+		feedbackDevice = id;
+	}
+}
+
+void options::StopRumble()
+{
+	const auto pad = controllers.find(feedbackDevice);
+	if (rumbleUntil && pad != controllers.end())
+		SDL_GameControllerRumble(pad->second, 0, 0, 0);
+	rumbleUntil = 0;
+}
+
+void options::Rumble(Pulse type, float strength)
+{
+	const auto pad = controllers.find(feedbackDevice);
+	if (pad == controllers.end() || Options.RumbleStrength.V <= 0 || !winmain::CanAdvanceGame() ||
+	    winmain::DemoActive || pb::game_mode != GameModes::InGame || !SDL_GameControllerHasRumble(pad->second)) return;
+
+	const Uint64 now = SDL_GetTicks64();
+	if (now < rumbleUntil || strength <= .035f) return;
+	const float level = Clamp(strength, 0.f, 1.f) * Options.RumbleStrength.V * (65535.f / 100.f);
+	float low, high;
+	Uint32 duration;
+	switch (type) {
+	case Pulse::Bumper: low=.32f; high=.95f; duration=34; break;
+	case Pulse::Slingshot: low=.82f; high=.40f; duration=62; break;
+	case Pulse::Plunger: low=.18f; high=.70f; duration=24; break;
+	default: return;
+	}
+	if (SDL_GameControllerRumble(pad->second, Uint16(level*low), Uint16(level*high), duration) == 0)
+		rumbleUntil = now + duration;
 }
 
 void options::ControllerRemoved(SDL_JoystickID id)
 {
+	if (id == feedbackDevice) { StopRumble(); feedbackDevice = -1; }
 	StickInput::Remove(id);
 	releaseDevice(id, false);
 	triggers.erase({id, SDL_CONTROLLER_AXIS_TRIGGERLEFT});
@@ -599,6 +656,10 @@ void options::RouteInput(GameInput input, SDL_JoystickID device, bool down, bool
 	if (winmain::CabinetMenuOpen() && action != GameBindings::ToggleFullScreen && action != GameBindings::CycleWindowSize) return;
 	if (winmain::single_step && action >= GameBindings::LeftFlipper && action <= GameBindings::BottomTableBump &&
 		!(winmain::ResumePending() && (action == GameBindings::LeftFlipper || action == GameBindings::RightFlipper))) return;
+	if (action <= GameBindings::BottomTableBump && (input.Type == InputTypes::Keyboard || input.Type == InputTypes::Mouse)) {
+		StopRumble();
+		feedbackDevice = -1;
+	}
 	bool first = action == GameBindings::Max || !containsAction(heldInputs, action);
 	heldInputs.push_back({input, device, action});
 	if (first) pb::InputDown(input);
@@ -687,6 +748,11 @@ void options::DrawControlBindings()
 	if (ImGui::IsItemHovered())
 		cabinetLocale::tooltip(Ui::NudgeHelp);
 	ImGui::Spacing();
+	ImGui::TextUnformatted(cabinetLocale::label(Ui::RumbleStrength));
+	ImGui::SetNextItemWidth(-1);
+	if (ImGui::SliderInt("##rumble", &Options.RumbleStrength.V, 0, 100, "%d%%", ImGuiSliderFlags_NoInput) && !Options.RumbleStrength.V)
+		StopRumble();
+	ImGui::Spacing();
 	static int keyboardColumn = 0;
 	constexpr int keyboardSlots[] = {0, 3, 4};
 	ImGui::TextUnformatted(cabinetLocale::label(Ui::KeyBinding));
@@ -722,8 +788,14 @@ void options::DrawControlBindings()
 			{
 				ImGui::TableSetColumnIndex(i + 1);
 				const auto& input = Options.Key[~action].Inputs[i == 0 ? keyboardSlots[keyboardColumn] : i];
-				cabinetLocale::cellText(input.Type == InputTypes::None ? "-" : input.GetShortInputDescription().c_str(),
-				                        ImGui::GetColorU32(ImGuiCol_Text));
+				std::string description = input.Type == InputTypes::None ? "-" : input.GetShortInputDescription();
+				if (i == 0 && action == GameBindings::Plunger && keyboardColumn == 0) {
+					for (int slot : {3, 4}) {
+						const auto& alt = Options.Key[~action].Inputs[slot];
+						if (alt.Type != InputTypes::None) description += " / " + alt.GetShortInputDescription();
+					}
+				}
+				cabinetLocale::cellText(description.c_str(),ImGui::GetColorU32(ImGuiCol_Text));
 			}
 			ImGui::PopID();
 		}
@@ -817,6 +889,7 @@ void options::PostProcessOptions()
 	Options.SoundChannels = Clamp(Options.SoundChannels.V, MinSoundChannels, MaxSoundChannels);
 	Options.SoundVolume = Clamp(Options.SoundVolume.V, MinVolume, MaxVolume);
 	Options.CabinetPaint = Clamp(Options.CabinetPaint.V, 0, 2);
+	Options.RumbleStrength = Clamp(Options.RumbleStrength.V, 0, 100);
 	Options.CabinetWearAmount = Clamp(Options.CabinetWearAmount.V, 0, 100);
 	Options.MusicVolume = Clamp(Options.MusicVolume.V, MinVolume, MaxVolume);
 	if (!cabinetLocale::find(Options.Language.V.c_str())) Options.Language.V="en";

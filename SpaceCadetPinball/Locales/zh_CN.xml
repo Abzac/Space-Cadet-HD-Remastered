@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="zh_CN">
+  <ui id="RumbleStrength">手柄振动</ui>
+  <ui id="Listen">试听</ui>
   <ui id="Action">操作</ui>
   <ui id="Back">返回</ui>
   <ui id="Circle">圆圈</ui>

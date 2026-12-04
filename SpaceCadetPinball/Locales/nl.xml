@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="nl">
+  <ui id="RumbleStrength">Controllertrilling</ui>
+  <ui id="Listen">Beluisteren</ui>
   <ui id="Action">Actie</ui>
   <ui id="Back">Terug</ui>
   <ui id="Circle">Cirkel</ui>

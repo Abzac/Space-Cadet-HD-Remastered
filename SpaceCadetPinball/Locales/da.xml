@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="da">
+  <ui id="RumbleStrength">Vibration i controller</ui>
+  <ui id="Listen">Lyt</ui>
   <ui id="Action">Handling</ui>
   <ui id="Back">Tilbage</ui>
   <ui id="Circle">Cirkel</ui>

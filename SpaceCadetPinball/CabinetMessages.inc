@@ -1,4 +1,6 @@
 // Stable IDs and built-in English fallback for a missing language file.
+UI_TEXT(RumbleStrength, "Controller vibration")
+UI_TEXT(Listen, "Listen")
 UI_TEXT(Action, "Action")
 UI_TEXT(Back, "Back")
 UI_TEXT(Circle, "Circle")

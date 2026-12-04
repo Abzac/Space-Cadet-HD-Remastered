@@ -49,6 +49,16 @@ namespace inputChecks
     struct VirtualPad
     {
         SDL_JoystickID instance{-1};
+        int pulses{};
+        Uint16 low{}, high{};
+        static int SDLCALL rumble(void* context, Uint16 low, Uint16 high)
+        {
+            auto& pad = *static_cast<VirtualPad*>(context);
+            pad.low = low;
+            pad.high = high;
+            if (low || high) ++pad.pulses;
+            return 0;
+        }
         SDL_GameController* controller{};
         SDL_Joystick* joystick{};
 
@@ -70,6 +80,8 @@ namespace inputChecks
             desc.vendor_id = vendor;
             desc.product_id = product;
             desc.name = name;
+            desc.userdata = this;
+            desc.Rumble = rumble;
             desc.axis_mask = (1u << desc.naxes) - 1;
             desc.button_mask = (1u << desc.nbuttons) - 1;
             SDL_LockJoysticks();

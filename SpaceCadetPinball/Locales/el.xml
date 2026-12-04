@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="el">
+  <ui id="RumbleStrength">Δόνηση χειριστηρίου</ui>
+  <ui id="Listen">Ακρόαση</ui>
   <ui id="Action">Ενέργεια</ui>
   <ui id="Back">Πίσω</ui>
   <ui id="Circle">Κύκλος</ui>

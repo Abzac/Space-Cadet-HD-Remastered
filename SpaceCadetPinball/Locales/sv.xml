@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="sv">
+  <ui id="RumbleStrength">Handkontrollens vibration</ui>
+  <ui id="Listen">Lyssna</ui>
   <ui id="Action">Åtgärd</ui>
   <ui id="Back">Tillbaka</ui>
   <ui id="Circle">Cirkel</ui>

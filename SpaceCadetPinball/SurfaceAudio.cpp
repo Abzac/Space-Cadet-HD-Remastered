@@ -102,6 +102,16 @@ Mix_Chunk* SurfaceAudio::BumperSound()
 	return bumper;
 }
 
+Mix_Chunk* SurfaceAudio::RailSound()
+{
+	return clips[static_cast<size_t>(Material::Rail)];
+}
+
+float SurfaceAudio::ImpactGain(float speed, bool layered)
+{
+	return std::sqrt(Clamp((speed-.65f)/12.f,0.f,1.f))*(layered?.62f:1.f);
+}
+
 void SurfaceAudio::Close()
 {
 	for (auto& clip:clips) if (clip) { Mix_FreeChunk(clip); clip=nullptr; }
@@ -121,7 +131,7 @@ void SurfaceAudio::Impact(Material material,TBall& ball,const TCollisionComponen
 	const float dt=pb::time_now-ball.LastImpactSoundTime;
 	if (ball.LastImpactSoundPart && dt>=0.f && dt<(ball.LastImpactSoundPart==part?.055f:.014f)) return;
 	const size_t idx=static_cast<size_t>(material);
-	const float gain=std::sqrt(Clamp((speed-.65f)/12.f,0.f,1.f))*(layered?.62f:1.f);
+	const float gain=ImpactGain(speed,layered);
 	if (Sound::PlaySound(clips[idx],&ball,"Surface impact",gain)) {
 		ball.LastImpactSoundTime=pb::time_now;
 		ball.LastImpactSoundPart=part;

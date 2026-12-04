@@ -130,9 +130,12 @@ public:
 	static void BeginBinding(GameBindings action, int keyboardSlot = 0);
 	static void CancelBinding();
 	static void DrawControlBindings();
-	static void ConfigureControllers();
+	static void ConfigureControllers(bool virtualOnly);
 	static void ControllerAdded(int index);
 	static void ControllerRemoved(SDL_JoystickID id);
+	enum class Pulse { Bumper, Slingshot, Plunger };
+	static void Rumble(Pulse type, float strength);
+	static void StopRumble();
 	static void ControllerUsed(SDL_JoystickID id);
 	static bool TriggerChanged(SDL_JoystickID id, int axis, int value, bool& down);
 	static void RouteInput(GameInput input, SDL_JoystickID device, bool down, bool allowGame);
@@ -313,6 +316,7 @@ struct optionsStruct
 	IntOption CabinetWearAmount;
 	BoolOption ContactAudio;
 	BoolOption RoomAudio;
+	IntOption RumbleStrength;
 	IntOption WindowWidth;
 	IntOption WindowHeight;
 	BoolOption StickPlunger;

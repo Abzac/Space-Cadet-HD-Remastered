@@ -341,6 +341,11 @@ int loader::material(int groupIndex, visualStruct* visual)
 	return 0;
 }
 
+Mix_Chunk* loader::sound_clip(int index)
+{
+	return index > 0 && index < sound_count ? sound_list[index].WavePtr : nullptr;
+}
+
 float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice, float impactSpeed)
 {
 	if (voice) *voice = 0;
