@@ -5,8 +5,8 @@
 
 namespace CabinetHaptics
 {
-	enum class Role { Event, Opening, Ending };
-	struct Frame { float low, high; };
+	enum class Role { Event, Opening, BallLoss, Ending };
+	struct Frame { float low, high; float accent = 1.f; };
 	using Envelope = std::vector<Frame>;
 
 	Envelope FromWave(const char* path);

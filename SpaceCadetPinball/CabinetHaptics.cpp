@@ -13,16 +13,16 @@ struct Voice
 	const Envelope* clip = nullptr;
 	Uint64 start = 0;
 	Uint64 allowFrom = 0;
-	bool fanfare = false;
+	Role role = Role::Event;
 };
 Voice voice, playingTap;
 Uint64 nextUpdate = 0, tapEnd = 0;
 
-bool hasSignal(Frame f) { return f.low > 0 || f.high > 0; }
+bool hasAccent(Frame f) { return f.accent > 0 && (f.low > 0 || f.high > 0); }
 
-// Keep a maximum of three slices of each attack at its original time. A steady
-// note cannot keep re-triggering; a fresh rise in either band can start a new tap.
-void keepAttacks(Envelope& frames)
+// Mark the first four slices of a note for ordinary cues. Keep both motor tracks
+// intact so the opening and the ball-loss melody can follow the whole recording.
+void markAccents(Envelope& frames)
 {
 	Frame floor{}, previous{};
 	int age = 6;
@@ -40,8 +40,10 @@ void keepAttacks(Envelope& frames)
 			age = 0;
 			floor = input;
 		}
-		if (age >= 3) f = {};
-		else if (age == 2) { f.low *= .52f; f.high *= .52f; }
+		if (age < 2) f.accent = 1.f;
+		else if (age == 2) f.accent = .82f;
+		else if (age == 3) f.accent = .52f;
+		else f.accent = 0.f;
 		floor.low = std::min(input.low,floor.low+.026f);
 		floor.high = std::min(input.high,floor.high+.026f);
 		previous = input;
@@ -106,7 +108,7 @@ Envelope FromWave(const char* path)
 		const auto drive = [peak](float v) { return std::pow(std::max(0.f,v-.009f)/peak, .74f); };
 		f = {drive(f.low), drive(f.high)};
 	}
-	keepAttacks(result);
+	markAccents(result);
 	return result;
 }
 
@@ -129,11 +131,11 @@ void Play(const Envelope& clip, Role role)
 	if (envelope.empty()) return;
 	const auto now = SDL_GetTicks64();
 	const bool fanfare = role != Role::Event;
-	if (!fanfare && voice.fanfare && now-voice.start < voice.clip->size()*frameMs) return;
+	if (!fanfare && voice.clip && voice.role != Role::Event && now-voice.start < voice.clip->size()*frameMs) return;
 	// Follow one cue at a time. If a new event lands in the gap after a tap,
 	// skip just that attack; any later notes still play at their original time.
 	if (fanfare) { playingTap = {}; tapEnd = 0; }
-	voice = {&envelope, now, tapEnd ? tapEnd + 64 : now, fanfare};
+	voice = {&envelope, now, tapEnd ? tapEnd + 64 : now, role};
 	nextUpdate = 0;
 }
 
@@ -144,6 +146,22 @@ void Update(Uint64 now)
 		Clear();
 		options::SetCueMotors(0,0,now,false,0);
 		return;
+	}
+	// These two sequences have a musical identity beyond their attacks. Play the
+	// original two-band envelope on its own clock, including breaths and note tails.
+	if (voice.clip && (voice.role == Role::Opening || voice.role == Role::BallLoss)) {
+		const auto& clip = *voice.clip;
+		const Uint64 elapsed = now >= voice.start ? now-voice.start : 0;
+		const auto index = size_t(elapsed/frameMs);
+		if (index < clip.size()) {
+			const bool opening = voice.role == Role::Opening;
+			const float gain = opening ? 1.f : .86f;
+			const auto duration = Uint32(std::min<Uint64>(80, clip.size()*frameMs - elapsed));
+			options::SetCueMotors(clip[index].low*gain, clip[index].high*gain, now, opening, duration);
+			nextUpdate = now + frameMs - elapsed%frameMs;
+			return;
+		}
+		voice = {};
 	}
 	Frame output{};
 	Uint64 delay = frameMs;
@@ -157,15 +175,15 @@ void Update(Uint64 now)
 		if (index >= clip.size()) source = {};
 		else {
 			delay -= elapsed%frameMs;
-			if (hasSignal(clip[index])) {
+			if (hasAccent(clip[index])) {
 				size_t attack = index;
-				while (attack > 0 && hasSignal(clip[attack-1])) --attack;
+				while (attack > 0 && hasAccent(clip[attack-1])) --attack;
 				if (source.start + attack*frameMs >= source.allowFrom) {
-					const float gain = source.fanfare ? .63f : .48f;
+					const float gain = clip[index].accent * (source.role == Role::Ending ? .63f : .64f);
 					output = {clip[index].low*gain, clip[index].high*gain};
 					if (now >= tapEnd) {
 						size_t end = index+1;
-						while (end < clip.size() && hasSignal(clip[end])) ++end;
+						while (end < clip.size() && hasAccent(clip[end])) ++end;
 						tapEnd = source.start + end*frameMs;
 						playingTap = source;
 					}
@@ -175,7 +193,7 @@ void Update(Uint64 now)
 	}
 	// Even if the next render frame is delayed, the motor stops at the end of the tap.
 	const Uint32 duration = now < tapEnd ? Uint32(std::min<Uint64>(80, tapEnd-now)) : 0;
-	options::SetCueMotors(output.low, output.high, now, source.fanfare, duration);
+	options::SetCueMotors(output.low, output.high, now, source.role == Role::Ending, duration);
 	nextUpdate = now + delay;
 }
 }

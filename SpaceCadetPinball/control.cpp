@@ -2765,14 +2765,14 @@ void control::BallDrainControl(MessageCode code, TPinballComponent* caller)
 			}
 			if (lite200->light_on())
 			{
-				soundwave27->Play(drain, "BallDrainControl2",drain->EntrySpeed);
+				soundwave27->Play(drain, "BallDrainControl2",drain->EntrySpeed,CabinetHaptics::Role::BallLoss);
 				lite200->Message(MessageCode::TLightResetAndTurnOn, 0.0);
 				info_text_box->Display(Msg::STRING197, -1.0);
 				soundwave59->Play(nullptr, "BallDrainControl3");
 			}
 			else if (lite199->light_on())
 			{
-				soundwave27->Play(drain, "BallDrainControl4",drain->EntrySpeed);
+				soundwave27->Play(drain, "BallDrainControl4",drain->EntrySpeed,CabinetHaptics::Role::BallLoss);
 				lite199->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				lite200->Message(MessageCode::TLightResetAndTurnOn, 0.0);
 				info_text_box->Display(Msg::STRING196, 2.0);
@@ -2835,7 +2835,7 @@ void control::BallDrainControl(MessageCode code, TPinballComponent* caller)
 					{
 						lite199->MessageField = 1;
 					}
-					soundwave27->Play(drain, "BallDrainControl8",drain->EntrySpeed);
+					soundwave27->Play(drain, "BallDrainControl8",drain->EntrySpeed,CabinetHaptics::Role::BallLoss);
 				}
 				bmpr_inc_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				ramp_bmpr_inc_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);

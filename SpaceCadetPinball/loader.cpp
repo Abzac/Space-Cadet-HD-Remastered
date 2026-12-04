@@ -184,7 +184,7 @@ int loader::get_sound_id(int groupIndex)
 
 				sound_list[soundIndex].Duration = duration;
 				sound_list[soundIndex].WavePtr = Sound::LoadWaveFile(filePath);
-				if (duration > 0 && !sound_list[soundIndex].Mechanical)
+				if (duration > 0)
 					sound_list[soundIndex].Haptics = CabinetHaptics::FromWave(filePath.c_str());
 			}
 		}
@@ -368,7 +368,8 @@ float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const c
 		if (sound.RubberBumper && SurfaceAudio::BumperSound()) wave=SurfaceAudio::BumperSound();
 	}
 	const auto started = Sound::PlaySound(wave, sound.Mechanical || spring ? soundSource : nullptr, info,gain);
-	if (!spring && !sound.Mechanical) CabinetHaptics::Play(sound.Haptics, role);
+	if (role != CabinetHaptics::Role::Event || (!spring && !sound.Mechanical))
+		CabinetHaptics::Play(sound.Haptics, role);
 	if (voice) *voice = started;
 	return sound_list[soundIndex].Duration;
 }

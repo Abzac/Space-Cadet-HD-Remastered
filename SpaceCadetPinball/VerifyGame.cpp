@@ -234,13 +234,37 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                     } else run=0;
                     peak=std::max<unsigned>(peak,std::max(frames[i].first,frames[i].second));
                 }
-                return changes>=4 && taps>=2 && longest<=3 && peak>=6500 && peak<=20644 &&
+                return changes>=4 && taps>=2 && longest<=4 && peak>=6500 && peak<=20972 &&
                        frames.back().first==0 && frames.back().second==0;
             };
+            using MotorTrace = std::vector<std::pair<Uint16,Uint16>>;
+            auto matchesWave = [](const MotorTrace& output, const CabinetHaptics::Envelope& wav,
+                                  size_t first, float gain, size_t maxOffset) {
+                // Initial window/device setup may finish a few frames into the cold-start cue.
+                for (size_t offset=0; offset<=maxOffset; ++offset) {
+                    if (wav.size()<=first+offset || wav.size()>=output.size()) return false;
+                    size_t matches=0, active=0;
+                    for (size_t i=first; i+offset<wav.size(); ++i) {
+                        auto f=wav[i+offset];
+                        const int low=int(f.low*gain*32767.5f), high=int(f.high*gain*32767.5f);
+                        if (std::abs(int(output[i].first)-low)<=1 && std::abs(int(output[i].second)-high)<=1) ++matches;
+                        if (output[i].first || output[i].second) ++active;
+                    }
+                    const size_t count=wav.size()-offset-first;
+                    if (matches+1>=count && active>count/2 && output.back()==MotorTrace::value_type{}) return true;
+                }
+                return false;
+            };
+            const auto introWave=CabinetHaptics::FromWave(pb::make_path_name("SOUND1.WAV").c_str());
+            const auto drainWave=CabinetHaptics::FromWave(pb::make_path_name("SOUND27.WAV").c_str());
             auto opening=trace();
-            check("cold-start fanfare drives the only pad before a press and ends in silence",hasDynamics(opening));
-
+            check("cold start follows the full five-second original opening on both motors",
+                  introWave.size()==157 && matchesWave(opening,introWave,0,1.f,12));
             auto table=pb::MainTable;
+            freshBall();
+            winmain::new_game();
+            check("starting another game replays the full uncut opening from its first frame",
+                  table->LightShowTimer && matchesWave(trace(),introWave,0,1.f,1));
             freshBall();
             options::StopRumble();
             Sound::Enable(false);
@@ -250,6 +274,18 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             auto bonus=trace();
             check("an original scoring cue drives both motors with audio muted",hasDynamics(bonus) &&
                   std::any_of(bonus.begin(),bonus.end(),[](std::pair<Uint16,Uint16> f){return f.first && f.second && f.first!=f.second;}));
+            options::StopRumble();
+            for (const char* saveLight : {"lite199","lite200"})
+                table->find_component(saveLight)->Message(MessageCode::TLightResetAndTurnOff,0);
+            const int balls=table->BallCount;
+            table->Drain->Collision(table->BallList.front(),nullptr,nullptr,0,nullptr);
+            const bool drop=pad.low>30000 && pad.high<11000;
+            mission->Play(nullptr,"ordinary cue over the drain");
+            auto loss=trace();
+            check("before game over, the drop takes priority and the rest of SOUND27 follows the WAV in sync",
+                  drop && balls>1 && table->BallCount==balls-1 && drainWave.size()==57 &&
+                  loss[4]==loss[0] && matchesWave(loss,drainWave,8,.86f,1));
+            freshBall();
             options::StopRumble();
             // A second cue during an audible attack must neither truncate the first tap
             // nor stretch it. Its next separated note still lands on the original beat.
@@ -265,7 +301,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             const bool gap=!pad.low && !pad.high;
             CabinetHaptics::Update(time+225);
             check("overlapping cues finish one tap, leave a gap, and preserve the later note on time",
-                  firstIntact && gap && pad.high>10000 && pad.low<2000);
+                  firstIntact && gap && pad.high>13000 && pad.low<2250);
             options::StopRumble();
             mission->Play(nullptr,"verify simultaneous contact");
             options::Rumble(options::Pulse::Tilt,1);
