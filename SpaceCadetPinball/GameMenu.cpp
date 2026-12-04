@@ -507,6 +507,7 @@ void GameMenu::Draw()
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(padding, Clamp(size.y*.042f,16.f,52.f)));
 	ImGui::Begin("##FlightMenu",nullptr,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|
 		ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse);
+	ImGui::PopStyleVar(); // Begin has captured the bezel padding. Popups use their own margins.
 	if (resetScroll) { ImGui::SetScrollY(0); resetScroll=false; }
 	if(bodyFont) ImGui::PushFont(bodyFont);
 	ImGui::SetWindowFontScale(Clamp(size.y/640.f,.90f,1.20f));
@@ -575,5 +576,5 @@ void GameMenu::Draw()
 		if (help) ImGui::PopItemFlag();
 	}
 	if(bodyFont) ImGui::PopFont();
-	ImGui::End(); ImGui::PopStyleVar();
+	ImGui::End();
 }

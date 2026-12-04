@@ -437,10 +437,49 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         auto popup=ImGui::FindWindowByName("##Combo_00");
         check("settings opens the language picker",popup && popup->Active);
         if (popup && popup->Active) {
-            ImGui::ActivateItem(popup->GetID("Deutsch"));
+            check("first language starts at the normal popup inset",popup->WindowPadding.y==ImGui::GetStyle().WindowPadding.y &&
+                  popup->WindowPadding.y<ImGui::GetFontSize());
+            inputChecks::key(SDLK_DOWN,true); capture("",drawUi,false);
+            inputChecks::key(SDLK_DOWN,false); capture("",drawUi,false);
+            inputChecks::key(SDLK_RETURN,true); capture("",drawUi,false);
+            inputChecks::key(SDLK_RETURN,false); capture("",drawUi,false);
+            check("keyboard selects the next language",options::Options.Language.V=="cs");
+        }
+        GameMenu::SetLanguage("ru");
+        winmain::SetWindowSize(1200);
+        capture("",drawUi,false);
+        ImGui::ActivateItem(settings->GetID("##language"));
+        capture("",drawUi,false);
+        capture("",drawUi,false);
+        popup=ImGui::FindWindowByName("##Combo_00");
+        check("Russian settings opens the language picker",popup && popup->Active);
+        if (popup && popup->Active) {
+            ImGui::SetScrollY(popup,0);
             capture("",drawUi,false);
-            check("selecting a native language name updates the running game",options::Options.Language.V=="de" &&
+            const ImVec2 row(popup->DC.CursorStartPos.x+18,popup->DC.CursorStartPos.y+6);
+            const auto inset=popup->DC.CursorStartPos.y-popup->InnerRect.Min.y;
+            fprintf(report,"  first language inset %.1f px, menu panel inset %.1f px\n",inset,settings->WindowPadding.y);
+            check("large language picker keeps a compact top inset",inset>=0 && inset<=ImGui::GetStyle().WindowPadding.y+1);
+            capture(gallery ? prefix+"language-list-ru.bmp" : "",drawUi,false,false,&row);
+            capture("",drawUi,false,false,&row,true);
+            capture("",drawUi,false,false,&row,false);
+            check("mouse selects English from the first row",options::Options.Language.V=="en" &&
                 info->CurrentMessage && !strcmp(info->CurrentMessage->Text,translations::GetTranslation(Msg::STRING101)));
+        }
+        options::Options.Music.V=true; // Expose the instrument selector in this isolated test profile.
+        capture("",drawUi,false);
+        for (const char* key : {"##size","##cabinetPaint","##musicBank"}) {
+            const auto id=settings->GetID(key);
+            ImGui::SetScrollY(settings,strcmp(key,"##musicBank")==0 ? settings->ScrollMax.y : 0.f);
+            capture("",drawUi,false);
+            ImGui::ActivateItem(id);
+            capture("",drawUi,false);
+            capture("",drawUi,false);
+            popup=ImGui::FindWindowByName("##Combo_00");
+            const bool opened=popup && popup->Active && popup->PopupId==ImHashStr("##ComboPopup",0,id);
+            check(key,opened && popup->DC.CursorStartPos.y+popup->Scroll.y-popup->InnerRect.Min.y<=ImGui::GetStyle().WindowPadding.y+1);
+            if (opened) ImGui::ClosePopupToLevel(0,true);
+            capture("",drawUi,false);
         }
         GameMenu::SetLanguage("zh_TW");
         return fclose(report)==0 && passed;
