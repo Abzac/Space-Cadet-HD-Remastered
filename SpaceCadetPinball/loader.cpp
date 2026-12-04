@@ -106,6 +106,7 @@ void loader::loadfrom(DatFile* datFile)
 
 void loader::unload()
 {
+	options::StopRumble();
 	for (int index = 1; index < sound_count; ++index)
 	{
 		Sound::FreeSound(sound_list[index].WavePtr);
@@ -183,6 +184,8 @@ int loader::get_sound_id(int groupIndex)
 
 				sound_list[soundIndex].Duration = duration;
 				sound_list[soundIndex].WavePtr = Sound::LoadWaveFile(filePath);
+				if (duration > 0 && !sound_list[soundIndex].Mechanical)
+					sound_list[soundIndex].Haptics = CabinetHaptics::FromWave(filePath.c_str());
 			}
 		}
 	}
@@ -346,11 +349,13 @@ Mix_Chunk* loader::sound_clip(int index)
 	return index > 0 && index < sound_count ? sound_list[index].WavePtr : nullptr;
 }
 
-float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice, float impactSpeed)
+float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const char *info, Uint64* voice, float impactSpeed, CabinetHaptics::Role role)
 {
 	if (voice) *voice = 0;
-	if (soundIndex <= 0)
+	if (soundIndex <= 0 || soundIndex >= sound_count) {
+		if (role == CabinetHaptics::Role::Ending) CabinetHaptics::Play({},role);
 		return 0.0;
+	}
 	auto& sound=sound_list[soundIndex];
 	auto plunger=pb::MainTable ? pb::MainTable->Plunger : nullptr;
 	const bool spring=plunger && soundSource==plunger &&
@@ -363,6 +368,7 @@ float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const c
 		if (sound.RubberBumper && SurfaceAudio::BumperSound()) wave=SurfaceAudio::BumperSound();
 	}
 	const auto started = Sound::PlaySound(wave, sound.Mechanical || spring ? soundSource : nullptr, info,gain);
+	if (!spring && !sound.Mechanical) CabinetHaptics::Play(sound.Haptics, role);
 	if (voice) *voice = started;
 	return sound_list[soundIndex].Duration;
 }

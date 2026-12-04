@@ -263,6 +263,7 @@ void pb::toggle_demo()
 
 void pb::replay_level(bool demoMode)
 {
+	options::StopRumble();
 	demo_mode = demoMode;
 	mode_change(GameModes::InGame);
 	if (options::Options.Music)

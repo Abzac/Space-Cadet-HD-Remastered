@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "CabinetHaptics.h"
 #include "CabinetLocale.h"
 #include "options.h"
 
@@ -173,7 +174,8 @@ optionsStruct options::Options
 	{"Cabinet lamp wear", 85},
 	{"Cabinet contact audio", true},
 	{"Cabinet room reverb", false},
-	{"Controller vibration", 50},
+	{"Controller vibration", 70},
+	{"Event vibration", true},
 	{"Window width", 0},
 	{"Window height", 0},
 	{"Analog plunger", true},
@@ -432,6 +434,7 @@ Uint64 rumbleUntil = 0, rumbleStarted = 0;
 int rumblePriority = 0;
 options::Pulse lastPulse = options::Pulse::Surface;
 float rumbleLevel = 0.f;
+bool cueDriving = false, keyboardPlaying = false;
 bool waitForNavRelease = false, virtualPadsOnly = false;
 
 struct HeldInput
@@ -484,6 +487,7 @@ void closeControllers()
 {
 	options::StopRumble();
 	feedbackDevice = -1;
+	keyboardPlaying = false;
 	heldInputs.clear();
 	menuKeys.clear();
 	triggers.clear();
@@ -557,8 +561,9 @@ void options::ControllerUsed(SDL_JoystickID id)
 {
 	if (!controllers.count(id)) return;
 	navigationDevice = id;
+	keyboardPlaying = false;
 	if (feedbackDevice != id) {
-		StopRumble();
+		if (feedbackDevice >= 0) StopRumble();
 		feedbackDevice = id;
 	}
 }
@@ -566,9 +571,44 @@ void options::ControllerUsed(SDL_JoystickID id)
 void options::StopRumble()
 {
 	const auto pad = controllers.find(feedbackDevice);
-	if (rumbleUntil && pad != controllers.end())
+	CabinetHaptics::Clear();
+	if ((rumbleUntil || cueDriving) && pad != controllers.end())
 		SDL_GameControllerRumble(pad->second, 0, 0, 0);
 	rumbleUntil = 0;
+	cueDriving = false;
+}
+
+static bool canRumble(SDL_GameController* pad)
+{
+	if (!SDL_GameControllerHasRumble(pad)) {
+		// SDL2 exposes Bluetooth PlayStation motors only in extended report mode.
+		// Request it on the first real effect; respect an explicit driver override.
+		const auto type = SDL_GameControllerGetType(pad);
+		const char* hint = type == SDL_CONTROLLER_TYPE_PS5 ? SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE :
+		                   type == SDL_CONTROLLER_TYPE_PS4 ? SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE : nullptr;
+		if (virtualPadsOnly || !hint || SDL_GetHint(hint)) return false;
+		SDL_SetHintWithPriority(hint,"1",SDL_HINT_DEFAULT);
+		if (!SDL_GameControllerHasRumble(pad)) return false;
+	}
+	return true;
+}
+
+void options::SetCueMotors(float low, float high, Uint64 now, bool fanfare)
+{
+	// An attached pad can play the opening before the first button press.
+	// With several pads, wait until the player has selected one by using it.
+	if (feedbackDevice < 0 && fanfare && !keyboardPlaying && controllers.size() == 1)
+		feedbackDevice = controllers.begin()->first;
+	const auto pad = controllers.find(feedbackDevice);
+	if (pad == controllers.end() || now < rumbleUntil) return;
+	if (low <= 0 && high <= 0) {
+		if (cueDriving) SDL_GameControllerRumble(pad->second,0,0,0);
+		cueDriving = false;
+		return;
+	}
+	if (!canRumble(pad->second)) return;
+	const float strength = 65535.f * Options.RumbleStrength.V / 100.f;
+	cueDriving = SDL_GameControllerRumble(pad->second,Uint16(low*strength),Uint16(high*strength),80) == 0;
 }
 
 void options::Rumble(Pulse type, float strength)
@@ -578,16 +618,7 @@ void options::Rumble(Pulse type, float strength)
 	    winmain::DemoActive || pb::game_mode != GameModes::InGame) return;
 
 	if (strength <= .035f) return;
-	if (!SDL_GameControllerHasRumble(pad->second)) {
-		// SDL2 exposes Bluetooth PlayStation motors only in extended report mode.
-		// Request it on the first real effect; respect an explicit driver override.
-		const auto type = SDL_GameControllerGetType(pad->second);
-		const char* hint = type == SDL_CONTROLLER_TYPE_PS5 ? SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE :
-		                   type == SDL_CONTROLLER_TYPE_PS4 ? SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE : nullptr;
-		if (virtualPadsOnly || !hint || SDL_GetHint(hint)) return;
-		SDL_SetHintWithPriority(hint,"1",SDL_HINT_DEFAULT);
-		if (!SDL_GameControllerHasRumble(pad->second)) return;
-	}
+	if (!canRumble(pad->second)) return;
 	struct Response { float low, high; Uint32 milliseconds; int priority; };
 	Response hit;
 	switch (type) {
@@ -618,6 +649,7 @@ void options::Rumble(Pulse type, float strength)
 	}
 	const auto duration = Uint32(hit.milliseconds * (.78f + .22f*weight));
 	if (SDL_GameControllerRumble(pad->second, Uint16(65535.f*level*hit.low), Uint16(65535.f*level*hit.high), duration) == 0) {
+		cueDriving = false;
 		rumbleStarted = now;
 		rumbleUntil = now + duration;
 		rumbleLevel = level;
@@ -709,6 +741,7 @@ void options::RouteInput(GameInput input, SDL_JoystickID device, bool down, bool
 		!(winmain::ResumePending() && (action == GameBindings::LeftFlipper || action == GameBindings::RightFlipper))) return;
 	if (action <= GameBindings::BottomTableBump && (input.Type == InputTypes::Keyboard || input.Type == InputTypes::Mouse)) {
 		StopRumble();
+		keyboardPlaying = true;
 		feedbackDevice = -1;
 	}
 	bool first = action == GameBindings::Max || !containsAction(heldInputs, action);
@@ -802,6 +835,8 @@ void options::DrawControlBindings()
 	ImGui::TextUnformatted(cabinetLocale::label(Ui::RumbleStrength));
 	ImGui::SetNextItemWidth(-1);
 	if (ImGui::SliderInt("##rumble", &Options.RumbleStrength.V, 0, 100, "%d%%", ImGuiSliderFlags_NoInput) && !Options.RumbleStrength.V)
+		StopRumble();
+	if (ImGui::Checkbox(cabinetLocale::label(Ui::EventVibration), &Options.EventVibration.V) && !Options.EventVibration.V)
 		StopRumble();
 	ImGui::Spacing();
 	static int keyboardColumn = 0;

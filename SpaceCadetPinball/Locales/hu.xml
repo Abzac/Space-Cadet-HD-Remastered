@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="hu">
+  <ui id="EventVibration">Űreffektek rezgése</ui>
   <ui id="RumbleStrength">Kontrollerrezgés</ui>
   <ui id="Listen">Meghallgatás</ui>
   <ui id="Action">Művelet</ui>

@@ -85,6 +85,8 @@ set(SOURCE_FILES
         SpaceCadetPinball/score.cpp
         SpaceCadetPinball/score.h
         SpaceCadetPinball/Sound.cpp
+        SpaceCadetPinball/CabinetHaptics.cpp
+        SpaceCadetPinball/CabinetHaptics.h
         SpaceCadetPinball/SurfaceAudio.cpp
         SpaceCadetPinball/SurfaceAudio.h
         SpaceCadetPinball/TableReverb.h

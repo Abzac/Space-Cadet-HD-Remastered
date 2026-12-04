@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="zh_TW">
+  <ui id="EventVibration">太空音效震動</ui>
   <ui id="RumbleStrength">控制器震動</ui>
   <ui id="Listen">試聽</ui>
   <ui id="Action">操作</ui>

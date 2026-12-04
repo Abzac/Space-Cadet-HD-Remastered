@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="fi">
+  <ui id="EventVibration">Avaruustehosteiden värinä</ui>
   <ui id="RumbleStrength">Ohjaimen värinä</ui>
   <ui id="Listen">Kuuntele</ui>
   <ui id="Action">Toiminto</ui>

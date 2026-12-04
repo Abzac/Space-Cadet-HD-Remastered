@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "CabinetLocale.h"
 #include "VerifyGame.h"
+#include "CabinetHaptics.h"
+#include "TSound.h"
 #include "CabinetWear.h"
 #include "VerifyTrace.h"
 #include "PlungerTrace61.h"
@@ -207,6 +209,78 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_FEEDBACK",SDL_FALSE))
     {
+        {
+            UsingSdlHint background(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+            inputChecks::VirtualPad pad(0x054c,0x0ce6,"Virtual event-feedback pad");
+            if (!pad.controller) { check("event feedback fixture",false); fclose(report); return false; }
+            check("new profiles default to 70 percent with space effect vibration enabled",
+                  options::Options.RumbleStrength.V==70 && options::Options.EventVibration);
+            auto trace = [&]() {
+                const auto start = SDL_GetTicks64();
+                std::vector<std::pair<Uint16,Uint16>> frames;
+                for (int ms=0; ms<6000; ms+=32) {
+                    CabinetHaptics::Update(start+ms);
+                    frames.emplace_back(pad.low,pad.high);
+                }
+                return frames;
+            };
+            auto hasDynamics = [](const std::vector<std::pair<Uint16,Uint16>>& frames) {
+                unsigned changes = 0, peak = 0;
+                for (size_t i=1;i<frames.size();++i) {
+                    if (frames[i]!=frames[i-1]) ++changes;
+                    peak=std::max<unsigned>(peak,std::max(frames[i].first,frames[i].second));
+                }
+                return changes>=5 && peak>=12000 && peak<=45875 && frames.back().first==0 && frames.back().second==0;
+            };
+            auto opening=trace();
+            check("cold-start fanfare drives the only pad before a press and ends in silence",hasDynamics(opening));
+
+            auto table=pb::MainTable;
+            freshBall();
+            options::StopRumble();
+            Sound::Enable(false);
+            auto mission=dynamic_cast<TSound*>(table->find_component("soundwave9"));
+            if (!mission) { check("mission cue fixture",false); fclose(report); return false; }
+            mission->Play(nullptr,"verify mission cue");
+            auto bonus=trace();
+            check("an original scoring cue drives both motors with audio muted",hasDynamics(bonus) &&
+                  std::any_of(bonus.begin(),bonus.end(),[](std::pair<Uint16,Uint16> f){return f.first && f.second && f.first!=f.second;}));
+            options::StopRumble();
+            mission->Play(nullptr,"verify simultaneous contact");
+            options::Rumble(options::Pulse::Tilt,1);
+            const auto heavy=pad.low, light=pad.high;
+            CabinetHaptics::Update(SDL_GetTicks64()+32);
+            check("a physical tilt takes priority over a simultaneous space cue",heavy>40000 && pad.low==heavy && pad.high==light);
+            options::StopRumble();
+            int pulses=pad.pulses;
+            loader::play_sound(table->FlipperL->HardHitSoundId,table->FlipperL,"verify physical sample");
+            trace();
+            check("mechanical sound has no duplicate synthesized vibration",pulses==pad.pulses);
+            options::Options.EventVibration=false;
+            mission->Play(nullptr,"verify disabled space cue");
+            trace();
+            check("space effect vibration can be switched off independently",pulses==pad.pulses);
+            options::Options.EventVibration=true;
+            options::Options.RumbleStrength=0;
+            mission->Play(nullptr,"verify silent pad");
+            trace();
+            check("the master slider also silences space cues",pulses==pad.pulses);
+            options::Options.RumbleStrength=70;
+            pb::mode_change(GameModes::GameOver); // The last drain changes mode before the fanfare fires.
+            table->Message(MessageCode::GameOver,0.f);
+            auto ending=trace();
+            unsigned changed=0, peak=0;
+            for (size_t i=1;i<ending.size();++i) {
+                changed+=ending[i]!=ending[i-1];
+                peak=std::max<unsigned>(peak,std::max(ending[i].first,ending[i].second));
+            }
+            fprintf(report,"Fanfare: table samples %d/%d, end changes %u, peak %u, unique %d/%d.\n",
+                    table->SoundIndex1,table->SoundIndex2,changed,peak,ending!=opening,ending!=bonus);
+            check("actual game-over fanfare has its own changing rhythm and a silent tail",
+                  hasDynamics(ending) && ending!=opening && ending!=bonus);
+            options::StopRumble();
+            Sound::Enable(true);
+        }
         freshBall();
         auto table = pb::MainTable;
         auto spring = table->Plunger;

@@ -20,6 +20,7 @@
 #include "ResumeBallCue.h"
 #include "StickInput.h"
 #include "VerifyGame.h"
+#include "CabinetHaptics.h"
 #include "TPinballTable.h"
 #include "TPlunger.h"
 #include "TTextBox.h"
@@ -502,10 +503,11 @@ void winmain::MainLoop()
 		if (!ProcessWindowMessages() || bQuit)
 			break;
 
-		UpdateResumeCountdown(SDL_GetTicks64());
+		const auto now = SDL_GetTicks64();
+		UpdateResumeCountdown(now);
+		CabinetHaptics::Update(now);
 		if (!has_focus && BackgroundArtVisible())
 		{
-			const auto now = SDL_GetTicks64();
 			if (now - lastBackgroundFrame >= 66)
 			{
 				RenderFrame(float(double(now - cabinetStarted) * .001));

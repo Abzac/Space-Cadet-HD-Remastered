@@ -1,5 +1,6 @@
 #pragma once
 #include "maths.h"
+#include "CabinetHaptics.h"
 
 
 class TPinballComponent;
@@ -21,6 +22,7 @@ struct soundListStruct
 	float Duration;
 	bool Mechanical{};
 	bool RubberBumper{};
+	CabinetHaptics::Envelope Haptics;
 };
 
 struct visualKickerStruct
@@ -107,7 +109,8 @@ public:
 	static float query_float_attribute(int groupIndex, int groupIndexOffset, int firstValue, float defVal);
 	static int16_t* query_iattribute(int groupIndex, int firstValue, int* arraySize);
 	static Mix_Chunk* sound_clip(int index);
-	static float play_sound(int soundIndex, TPinballComponent *soundSource, const char* info, Uint64* voice = nullptr, float impactSpeed = -1.f);
+	static float play_sound(int soundIndex, TPinballComponent *soundSource, const char* info, Uint64* voice = nullptr, float impactSpeed = -1.f,
+	                        CabinetHaptics::Role role = CabinetHaptics::Role::Event);
 	static DatFile* loader_table;
 private:
 	static errorMsg loader_errors[];

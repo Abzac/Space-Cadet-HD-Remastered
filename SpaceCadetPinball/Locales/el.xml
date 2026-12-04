@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="el">
+  <ui id="EventVibration">Δόνηση διαστημικών εφέ</ui>
   <ui id="RumbleStrength">Δόνηση χειριστηρίου</ui>
   <ui id="Listen">Ακρόαση</ui>
   <ui id="Action">Ενέργεια</ui>

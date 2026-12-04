@@ -452,7 +452,7 @@ int TPinballTable::Message(MessageCode code, float value)
 			pb::MissTextBox->Clear();
 			pb::InfoTextBox->Display(Msg::STRING125, -1.0f);
 			LightGroup->Message(MessageCode::TLightGroupLightShowAnimation, 0.2f);
-			auto time = loader::play_sound(SoundIndex1, nullptr, "TPinballTable2");
+			auto time = loader::play_sound(SoundIndex1, nullptr, "TPinballTable2", nullptr, -1.f, CabinetHaptics::Role::Opening);
 			if (time < 0)
 				time = 5.0f;
 			LightShowTimer = timer::set(time, this, LightShow_timeout);
@@ -557,7 +557,7 @@ int TPinballTable::Message(MessageCode code, float value)
 		}
 		break;
 	case MessageCode::GameOver:
-		loader::play_sound(SoundIndex2, nullptr, "TPinballTable3");
+		loader::play_sound(SoundIndex2, nullptr, "TPinballTable3", nullptr, -1.f, CabinetHaptics::Role::Ending);
 		pb::MissTextBox->Clear();
 		pb::InfoTextBox->Display(Msg::STRING135, -1.0);
 		EndGameTimeoutTimer = timer::set(3.0, this, EndGame_timeout);

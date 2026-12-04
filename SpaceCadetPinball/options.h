@@ -136,6 +136,7 @@ public:
 	enum class Pulse { Surface, Rail, Post, Rubber, Bumper, Slingshot, Plunger, Launch, Nudge, Tilt };
 	static void Rumble(Pulse type, float strength);
 	static void StopRumble();
+	static void SetCueMotors(float low, float high, Uint64 now, bool fanfare);
 	static void ControllerUsed(SDL_JoystickID id);
 	static void WaitForControllerRelease();
 	static std::string NewGamePrompt(const char* keyboardPrompt);
@@ -319,6 +320,7 @@ struct optionsStruct
 	BoolOption ContactAudio;
 	BoolOption RoomAudio;
 	IntOption RumbleStrength;
+	BoolOption EventVibration;
 	IntOption WindowWidth;
 	IntOption WindowHeight;
 	BoolOption StickPlunger;

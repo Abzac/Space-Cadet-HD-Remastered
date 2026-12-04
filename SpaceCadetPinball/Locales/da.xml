@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="da">
+  <ui id="EventVibration">Vibration ved rumeffekter</ui>
   <ui id="RumbleStrength">Vibration i controller</ui>
   <ui id="Listen">Lyt</ui>
   <ui id="Action">Handling</ui>

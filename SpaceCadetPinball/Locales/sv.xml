@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="sv">
+  <ui id="EventVibration">Vibration vid rymdeffekter</ui>
   <ui id="RumbleStrength">Handkontrollens vibration</ui>
   <ui id="Listen">Lyssna</ui>
   <ui id="Action">Åtgärd</ui>

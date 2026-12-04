@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="de">
+  <ui id="EventVibration">Vibration bei Weltraumeffekten</ui>
   <ui id="RumbleStrength">Controller-Vibration</ui>
   <ui id="Listen">Anhören</ui>
   <ui id="Action">Aktion</ui>

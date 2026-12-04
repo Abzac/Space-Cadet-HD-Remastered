@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="tr">
+  <ui id="EventVibration">Uzay efektlerinde titreşim</ui>
   <ui id="RumbleStrength">Oyun kumandası titreşimi</ui>
   <ui id="Listen">Dinle</ui>
   <ui id="Action">Eylem</ui>
