@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "CabinetLocale.h"
 #include "VerifyGame.h"
 #include "CabinetWear.h"
 #include "VerifyTrace.h"
@@ -62,6 +63,7 @@ namespace
     {
         uint32_t boardHash = 2166136261u;
         uint32_t centerHash = 2166136261u;
+        uint32_t textHash = 2166136261u;
         int countdownLensPixels = 0;
         int litPixels = 0;
         int hintPixels = 0;
@@ -130,6 +132,7 @@ namespace
                     for (int x=box.x;x<box.x+box.w;++x)
                     {
                         const Uint32 rgb=row[x];
+                        if (i==1 || i==2) result.textHash=(result.textHash^rgb)*16777619u;
                         const int r=(rgb>>16)&255,g=(rgb>>8)&255,b=rgb&255;
                         if (i==3) {
                             if (r>28 && g>28 && b>28) {
@@ -268,12 +271,16 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         right->Message(MessageCode::TLightTurnOn,0);
         step(100);
         render::update();
+        pb::InfoTextBox->Clear(); pb::InfoTextBox->Display(Msg::STRING101,-1);
+        pb::MissTextBox->Clear(); pb::MissTextBox->Display(Msg::STRING102,-1);
+        uint32_t textHash=0;
         auto count=[&](float t) {
-            capture("",drawUi,true,false,nullptr,false,t);
+            textHash=capture("",drawUi,true,false,nullptr,false,t).textHash;
             return std::count_if(render::EmissiveRegions.begin(),render::EmissiveRegions.end(),
                 [](const EmissiveRegion& r){return r.emissionLoss>0;});
         };
         check("no manual contact before keypress",count(.3f)==0);
+        const auto steadyText=textHash;
         inputChecks::tap(SDLK_4);
         const auto first=count(.32f);
         check("top-row 4 previews both steady lenses on its first frame",first==2);
@@ -282,13 +289,103 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         render::update();
         check("a lens claimed by the native flasher drops out of the second pulse",count(.45f)==1);
         check("preview ends after one burst",count(.59f)==0);
+        bool matrixMoved=false;
+        for (int i=0;i<20;++i) {
+            count(.60f+.02f*i);
+            matrixMoved |= textHash!=steadyText;
+        }
+        check("4 starts the ordinary asynchronous text-contact series",matrixMoved);
+        count(1.17f);
+        check("all previewed text contacts recover",textHash==steadyText);
         inputChecks::tap(SDLK_4);
-        check("a second press restarts only the eligible contact",count(.65f)==1);
+        check("a second press restarts only the eligible contact",count(1.20f)==1);
         options::Options.CabinetWearAmount=0;
         inputChecks::tap(SDLK_4);
-        check("disabled cabinet wear stays off",count(.68f)==0);
+        check("disabled cabinet wear stays off",count(1.24f)==0 && textHash==steadyText);
         fprintf(report,"Simultaneous eligible inserts at the first keypress: %d. HDR: %s.\n",
             int(first),HdrOutput::Active()?"active":"off");
+        return fclose(report)==0 && passed;
+    }
+    if (const char* expected=SDL_getenv("SPACECADET_VERIFY_SAVED_LANGUAGE"))
+    {
+        check("saved language loaded before first frame",options::Options.Language.V==expected &&
+            !strcmp(translations::GetCurrentLanguage()->ShortName,expected));
+        auto font=ImGui::GetIO().Fonts->Fonts[0];
+        check("font atlas covers the saved language",font->FindGlyphNoFallback(0x9ad4)!=nullptr);
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_LANGUAGES", SDL_FALSE))
+    {
+        freshBall();
+        check("fresh profile defaults to English",options::Options.Language.V=="en");
+        winmain::SetWindowSize(600);
+        auto info=pb::InfoTextBox, mission=pb::MissTextBox;
+        info->Clear(); info->Display(Msg::STRING101,-1);
+        mission->Clear(); mission->Display(Msg::STRING102,-1);
+        const bool gallery=SDL_GetHintBoolean("SPACECADET_LANGUAGE_PROOFS",SDL_FALSE)!=0;
+        for (const auto& choice : cabinetLocale::choices)
+        {
+            GameMenu::SetLanguage(choice.code);
+            bool ok=options::Options.Language.V==choice.code && translations::GetCurrentLanguage()->Language==choice.language;
+            ok &= info->CurrentMessage && !strcmp(info->CurrentMessage->Text,translations::GetTranslation(Msg::STRING101));
+            const std::string path=prefix+choice.code+"-";
+            capture("",drawUi,false);
+            const auto field=capture(gallery?path+"table.bmp":"",drawUi,false);
+            ok &= field.saved && field.hintsAligned && field.displayGreenOverBlue[1]>0 && field.displayGreenOverBlue[2]>0;
+            for (int width : {900,1200}) {
+                winmain::SetWindowSize(width);
+                capture("",drawUi,false);
+                ok &= capture("",drawUi,false).hintsAligned;
+            }
+            winmain::SetWindowSize(600);
+            capture("",drawUi,false);
+            for (int i=0;i<int(Msg::Max);++i)
+            {
+                const char* p=translations::GetTranslation(static_cast<Msg>(i));
+                while (*p)
+                {
+                    unsigned c;
+                    p+=ImTextCharFromUtf8(&c,p,nullptr);
+                    if (c<32) continue;
+                    ok &= cabinetLocale::bitmap(c)!=nullptr;
+                    for (auto font : ImGui::GetIO().Fonts->Fonts) ok &= font->FindGlyphNoFallback((ImWchar)c)!=nullptr;
+                }
+            }
+            const auto panel=[&](const char* name) {
+                capture("",drawUi,false);
+                capture("",drawUi,false); // the vertical scrollbar takes its width on the following layout
+                const auto shot=capture(gallery ? path+name+".bmp" : "",drawUi,false);
+                const auto window=ImGui::FindWindowByName("##FlightMenu");
+                const bool fits=window && window->ScrollMax.x<=1.f && (strcmp(name,"help") || window->Scroll.y<=1.f) &&
+                    window->ContentSize.x<=window->InnerRect.GetWidth()-2*window->WindowPadding.x+2;
+                if (!fits && window) fprintf(report,"  %s content %.1f / %.1f\n",name,window->ContentSize.x,window->InnerRect.GetWidth()-2*window->WindowPadding.x);
+                return shot.saved && fits;
+            };
+            GameMenu::Toggle(); ok &= panel("home");
+            GameMenu::Settings(); ok &= panel("settings");
+            GameMenu::Controls(); ok &= panel("controls");
+            GameMenu::Scores(); ok &= panel("scores");
+            GameMenu::Help(); ok &= panel("help");
+            GameMenu::Help(); GameMenu::Toggle(); GameMenu::Toggle();
+            if (!field.hintsAligned) fprintf(report,"  footer outside alignment tolerance, width %d\n",field.width);
+            check(choice.code,ok);
+        }
+        GameMenu::SetLanguage("en");
+        GameMenu::Settings();
+        capture("",drawUi,false);
+        auto settings=ImGui::FindWindowByName("##FlightMenu");
+        ImGui::ActivateItem(settings->GetID("##language"));
+        capture("",drawUi,false);
+        capture(gallery ? prefix+"language-list.bmp" : "",drawUi,false);
+        auto popup=ImGui::FindWindowByName("##Combo_00");
+        check("settings opens the language picker",popup && popup->Active);
+        if (popup && popup->Active) {
+            ImGui::ActivateItem(popup->GetID("Deutsch"));
+            capture("",drawUi,false);
+            check("selecting a native language name updates the running game",options::Options.Language.V=="de" &&
+                info->CurrentMessage && !strcmp(info->CurrentMessage->Text,translations::GetTranslation(Msg::STRING101)));
+        }
+        GameMenu::SetLanguage("zh_TW");
         return fclose(report)==0 && passed;
     }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_INSERT_OPTICS", SDL_FALSE))

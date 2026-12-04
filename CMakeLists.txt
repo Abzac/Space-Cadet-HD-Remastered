@@ -157,6 +157,7 @@ set(SOURCE_FILES
         SpaceCadetPinball/TTableLayer.cpp
         SpaceCadetPinball/TTableLayer.h
         SpaceCadetPinball/CabinetDisplay.cpp
+        SpaceCadetPinball/CabinetLocale.cpp
         SpaceCadetPinball/RailReflections.cpp
         SpaceCadetPinball/RailReflections.h
         SpaceCadetPinball/CabinetDisplay.h
@@ -220,6 +221,10 @@ if(WIN32)
 	set_target_properties(SpaceCadetPinball PROPERTIES OUTPUT_NAME SpaceCadetHD)
 endif()
 
+set(CABINET_UI_FONT "${CMAKE_CURRENT_SOURCE_DIR}/SpaceCadetPinball/Fonts/CabinetUI.otf")
+add_custom_command(TARGET SpaceCadetPinball POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CABINET_UI_FONT}" "$<TARGET_FILE_DIR:SpaceCadetPinball>/CabinetUI.otf")
+
 # Skip pch on foreign code
 set_source_files_properties(
         SpaceCadetPinball/imgui.cpp
@@ -262,6 +267,7 @@ endif()
 if(UNIX AND NOT APPLE)
 	include(GNUInstallDirs)
 	install(TARGETS "${PROJECT_NAME}" RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+	install(FILES "${CABINET_UI_FONT}" DESTINATION "${CMAKE_INSTALL_BINDIR}")
 	install(FILES "${CMAKE_SOURCE_DIR}/Platform/Linux/${PROJECT_NAME}.desktop" DESTINATION "share/applications")
 	install(FILES "${CMAKE_SOURCE_DIR}/Platform/Linux/${PROJECT_NAME}.metainfo.xml" DESTINATION "share/metainfo")
 	foreach(S 16 32 48 128 192)

@@ -13,6 +13,7 @@ public:
     int Draw(SDL_Renderer* renderer, SDL_Rect aperture, int nativeWidth, int nativeHeight,
              const char* text, int endTicks, SDL_Point panelOrigin, int availableWearDots);
     static int DrawCounterWear();
+    static void PreviewContacts();
     static constexpr int MaxWearDots = 5;
     void BeginMessage(int ticks);
     static bool SupportsLanguage();
@@ -24,6 +25,6 @@ private:
     std::string cachedText;
     int width = 0, height = 0, pages = 0, startTicks = 0;
     int pageDwellMs = 0;
-    bool cachedRussianText=false;
+    int cachedLanguage=-1;
     std::vector<std::vector<SDL_Point>> pageSites;
 };

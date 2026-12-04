@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "translations.h"
+#include "CabinetLocale.h"
 
 
 Lang translations::CurrentLanguage = Lang::English;
@@ -63,6 +64,11 @@ const char* translations::GetTranslation(Msg id)
 	if (!TextArray::contains(id))
 		return "!Missing MsgId!";
 
+	if (cabinetLocale::international()) {
+		if (id==Msg::STRING123) return cabinetLocale::text("", "Paused\n%sSpace");
+		if (id==Msg::STRING125) return cabinetLocale::text("", "Space — new game");
+	}
+
 	// Current language assumed in bounds at this point
 	auto text = Translations.Get(id, CurrentLanguage);
 
@@ -92,6 +98,8 @@ void translations::GetGlyphRange(ImVector<ImWchar>* ranges)
 
 	builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
 	builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesCyrillic());
+	static const ImWchar european[] = {0x100,0x17f,0x370,0x3ff,0};
+	builder.AddRanges(european);
 	builder.AddText("— · × →");
 	builder.BuildRanges(ranges);
 }

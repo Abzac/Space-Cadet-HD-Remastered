@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "CabinetDisplay.h"
 #include "CabinetWear.h"
+#include "CabinetLocale.h"
 #include "options.h"
 #include "translations.h"
 #include "CabinetCyrillic.h"
@@ -189,11 +190,32 @@ namespace
     }
 
     using Word = std::vector<MatrixLetter>;
+    MatrixLetter internationalLetter(char32_t code)
+    {
+        const auto* glyph=cabinetLocale::bitmap(code);
+        if (!glyph) glyph=cabinetLocale::bitmap('?');
+        MatrixLetter ch;
+        ch.code=code;
+        int first=glyph->width, last=-1;
+        for (int y=0;y<16;++y)
+            for (int x=0;x<glyph->width;++x)
+                if (glyph->rows[y] & (1u<<(glyph->width-1-x)))
+                {
+                    first=std::min(first,x); last=std::max(last,x);
+                    ch.sites.push_back({x,y});
+                }
+        for (auto& site : ch.sites) site.x-=first;
+        ch.width=last>=first ? last-first+1 : 3;
+        return ch;
+    }
+
     using Paragraph = std::vector<Word>;
     std::vector<Paragraph> readWords(const char* text, bool russianText, MatrixLetter& hyphen)
     {
         const int stockFont=pb::record_table && !pb::FullTiltMode ? pb::record_table->record_labeled("pbmsg_ft") : -1;
-        hyphen = readLetter(U'-', stockFont, russianText);
+        const bool extra=cabinetLocale::international();
+        const auto letter=[&](char32_t c){ return extra ? internationalLetter(c) : readLetter(c,stockFont,russianText); };
+        hyphen = letter(U'-');
         std::vector<Paragraph> paragraphs(1);
         Word word;
         while (*text)
@@ -203,12 +225,12 @@ namespace
             if (count<=0) break;
             text+=count;
             if (code=='\r') continue;
-            if (code=='\n' || code==' ' || code=='\t' || code==0xa0 || code==0x202f)
+            if (code=='\n' || code==' ' || code=='\t' || code==0xa0 || code==0x202f || code==0x3000)
             {
                 if (!word.empty()) { paragraphs.back().push_back(std::move(word)); word.clear(); }
                 if (code=='\n') paragraphs.emplace_back();
             }
-            else word.push_back(readLetter(code,stockFont,russianText));
+            else word.push_back(letter(code));
         }
         if (!word.empty()) paragraphs.back().push_back(std::move(word));
         return paragraphs;
@@ -267,7 +289,7 @@ namespace
 
     std::vector<Line> wrap(const std::vector<Paragraph>& text, int width, bool russianText, const MatrixLetter& hyphen)
     {
-        constexpr int gap=2, space=6; // one lens between letters, three extra at a word break
+        const int gap=cabinetLocale::international() ? 1 : 2, space=3*gap;
         std::vector<Line> lines;
         for (const auto& paragraph : text)
         {
@@ -326,6 +348,9 @@ namespace
                         else if (soft > start) { end = soft; insertHyphen = true; }
                         else if (word.size()-end == 1 && end-start >= 3) --end;
                     }
+                    if (cabinetLocale::denseMatrix() && end>start+1 && end<word.size() &&
+                        std::u32string(U"，。！？、：；）》」』").find(word[end].code)!=std::u32string::npos)
+                        --end;
                     for (; start < end; ++start)
                     {
                         lines.back().push_back({&word[start], cursor});
@@ -387,13 +412,14 @@ namespace
         return lens;
     }
 
-    void lightLens(std::vector<SDL_Color>& frame, int width, int height, int left, int top)
+    void lightLens(std::vector<SDL_Color>& frame, int width, int height, int left, int top, bool dense)
     {
         const auto& lens = cabinetLens();
-        for (int y = std::max(0,-top); y < std::min(lensSize,height-top); ++y)
-            for (int x = std::max(0,-left); x < std::min(lensSize,width-left); ++x)
+        const int step=dense ? 2 : 1, size=lensSize/step;
+        for (int y = std::max(0,-top); y < std::min(size,height-top); ++y)
+            for (int x = std::max(0,-left); x < std::min(size,width-left); ++x)
             {
-                const auto& source = lens[y*lensSize+x];
+                const auto& source = lens[(y*step)*lensSize+x*step];
                 auto& dest = frame[(top+y)*width+left+x];
                 // Keep the nearer lens. The glass between two lit sites must not
                 // accumulate their light into a third apparent diode.
@@ -408,7 +434,9 @@ namespace
 
         MatrixLetter hyphen;
         const auto paragraphs=readWords(text,russianText,hyphen);
-        constexpr int marginX=2, leading=22;
+        constexpr int marginX=2;
+        const bool dense=cabinetLocale::international();
+        const int leading=dense ? 16 : 22;
         const auto lines=wrap(paragraphs,std::max(1,width-2*marginX),russianText,hyphen);
         const int rowsPerPage=std::max(1,panelHeight/leading);
         const int pages=(int(lines.size())+rowsPerPage-1)/rowsPerPage;
@@ -425,7 +453,8 @@ namespace
                     const int rowY=1+(int(i)%rowsPerPage)*leading+p.y;
                     const int y=(int(i)/rowsPerPage)*pageStride+pageGuard+rowY;
                     if (x<width && rowY<panelHeight) {
-                        lightLens(pixels,tw,th,x*texels-lensInset,y*texels-lensInset);
+                        const int inset=dense ? 1 : lensInset;
+                        lightLens(pixels,tw,th,x*texels-inset,y*texels-inset,dense);
                         sites[i/rowsPerPage].push_back({x,rowY});
                     }
                 }
@@ -446,7 +475,7 @@ namespace
 
     struct WornDiode { SDL_Point position; float loss; };
 
-    void shadeDiodes(const WornDiode* sites, int count, SDL_Rect rect, int width, int height)
+    void shadeDiodes(const WornDiode* sites, int count, SDL_Rect rect, int width, int height, bool dense=false)
     {
         const auto scale=ImGui::GetIO().DisplayFramebufferScale;
         if (rect.w<=0 || rect.h<=0 || scale.x<=0 || scale.y<=0) return;
@@ -460,16 +489,35 @@ namespace
             const auto& p=sites[i].position;
             const int shade=int(std::lround(255.f*.78f*sites[i].loss*amount));
             // Cover one diode (two native pixels), including its coloured shoulder.
-            draw->AddRectFilled({left+(p.x-.5f)*dx,top+(p.y-.5f)*dy},
-                                {left+(p.x+1.5f)*dx,top+(p.y+1.5f)*dy},IM_COL32(0,0,0,shade));
+            const float edge=dense ? 0.f : .5f;
+            draw->AddRectFilled({left+(p.x-edge)*dx,top+(p.y-edge)*dy},
+                                {left+(p.x+1.f+edge)*dx,top+(p.y+1.f+edge)*dy},IM_COL32(0,0,0,shade));
         }
         draw->PopClipRect();
+    }
+
+    bool previewPending = false;
+    float previewStart = -2.f;
+    uint32_t previewSequence = 0;
+
+    cabinetWear::DisplayEvent matrixEvent()
+    {
+        const float now = winmain::CabinetWearTime;
+        if (previewPending)
+        {
+            previewStart = now;
+            previewPending = false;
+        }
+        const float age = now - previewStart;
+        const uint32_t seed = cabinetWear::mix(previewSequence ^ 0x473abe21u);
+        cabinetWear::DisplayEvent preview{seed, age, cabinetWear::contactLoss(age, seed)};
+        return previewSequence && preview.active() ? preview : cabinetWear::display(now);
     }
 
     int shadeTextDiodes(const std::vector<SDL_Point>& lit, SDL_Point origin, SDL_Rect rect,
                         int width, int height, int available)
     {
-        const auto event = cabinetWear::display(winmain::CabinetWearTime);
+        const auto event = matrixEvent();
         if (lit.empty() || available <= 0 || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || !event.active()) return 0;
         const int count = std::min(available, 1 + static_cast<int>(lit.size()/90));
         WornDiode selected[CabinetDisplay::MaxWearDots];
@@ -494,15 +542,22 @@ namespace
             }
             selected[i].loss = cabinetWear::textContactLoss(event.age,cabinetWear::mix(contact ^ event.seed ^ 0x854cd179u));
         }
-        shadeDiodes(selected,count,rect,width,height);
+        shadeDiodes(selected,count,rect,width,height,cabinetLocale::international());
         return count;
+    }
+}
+
+void CabinetDisplay::PreviewContacts()
+{
+    if (options::Options.CabinetWearAmount.V > 0) {
+        ++previewSequence;
+        previewPending = true;
     }
 }
 
 bool CabinetDisplay::SupportsLanguage()
 {
-    const auto lang = translations::GetCurrentLanguage()->Language;
-    return lang == Lang::Russian || lang == Lang::English;
+    return cabinetLocale::find(translations::GetCurrentLanguage()->ShortName)!=nullptr;
 }
 
 bool CabinetDisplay::ExportFontSamples(const std::string& path)
@@ -563,8 +618,15 @@ int CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth,
 {
     if (rect.w < 1 || rect.h < 1 || nativeWidth < 1 || nativeHeight < 1 || !text || !*text) return 0;
 
-    const bool russianText = translations::GetCurrentLanguage()->Language == Lang::Russian;
-    if (!texture || cachedRussianText != russianText || cachedText != text || width != nativeWidth || height != nativeHeight)
+    const auto language = translations::GetCurrentLanguage()->Language;
+    const bool russianText = language == Lang::Russian;
+    // A fixed 4:3 lens pitch gives the 16-row face two lines in the 44-pixel aperture.
+    // Letter and panel metrics always change together, independent of the message.
+    if (cabinetLocale::international()) {
+        nativeWidth=std::max(1,nativeWidth*3/4);
+        nativeHeight=std::max(1,nativeHeight*3/4);
+    }
+    if (!texture || cachedLanguage != int(language) || cachedText != text || width != nativeWidth || height != nativeHeight)
     {
         auto replacement = rasterize(renderer, text, nativeWidth, nativeHeight, russianText, pages, pageSites);
         if (!replacement) return 0;
@@ -572,7 +634,7 @@ int CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth,
         if (texture) SDL_DestroyTexture(texture);
         texture = replacement;
         cachedText = text;
-        cachedRussianText = russianText;
+        cachedLanguage = int(language);
         width = nativeWidth; height = nativeHeight;
     }
     const ImVec2 scale = ImGui::GetIO().DisplayFramebufferScale;
@@ -602,7 +664,7 @@ int CabinetDisplay::Draw(SDL_Renderer* renderer, SDL_Rect rect, int nativeWidth,
 int CabinetDisplay::DrawCounterWear()
 {
     const auto table=pb::MainTable;
-    const auto event = cabinetWear::display(winmain::CabinetWearTime);
+    const auto event = matrixEvent();
     if (!table || pb::FullTiltMode || !options::Options.CabinetWearAmount.V || !event.active()) return 0;
     const auto site = cabinetWear::counterSite(event.seed);
     if (site.x<0) return 0;

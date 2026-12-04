@@ -13,6 +13,8 @@
 #include "font_selection.h"
 #include "HdrOutput.h"
 #include "HdRenderer.h"
+#include "CabinetDisplay.h"
+#include "CabinetLocale.h"
 #include "GameMenu.h"
 #include "ResumeOverlay.h"
 #include "ResumeBallCue.h"
@@ -48,7 +50,7 @@ namespace
 
 	const char* wording(const char* russian, const char* english)
 	{
-		return translations::GetCurrentLanguage()->Language == Lang::Russian ? russian : english;
+		return cabinetLocale::text(russian,english);
 	}
 
 	SDL_Rect usableDisplay()
@@ -361,8 +363,8 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 			if (!fontLoaded)
 				printf("Failed to load font: %s, using embedded font.\n", fileName);
-			io.Fonts->Build();
 		}
+		cabinetLocale::buildMenuFonts(io.Fonts);
 		ImGui_Render_Init(renderer);
 		ImGui::StyleColorsDark();
 		GameMenu::Style();
@@ -796,8 +798,10 @@ int winmain::event_handler(const SDL_Event* event)
 	if (event->type==SDL_KEYDOWN && !uiWantsInput && !CabinetMenuOpen() && options::Options.EnhancedArt &&
 	    event->key.keysym.scancode>=SDL_SCANCODE_1 && event->key.keysym.scancode<=SDL_SCANCODE_4 &&
 	    !(event->key.keysym.mod & (KMOD_ALT | KMOD_GUI)) && options::MapGameInput(input).empty()) {
-		if (event->key.keysym.scancode==SDL_SCANCODE_4)
+		if (event->key.keysym.scancode==SDL_SCANCODE_4) {
 			HdRenderer::PreviewLampContacts();
+			CabinetDisplay::PreviewContacts();
+		}
 		else
 			GameMenu::SelectCabinetPaint(event->key.keysym.scancode-SDL_SCANCODE_1);
 		return 1;

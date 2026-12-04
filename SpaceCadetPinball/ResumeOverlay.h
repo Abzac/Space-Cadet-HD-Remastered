@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include "CabinetCyrillic.h"
+#include "CabinetLocale.h"
 #include "imgui.h"
 
 namespace ResumeOverlay
@@ -30,13 +31,37 @@ inline void Draw(int stage, float progress, bool russian)
 	if (stage < 0 || stage > 3) return;
 	const char32_t digit[] = {U'0' + static_cast<char32_t>(stage), 0};
 	const char32_t* label = stage ? digit : (russian ? U"ВПЕРЁД!" : U"GO!");
+	std::vector<SDL_Point> dots;
 	int columns = -1, rows = 0;
+	if (!stage && cabinetLocale::international())
+	{
+		const char* p=cabinetLocale::text("ВПЕРЁД!","GO!");
+		while (*p)
+		{
+			unsigned code;
+			p+=ImTextCharFromUtf8(&code,p,nullptr);
+			const auto letter=cabinetLocale::bitmap(code);
+			if (!letter) continue;
+			for (int y=0;y<16;++y)
+				for (int x=0;x<letter->width;++x)
+					if (letter->rows[y] & (1u<<(letter->width-1-x)))
+						dots.push_back({columns+1+x,y});
+			columns+=letter->width+1;
+		}
+		rows=16;
+	}
+	else
 	for (auto ch = label; *ch; ++ch)
 	{
 		const auto& letter = LensMask(*ch);
-		columns += letter.width + 1;
 		for (int row = 0; row < 11; ++row)
-			if (letter.rows[row]) rows = std::max(rows, row + 1);
+			for (int x=0;x<letter.width;++x)
+				if (letter.rows[row] & (1u<<x))
+				{
+					rows=std::max(rows,row+1);
+					dots.push_back({columns+1+x,row});
+				}
+		columns += letter.width + 1;
 	}
 	const auto view = ImGui::GetMainViewport();
 	const auto center = view->GetCenter();
@@ -61,17 +86,9 @@ inline void Draw(int stage, float progress, bool russian)
 	{
 		const ImU32 alpha = static_cast<ImU32>((layer.color >> IM_COL32_A_SHIFT) * opacity + .5f);
 		const ImU32 color = (layer.color & ~IM_COL32_A_MASK) | (alpha << IM_COL32_A_SHIFT);
-		int column = 0;
-		for (auto ch = label; *ch; ++ch)
-		{
-			const auto& letter = LensMask(*ch);
-			for (int y = 0; y < rows; ++y)
-				for (int x = 0; x < letter.width; ++x)
-					if (letter.rows[y] & (1u << x))
-						list->AddCircleFilled({firstX + (column + x + layer.dx) * pitch,
-							firstY + (y + layer.dy) * pitch}, layer.radius * pitch, color, 12);
-			column += letter.width + 1;
-		}
+		for (const auto& dot : dots)
+			list->AddCircleFilled({firstX + (dot.x + layer.dx)*pitch,
+				firstY + (dot.y + layer.dy)*pitch},layer.radius*pitch,color,12);
 	}
 }
 }

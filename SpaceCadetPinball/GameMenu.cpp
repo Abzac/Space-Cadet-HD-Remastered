@@ -11,6 +11,7 @@
 #include "translations.h"
 #include "TTextBox.h"
 #include "CabinetDisplay.h"
+#include "CabinetLocale.h"
 #include "CabinetMenuArt.h"
 
 namespace
@@ -28,7 +29,7 @@ namespace
 	const ImVec4 muted{.67f,.72f,.8f,1};
 	const char* tr(const char* ru,const char* en)
 	{
-		return translations::GetCurrentLanguage()->Language == Lang::Russian ? ru : en;
+		return cabinetLocale::text(ru,en);
 	}
 	void go(Page next)
 	{
@@ -109,11 +110,19 @@ namespace
 	void displayAndSound()
 	{
 		auto& opt=options::Options;
-		const auto language=translations::GetCurrentLanguage()->Language;
+		const auto currentLanguage=cabinetLocale::find(translations::GetCurrentLanguage()->ShortName);
 		ImGui::TextUnformatted(tr("Язык","Language"));
-		if (ImGui::RadioButton("Русский",language==Lang::Russian) && language!=Lang::Russian) GameMenu::SetLanguage("ru");
-		ImGui::SameLine();
-		if (ImGui::RadioButton("English",language==Lang::English) && language!=Lang::English) GameMenu::SetLanguage("en");
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo("##language",currentLanguage ? currentLanguage->name : "English"))
+		{
+			for (const auto& choice : cabinetLocale::choices)
+			{
+				const bool selected=&choice==currentLanguage;
+				if (ImGui::Selectable(choice.name,selected) && !selected) GameMenu::SetLanguage(choice.code);
+				if (selected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
 		ImGui::Spacing();
 		if (ImGui::Checkbox(tr("Таймер после паузы","Resume countdown"),&opt.ResumeCountdown.V))
 		{
@@ -313,7 +322,7 @@ namespace
 			for(int col=0;col<4;++col)
 			{
 				ImGui::TableSetColumnIndex(col);
-				ImGui::TextColored(gold,"%s",ImGui::TableGetColumnName(col));
+				cabinetLocale::cellText(ImGui::TableGetColumnName(col),ImGui::GetColorU32(gold));
 			}
 			for(auto action : {GameBindings::LeftFlipper,GameBindings::RightFlipper,GameBindings::Plunger})
 			{
@@ -333,7 +342,7 @@ namespace
 			}
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::TextUnformatted(tr("Толчки стола","Nudges"));
+			ImGui::TextWrapped("%s",tr("Толчки стола","Nudges"));
 			for(int device=0;device<3;++device)
 			{
 				ImGui::TableSetColumnIndex(device+1);
@@ -388,7 +397,7 @@ void GameMenu::SelectCabinetPaint(int preset)
 
 void GameMenu::SetLanguage(const char* code)
 {
-	if (strcmp(code,"ru") && strcmp(code,"en")) return;
+	if (!cabinetLocale::find(code)) return;
 	translations::SetCurrentLanguage(code);
 	options::Options.Language.V=code;
 	options::Options.Language.Save();
@@ -460,6 +469,7 @@ void GameMenu::Toggle()
 	else resume(true);
 }
 void GameMenu::Controls() { if (!open) openHome(); go(Page::Controls); }
+void GameMenu::Settings() { if (!open) openHome(); go(Page::Settings); }
 bool GameMenu::IsOpen() { return open; }
 
 void GameMenu::Draw()
@@ -526,7 +536,7 @@ void GameMenu::Draw()
 		if (ImGui::IsItemHovered())
 			ImGui::SetTooltip("%s",tr("Боковые пружины, полный бак и последний шанс у кончика флиппера.",
 				"Reusable kickbacks, a full fuel tank and a last-chance flipper shot."));
-		if (button(tr("Настройки","Settings"),false,-1,Icon::Settings)) go(Page::Settings);
+		if (button(tr("Настройки","Settings"),false,-1,Icon::Settings)) Settings();
 		if (button(tr("Управление","Controls"),false,-1,Icon::Controls)) go(Page::Controls);
 		if (button(tr("Рекорды","High scores"),false,-1,Icon::Scores)) Scores();
 		if (button(tr("Помощь","Help"),false,-1,Icon::Help)) Help();
@@ -543,7 +553,7 @@ void GameMenu::Draw()
 			page==Page::ClearScores ? tr("Очистить таблицу?","Clear this board?") :
 			page==Page::Help ? tr("Как играть","How to play") : tr("Выход","Quit");
 		cabinetMenuArt::masthead(header,titleFont,false);
-		if (page!=Page::Record && page!=Page::Scores) primaryFocus();
+		if (page!=Page::Record && page!=Page::Scores && page!=Page::Help) primaryFocus();
 		if (page==Page::Settings) displayAndSound();
 		else if (page==Page::Controls) options::DrawControlBindings();
 		else if (page==Page::Help) helpSheet();
@@ -566,7 +576,9 @@ void GameMenu::Draw()
 			if (button(tr("Выйти","Quit game"))) { SDL_Event quit{SDL_QUIT}; SDL_PushEvent(&quit); }
 		}
 		ImGui::Spacing();
+		if (help) ImGui::PushItemFlag(ImGuiItemFlags_NoNavDefaultFocus,true);
 		if (page!=Page::Record && button(tr("Назад","Back"),false,-1,Icon::Back)) Toggle();
+		if (help) ImGui::PopItemFlag();
 	}
 	if(bodyFont) ImGui::PopFont();
 	ImGui::End(); ImGui::PopStyleVar();

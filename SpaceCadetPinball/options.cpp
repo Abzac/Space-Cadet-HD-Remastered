@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "CabinetLocale.h"
 #include "options.h"
 
 #include "fullscrn.h"
@@ -423,7 +424,7 @@ std::vector<HeldInput> menuKeys;
 
 const char* textForLanguage(const char* ru, const char* en)
 {
-	return translations::GetCurrentLanguage()->Language == Lang::Russian ? ru : en;
+	return cabinetLocale::text(ru,en);
 }
 
 const char* actionName(GameBindings binding)
@@ -715,20 +716,24 @@ void options::DrawControlBindings()
 		for (int col = 0; col < 4; ++col)
 		{
 			ImGui::TableSetColumnIndex(col);
-			ImGui::TextDisabled("%s", ImGui::TableGetColumnName(col));
+			cabinetLocale::cellText(ImGui::TableGetColumnName(col),ImGui::GetColorU32(ImGuiCol_TextDisabled));
 		}
 		for (auto action = GameBindings::Min; action < GameBindings::Max; action++)
 		{
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 			ImGui::PushID(~action);
-			if (ImGui::Selectable(actionName(action), capture == action, ImGuiSelectableFlags_SpanAllColumns,
+			const auto labelPosition=ImGui::GetCursorScreenPos();
+			if (ImGui::Selectable("##action", capture == action, ImGuiSelectableFlags_SpanAllColumns,
 			                      ImVec2(0, ImGui::GetFrameHeight()))) BeginBinding(action, keyboardSlots[keyboardColumn]);
+			ImGui::SetCursorScreenPos(labelPosition);
+			cabinetLocale::cellText(actionName(action),ImGui::GetColorU32(ImGuiCol_Text));
 			for (int i = 0; i < 3; ++i)
 			{
 				ImGui::TableSetColumnIndex(i + 1);
 				const auto& input = Options.Key[~action].Inputs[i == 0 ? keyboardSlots[keyboardColumn] : i];
-				ImGui::TextUnformatted(input.Type == InputTypes::None ? "-" : input.GetShortInputDescription().c_str());
+				cabinetLocale::cellText(input.Type == InputTypes::None ? "-" : input.GetShortInputDescription().c_str(),
+				                        ImGui::GetColorU32(ImGuiCol_Text));
 			}
 			ImGui::PopID();
 		}
@@ -824,6 +829,7 @@ void options::PostProcessOptions()
 	Options.CabinetPaint = Clamp(Options.CabinetPaint.V, 0, 2);
 	Options.CabinetWearAmount = Clamp(Options.CabinetWearAmount.V, 0, 100);
 	Options.MusicVolume = Clamp(Options.MusicVolume.V, MinVolume, MaxVolume);
+	if (!cabinetLocale::find(Options.Language.V.c_str())) Options.Language.V="en";
 	translations::SetCurrentLanguage(Options.Language.V.c_str());
 	winmain::UpdateFrameRate();
 }
@@ -892,6 +898,15 @@ std::string GameInput::GetShortInputDescription() const
 	switch (Type)
 	{
 	case InputTypes::Keyboard:
+		if (cabinetLocale::international()) {
+			switch (Value) {
+			case SDLK_SPACE: return textForLanguage("Пробел","Space");
+			case SDLK_LEFT: return "←";
+			case SDLK_RIGHT: return "→";
+			case SDLK_UP: return "↑";
+			case SDLK_DOWN: return "↓";
+			}
+		}
 		switch (Value)
 		{
 		case SDLK_LSHIFT: return textForLanguage("Левый Shift", "Left Shift");
@@ -911,6 +926,10 @@ std::string GameInput::GetShortInputDescription() const
 			keyName = "MButton" + std::to_string(Value);
 		break;
 	case InputTypes::GameController:
+		if (cabinetLocale::international() && Value>=SDL_CONTROLLER_BUTTON_DPAD_UP && Value<=SDL_CONTROLLER_BUTTON_DPAD_RIGHT) {
+			const char* direction[]={"↑","↓","←","→"};
+			return std::string(textForLanguage("Крестовина","D-pad"))+" "+direction[Value-SDL_CONTROLLER_BUTTON_DPAD_UP];
+		}
 		if (Value >= SDL_CONTROLLER_BUTTON_A && Value <= SDL_CONTROLLER_BUTTON_Y)
 		{
 			auto pad = controllers.find(navigationDevice);
