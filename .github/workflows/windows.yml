@@ -28,6 +28,9 @@ jobs:
           name: windows-x64-engine
           path: |
             bin/Release/SpaceCadetHD.exe
+            bin/Release/Locales/*.xml
+            bin/Release/CabinetUI.otf
+            bin/Release/Licenses/*.txt
             bin/Release/SDL2.dll
             bin/Release/SDL2_mixer.dll
           if-no-files-found: error

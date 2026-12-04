@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="fr">
+  <ui id="Action">Action</ui>
+  <ui id="Back">Retour</ui>
+  <ui id="Circle">Rond</ui>
+  <ui id="Classic">Classique</ui>
+  <ui id="ClearBoard">Effacer le classement</ui>
+  <ui id="ClearClassic">Effacer les cinq records classiques ?</ui>
+  <ui id="ClearMeditative">Effacer les cinq records méditatifs ?</ui>
+  <ui id="ClearQuestion">Effacer le classement ?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR sur écran compatible</ui>
+  <ui id="Configure">Configurer les commandes</ui>
+  <ui id="ConfirmQuit">Quitter le jeu</ui>
+  <ui id="Controls">Commandes</ui>
+  <ui id="Cross">Croix</ui>
+  <ui id="CycleSize">Changer de taille</ui>
+  <ui id="Dpad">Croix dir.</ui>
+  <ui id="EraseScores">Effacer les records</ui>
+  <ui id="FairHelp">Renvois réarmés, réservoir plein et dernière chance en bout de batteur.</ui>
+  <ui id="FirstScore">Terminez une partie pour inscrire le premier record.</ui>
+  <ui id="Fullscreen">Plein écran</ui>
+  <ui id="FullscreenHelp"> · Plein écran     </ui>
+  <ui id="GameMenu">Menu du jeu</ui>
+  <ui id="Gamepad">Manette</ui>
+  <ui id="Go">GO !</ui>
+  <ui id="HDGraphics">Graphismes et éclairage HD</ui>
+  <ui id="Help">Aide</ui>
+  <ui id="High">3 · Forte</ui>
+  <ui id="HintBoth">M/S Musique/Son</ui>
+  <ui id="HintDisplay">F4/F7 Écran</ui>
+  <ui id="HintHelp">F1 Aide</ui>
+  <ui id="HintMenu">Esc Menu</ui>
+  <ui id="HintMusic">M Musique</ui>
+  <ui id="HintSound">S Son</ui>
+  <ui id="HowToPlay">Comment jouer</ui>
+  <ui id="Impacts">Impacts de la bille</ui>
+  <ui id="InputPrompt">Appuyez sur une touche ou un bouton. Échap annule.</ui>
+  <ui id="KeyBinding">Affectation clavier</ui>
+  <ui id="Keyboard">Clavier</ui>
+  <ui id="LampWear">Usure des lampes</ui>
+  <ui id="Language">Langue</ui>
+  <ui id="Launch">Lancer</ui>
+  <ui id="LaunchHelp">Maintenez le bouton de lancement puis relâchez-le. Gardez la bille en jeu avec les batteurs.</ui>
+  <ui id="LaunchStickHelp">Tirez le stick droit vers le bas puis relâchez-le pour lancer.</ui>
+  <ui id="Left">Gauche</ui>
+  <ui id="LeftCtrl">Ctrl G</ui>
+  <ui id="LeftFlipper">Batteur gauche</ui>
+  <ui id="LeftShift">Maj G</ui>
+  <ui id="Low">1 · Faible</ui>
+  <ui id="Meditative">Méditatif</ui>
+  <ui id="Medium">2 · Moyenne</ui>
+  <ui id="Middle">Milieu</ui>
+  <ui id="MissionHelp">Touchez une cible de mission puis la rampe de lancement. Suivez les flèches et l’afficheur pour marquer et monter en grade.</ui>
+  <ui id="Missions">Missions</ui>
+  <ui id="ModeChange">Changer de mode lance une nouvelle partie.</ui>
+  <ui id="Mouse">Souris</ui>
+  <ui id="MovedFrom">  (réaffecté depuis «</ui>
+  <ui id="Music">Musique</ui>
+  <ui id="NewGame">Espace – nouvelle partie</ui>
+  <ui id="NewScore">Nouveau record</ui>
+  <ui id="NextWindowSize">Taille suivante</ui>
+  <ui id="Nudge">Secousse</ui>
+  <ui id="NudgeHelp">Poussez à gauche, à droite ou vers le haut, puis revenez au centre.</ui>
+  <ui id="NudgeStickHelp">Donnez une impulsion au stick gauche pour secouer le plateau.</ui>
+  <ui id="OriginalMIDI">MIDI d’origine</ui>
+  <ui id="OutputHDR">Sortie: HDR · scRGB</ui>
+  <ui id="OutputSDR">Sortie: SDR</ui>
+  <ui id="PadCircle">B / Rond</ui>
+  <ui id="PadCross">A / Croix</ui>
+  <ui id="PadSquare">X / Carré</ui>
+  <ui id="PadTriangle">Y / Triangle</ui>
+  <ui id="PauseHelp"> · Pause, Espace · Reprendre.
+</ui>
+  <ui id="PauseMessage">Pause
+%sEspace</ui>
+  <ui id="Pilot">Nom du pilote</ui>
+  <ui id="Play">Jouer</ui>
+  <ui id="PullStrength">Tirez vers le bas et relâchez. La course règle la puissance.</ui>
+  <ui id="Quit">Quitter</ui>
+  <ui id="QuitGame">Quitter le jeu</ui>
+  <ui id="QuitQuestion">Terminer la partie et quitter ?</ui>
+  <ui id="Rank">Rang</ui>
+  <ui id="ReservedF1">F1 ouvre l’aide. Choisissez une autre touche.</ui>
+  <ui id="ReservedStart">Start / Options ouvre le menu. Choisissez un autre bouton.</ui>
+  <ui id="ResetKeys">Rétablir les commandes</ui>
+  <ui id="Resume">Reprendre</ui>
+  <ui id="ResumeCountdown">Décompte à la reprise</ui>
+  <ui id="Reverb">Réverbération</ui>
+  <ui id="Right">Droite</ui>
+  <ui id="RightCtrl">Ctrl D</ui>
+  <ui id="RightFlipper">Batteur droit</ui>
+  <ui id="RightShift">Maj D</ui>
+  <ui id="Saturation">Saturation du plateau</ui>
+  <ui id="SaveName">Enregistrer</ui>
+  <ui id="Scores">Records</ui>
+  <ui id="SelectAction">Choisissez une action puis appuyez sur une touche ou un bouton de la souris ou de la manette.</ui>
+  <ui id="Settings">Réglages</ui>
+  <ui id="SmoothEdges">Lisser les contours</ui>
+  <ui id="SoundBank">Banque de sons</ui>
+  <ui id="Space">Espace</ui>
+  <ui id="Square">Carré</ui>
+  <ui id="Stereo">Stéréo du plateau</ui>
+  <ui id="StickLaunch">Lance-bille au stick droit</ui>
+  <ui id="StickNudge">Secousses au stick gauche</ui>
+  <ui id="SwitchTab">Changer d’onglet</ui>
+  <ui id="TableSounds">Sons du plateau</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Classique</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Méditatif</ui>
+  <ui id="Triangle">Triangle</ui>
+  <ui id="Up">Haut</ui>
+  <ui id="WindowHelp"> · Taille de la fenêtre</ui>
+  <ui id="WindowSize">Taille de la fenêtre</ui>
+  <message id="STRING101">Nouvelle partie gagnée !</message>
+  <message id="STRING102">Bille bloquée</message>
+  <message id="STRING103">Cabestan
+%ld</message>
+  <message id="STRING104">Bonus obtenu
+%ld</message>
+  <message id="STRING105">Bonus activé</message>
+  <message id="STRING106">Armes renforcées</message>
+  <message id="STRING107">Moteur renforcé</message>
+  <message id="STRING108">Bonus augmenté de 1 million</message>
+  <message id="STRING109">Bille supplémentaire disponible
+%ld</message>
+  <message id="STRING110">Bille supplémentaire</message>
+  <message id="STRING111">Prix pour tir de réflexe
+%ld</message>
+  <message id="STRING112">Bataille finale gagnée</message>
+  <message id="STRING113">Bonus de l'hyper-espace
+%ld</message>
+  <message id="STRING114">Bonus de l'hyper-espace activé</message>
+  <message id="STRING115">Jackpot
+%ld</message>
+  <message id="STRING116">Jackpot activé</message>
+  <message id="STRING117">Billes multiples</message>
+  <message id="STRING118">Bonus de rampe</message>
+  <message id="STRING119">Lumière en plus</message>
+  <message id="STRING120">Bonus de rampe actif</message>
+  <message id="STRING121">Lumière désactivée</message>
+  <message id="STRING122">Tir d'adresse
+%ld</message>
+  <message id="STRING123">Pause
+%sEspace</message>
+  <message id="STRING124">Continuer</message>
+  <message id="STRING125">Espace – nouvelle partie</message>
+  <message id="STRING126">Attention...</message>
+  <message id="STRING127">Joueur 1</message>
+  <message id="STRING128">Joueur 2</message>
+  <message id="STRING129">Joueur 3</message>
+  <message id="STRING130">Joueur 4</message>
+  <message id="STRING131">Démo
+Joueur 1</message>
+  <message id="STRING132">Démo
+Joueur 2</message>
+  <message id="STRING133">Démo
+Joueur 3</message>
+  <message id="STRING134">Démo
+Joueur 4</message>
+  <message id="STRING135">Partie terminée</message>
+  <message id="STRING136">TILT !</message>
+  <message id="STRING139">Pinball 3D pour Windows - Cadet de l'Espace</message>
+  <message id="STRING141">Effacer les meilleurs scores ?</message>
+  <message id="STRING142">Confirmer</message>
+  <message id="STRING144">Avertissement :</message>
+  <message id="STRING145">Réapprovisionnement du vaisseau</message>
+  <message id="STRING146">Centre de gravité</message>
+  <message id="STRING147">Avancer dans le temps</message>
+  <message id="STRING148">Remonter dans le temps</message>
+  <message id="STRING149">Maelström !</message>
+  <message id="STRING150">Repaire du ver géant</message>
+  <message id="STRING151">Paré au lancement</message>
+  <message id="STRING152">Indicateurs mis à jour</message>
+  <message id="STRING153">Bonus conservé</message>
+  <message id="STRING154">Trophée niveau 1</message>
+  <message id="STRING155">Trophée niveau 2</message>
+  <message id="STRING156">Trophée niveau 3</message>
+  <message id="STRING157">Multiplicateur de champ 2x</message>
+  <message id="STRING158">Multiplicateur de champ 3x</message>
+  <message id="STRING159">Multiplicateur de champ 5x</message>
+  <message id="STRING160">Multiplicateur de champ 10x</message>
+  <message id="STRING161">Exercices de tir</message>
+  <message id="STRING162">Essais de tir</message>
+  <message id="STRING163">Essais de rentrée</message>
+  <message id="STRING164">Science</message>
+  <message id="STRING165">Comète errante</message>
+  <message id="STRING166">Trou noir</message>
+  <message id="STRING167">Rayonnement spatial</message>
+  <message id="STRING168">Chasse aux virus</message>
+  <message id="STRING169">Menace extra-terrestre</message>
+  <message id="STRING170">Sauvetage</message>
+  <message id="STRING171">Récupération du satellite</message>
+  <message id="STRING172">Reconnaissance</message>
+  <message id="STRING173">Machine de la fin du monde</message>
+  <message id="STRING174">Peste cosmique</message>
+  <message id="STRING175">Secret</message>
+  <message id="STRING176">Distorsion du temps</message>
+  <message id="STRING177">Maelström</message>
+  <message id="STRING178">Mission acceptée
+%ld</message>
+  <message id="STRING179">Mission achevée
+%ld</message>
+  <message id="STRING180">%s Mission sélectionnée</message>
+  <message id="STRING181">Trou noir
+%ld</message>
+  <message id="STRING182">Gravité normale
+%ld</message>
+  <message id="STRING183">Centre de gravité
+%ld</message>
+  <message id="STRING184">Élévation au grade de %s</message>
+  <message id="STRING185">Élève officier</message>
+  <message id="STRING186">Enseigne de vaisseau</message>
+  <message id="STRING187">Lieutenant de vaisseau</message>
+  <message id="STRING188">Capitaine de corvette</message>
+  <message id="STRING189">Capitaine de frégate</message>
+  <message id="STRING190">Capitaine de vaisseau</message>
+  <message id="STRING191">Contre-amiral</message>
+  <message id="STRING192">Vice-amiral</message>
+  <message id="STRING193">Amiral</message>
+  <message id="STRING194">Repaire du ver géant ouvert</message>
+  <message id="STRING195">Bonus de crash
+%ld</message>
+  <message id="STRING196">Nouvelle bille</message>
+  <message id="STRING197">Redéploiement</message>
+  <message id="STRING198">Joueur 1, rejouez</message>
+  <message id="STRING199">Joueur 2, rejouez</message>
+  <message id="STRING200">Joueur 3, rejouez</message>
+  <message id="STRING201">Joueur 4, rejouez</message>
+  <message id="STRING204">À propos de Pinball 3D</message>
+  <message id="STRING205">Visez les cibles pour choisir une mission</message>
+  <message id="STRING206">Réapprovisionnement du vaisseau</message>
+  <message id="STRING207">Rampe d'acceptation de la mission %s</message>
+  <message id="STRING208">Tirs sur champignons d'attaque
+restants : %d</message>
+  <message id="STRING209">Essais de tir réussis</message>
+  <message id="STRING210">Mission abandonnée</message>
+  <message id="STRING211">Tirs restants : %d</message>
+  <message id="STRING212">Essais de tir réussis</message>
+  <message id="STRING213">Rentrées restantes : %d</message>
+  <message id="STRING214">Essais de rentrée réussis</message>
+  <message id="STRING215">Cibles automatiques
+restantes : %d</message>
+  <message id="STRING216">Mission scientifique achevée</message>
+  <message id="STRING217">Avertissement -- Niveau de carburant bas</message>
+  <message id="STRING218">Remplissez les bancs de détresse droits</message>
+  <message id="STRING219">Lancement dans l'hyper-espace</message>
+  <message id="STRING220">Comète détruite</message>
+  <message id="STRING221">Entrez dans le repaire du ver géant</message>
+  <message id="STRING222">Rayonnement supprimé</message>
+  <message id="STRING223">Renforcement des champignons de tir</message>
+  <message id="STRING224">Entrez dans le trou noir</message>
+  <message id="STRING225">Trou noir supprimé</message>
+  <message id="STRING226">Cibles
+restantes : %d</message>
+  <message id="STRING227">Xénomorphes détruits</message>
+  <message id="STRING228">Mettre à niveau les indicateurs</message>
+  <message id="STRING229">Lancement dans l'hyper-espace</message>
+  <message id="STRING230">Survivants</message>
+  <message id="STRING231">Extra-terrestres repoussés</message>
+  <message id="STRING232">Tirez sur les cibles de carburants</message>
+  <message id="STRING233">Tirs restants sur les champignons d'attaque
+distants : %d</message>
+  <message id="STRING234">Satellite réparé</message>
+  <message id="STRING235">Accès aux couloirs
+restants : %d</message>
+  <message id="STRING236">Tirez la bille dans la glissière de carburant</message>
+  <message id="STRING237">Inspection terminée</message>
+  <message id="STRING238">Accès dans couloirs extérieurs
+restants : %d</message>
+  <message id="STRING239">Machine de la fin du monde détruite</message>
+  <message id="STRING240">Roulement des indicateurs : %d</message>
+  <message id="STRING241">Tirez sur le roulement de distorsion spatiale</message>
+  <message id="STRING242">Peste éliminée</message>
+  <message id="STRING243">Visez le repaire jaune du ver géant</message>
+  <message id="STRING244">Visez le repaire rouge du ver géant</message>
+  <message id="STRING245">Visez le repaire vert du ver géant</message>
+  <message id="STRING246">Plans récupérés</message>
+  <message id="STRING247">Tirs sur élastiques
+restants : %d</message>
+  <message id="STRING248">Visez le gouffre de l'hyper-espace ou la rampe de lancement</message>
+  <message id="STRING249">Tirs sur cibles automatiques
+restants : %d</message>
+  <message id="STRING250">Tirs sur cibles de points
+restants : %d</message>
+  <message id="STRING251">Accès dans couloirs
+restants : %d</message>
+  <message id="STRING252">Tirez la bille dans la glissière de carburant</message>
+  <message id="STRING253">Visez la rampe de lancement</message>
+  <message id="STRING254">Tirez sur les drapeaux</message>
+  <message id="STRING255">Visez le repaire du ver</message>
+  <message id="STRING256">Gouffre de l'hyper-espace pour terminer Maelström</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Erreur :</message>
+  <message id="STRING271">Impossible de trouver d'autres flippers.</message>
+  <message id="STRING272">Pinball 3D
+Space Cadet</message>
+  <message id="STRING273">Élévation au grade de %s</message>
+  <message id="STRING274">Rétrogradé vers %s</message>
+  <message id="STRING275">Renforcement des champignons d'attaque</message>
+  <message id="STRING276">Remplissez les bancs de détresse gauches</message>
+  <message id="STRING277">Meilleurs scores</message>
+  <message id="STRING279">Mémoire insuffisante pour exécuter Pinball 3D.</message>
+  <message id="STRING280">Score du joueur 1
+%ld</message>
+  <message id="STRING281">Score du joueur 2
+%ld</message>
+  <message id="STRING282">Score du joueur 3
+%ld</message>
+  <message id="STRING283">Score du joueur 4
+%ld</message>
+  <message id="STRING284">Meilleur score 1
+%ld</message>
+  <message id="STRING285">Meilleur score 2
+%ld</message>
+  <message id="STRING286">Meilleur score 3
+%ld</message>
+  <message id="STRING287">Meilleur score 4
+%ld</message>
+  <message id="STRING288">Meilleur score 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (Couleur RGB de la police par défaut)</message>
+  <message id="HIGHSCORES_Caption">Meilleurs scores</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Annuler</message>
+  <message id="HIGHSCORES_Clear">Effacer</message>
+  <message id="HIGHSCORES_Name">Nom</message>
+  <message id="HIGHSCORES_Score">Score</message>
+  <message id="HIGHSCORES_Rank">Rang</message>
+  <message id="KEYMAPPER_Caption">Contrôles de jeu de Pinball 3D</message>
+  <message id="KEYMAPPER_FlipperL">Flipper gauche</message>
+  <message id="KEYMAPPER_FlipperR">Flipper droit</message>
+  <message id="KEYMAPPER_Plunger">Lanceur</message>
+  <message id="KEYMAPPER_BumpLeft">Bourrage à gauche</message>
+  <message id="KEYMAPPER_BumpRight">Bourrage à droite</message>
+  <message id="KEYMAPPER_BumpBottom">Bourrage en bas</message>
+  <message id="KEYMAPPER_Default">Par défaut</message>
+  <message id="KEYMAPPER_Help1">Pour modifier les contrôles de jeu, choisissez les options de contrôle que vous désirez, cliquez sur les boutons de liste déroulante pour modifier des touches spécifiques et cliquez sur OK.</message>
+  <message id="KEYMAPPER_Help2">Pour restaurer les paramètres d'origine de 3D Pinball, choisissez Par défaut et cliquez sur OK. Pour utiliser les flèches du pavé numérique, vérifiez que Verr. Num. est désactivé.</message>
+  <message id="KEYMAPPER_Groupbox1">Options de contrôle</message>
+  <message id="KEYMAPPER_Groupbox2">Instructions</message>
+  <message id="Menu1_New_Game">Nouvelle partie</message>
+  <message id="Menu1_About_Pinball">À propos de Pinball 3D</message>
+  <message id="Menu1_High_Scores">Meilleurs scores...</message>
+  <message id="Menu1_Exit">Quitter</message>
+  <message id="Menu1_Sounds">Sons</message>
+  <message id="Menu1_Music">Musique</message>
+  <message id="Menu1_Help_Topics">Rubriques d'aide</message>
+  <message id="Menu1_Launch_Ball">Lancer la balle</message>
+  <message id="Menu1_Pause_Resume_Game">Suspendre/Reprendre la partie</message>
+  <message id="Menu1_Full_Screen">Plein écran</message>
+  <message id="Menu1_Demo">Démonstration</message>
+  <message id="Menu1_Select_Table">Sélectionner un tableau</message>
+  <message id="Menu1_Player_Controls">Contrôles de jeu...</message>
+  <message id="Menu1_1Player">1 joueur</message>
+  <message id="Menu1_2Players">2 joueurs</message>
+  <message id="Menu1_3Players">3 joueurs</message>
+  <message id="Menu1_4Players">4 joueurs</message>
+  <message id="Menu1_Game">Partie</message>
+  <message id="Menu1_Options">Options</message>
+  <message id="Menu1_Select_Players">Choisir les joueurs</message>
+  <message id="Menu1_Help">?</message>
+  <message id="ControlJackpotDoubled">Jackpot doublé</message>
+</language>

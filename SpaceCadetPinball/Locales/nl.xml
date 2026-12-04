@@ -1,0 +1,365 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="nl">
+  <ui id="Action">Actie</ui>
+  <ui id="Back">Terug</ui>
+  <ui id="Circle">Cirkel</ui>
+  <ui id="Classic">Klassiek</ui>
+  <ui id="ClearBoard">Wis dit klassement</ui>
+  <ui id="ClearClassic">De vijf klassieke scores wissen?</ui>
+  <ui id="ClearMeditative">De vijf meditatieve scores wissen?</ui>
+  <ui id="ClearQuestion">Klassement wissen?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR op geschikte schermen</ui>
+  <ui id="Configure">Bediening instellen</ui>
+  <ui id="ConfirmQuit">Spel afsluiten</ui>
+  <ui id="Controls">Bediening</ui>
+  <ui id="Cross">Kruis</ui>
+  <ui id="CycleSize">Venstergrootte wisselen</ui>
+  <ui id="Dpad">D-pad</ui>
+  <ui id="EraseScores">Scores wissen</ui>
+  <ui id="FairHelp">Herbruikbare terugschieters, een volle tank en een laatste kans aan de flippertip.</ui>
+  <ui id="FirstScore">Speel een partij uit om de eerste score vast te leggen.</ui>
+  <ui id="Fullscreen">Volledig scherm</ui>
+  <ui id="FullscreenHelp"> · Volledig scherm     </ui>
+  <ui id="GameMenu">Spelmenu</ui>
+  <ui id="Gamepad">Gamepad</ui>
+  <ui id="Go">START!</ui>
+  <ui id="HDGraphics">HD-beeld en verlichting</ui>
+  <ui id="Help">Help</ui>
+  <ui id="High">3 · Hoog</ui>
+  <ui id="HintBoth">M/S Muziek/Geluid</ui>
+  <ui id="HintDisplay">F4/F7 Beeld</ui>
+  <ui id="HintHelp">F1 Help</ui>
+  <ui id="HintMenu">Esc Menu</ui>
+  <ui id="HintMusic">M Muziek</ui>
+  <ui id="HintSound">S Geluid</ui>
+  <ui id="HowToPlay">Speluitleg</ui>
+  <ui id="Impacts">Botsingen</ui>
+  <ui id="InputPrompt">Druk op een toets of knop. Esc annuleert.</ui>
+  <ui id="KeyBinding">Toetstoewijzing</ui>
+  <ui id="Keyboard">Toetsen</ui>
+  <ui id="LampWear">Lampslijtage</ui>
+  <ui id="Language">Taal</ui>
+  <ui id="Launch">Lanceer bal</ui>
+  <ui id="LaunchHelp">Houd de lanceerknop ingedrukt en laat los. Houd de bal in het spel met de flippers.</ui>
+  <ui id="LaunchStickHelp">Trek de rechterstick omlaag en laat los om te lanceren.</ui>
+  <ui id="Left">Links</ui>
+  <ui id="LeftCtrl">Ctrl links</ui>
+  <ui id="LeftFlipper">Linkerflipper</ui>
+  <ui id="LeftShift">Shift links</ui>
+  <ui id="Low">1 · Laag</ui>
+  <ui id="Meditative">Meditatief</ui>
+  <ui id="Medium">2 · Gemiddeld</ui>
+  <ui id="Middle">Midden</ui>
+  <ui id="MissionHelp">Raak een missiedoel en schiet vervolgens over de lanceerhelling. Volg de pijlen en het display voor punten en promoties.</ui>
+  <ui id="Missions">Missies</ui>
+  <ui id="ModeChange">Wisselen van modus start een nieuw spel.</ui>
+  <ui id="Mouse">Muis</ui>
+  <ui id="MovedFrom">  (verplaatst van «</ui>
+  <ui id="Music">Muziek</ui>
+  <ui id="NewGame">Spatie – nieuw spel</ui>
+  <ui id="NewScore">Nieuwe topscore</ui>
+  <ui id="NextWindowSize">Volgende grootte</ui>
+  <ui id="Nudge">Duw</ui>
+  <ui id="NudgeHelp">Tik naar links, rechts of boven en keer terug naar het midden.</ui>
+  <ui id="NudgeStickHelp">Geef de linkerstick een tik om de tafel te duwen.</ui>
+  <ui id="OriginalMIDI">Originele MIDI</ui>
+  <ui id="OutputHDR">Uitvoer: HDR · scRGB</ui>
+  <ui id="OutputSDR">Uitvoer: SDR</ui>
+  <ui id="PadCircle">B / Cirkel</ui>
+  <ui id="PadCross">A / Kruis</ui>
+  <ui id="PadSquare">X / Vierkant</ui>
+  <ui id="PadTriangle">Y / Driehoek</ui>
+  <ui id="PauseHelp"> · Pauze, Spatie · Hervatten.
+</ui>
+  <ui id="PauseMessage">Pauze
+%sSpatie</ui>
+  <ui id="Pilot">Pilootnaam</ui>
+  <ui id="Play">Spelen</ui>
+  <ui id="PullStrength">Trek omlaag en laat los. De afstand bepaalt de kracht.</ui>
+  <ui id="Quit">Afsluiten</ui>
+  <ui id="QuitGame">Spel afsluiten</ui>
+  <ui id="QuitQuestion">Huidig spel beëindigen en afsluiten?</ui>
+  <ui id="Rank">Plaats</ui>
+  <ui id="ReservedF1">F1 opent de hulp. Kies een andere toets.</ui>
+  <ui id="ReservedStart">Start / Options opent het menu. Kies een andere knop.</ui>
+  <ui id="ResetKeys">Standaardbediening herstellen</ui>
+  <ui id="Resume">Hervatten</ui>
+  <ui id="ResumeCountdown">Aftellen na pauze</ui>
+  <ui id="Reverb">Galm</ui>
+  <ui id="Right">Rechts</ui>
+  <ui id="RightCtrl">Ctrl rechts</ui>
+  <ui id="RightFlipper">Rechterflipper</ui>
+  <ui id="RightShift">Shift rechts</ui>
+  <ui id="Saturation">Kleurverzadiging</ui>
+  <ui id="SaveName">Naam opslaan</ui>
+  <ui id="Scores">Topscores</ui>
+  <ui id="SelectAction">Kies een actie en druk op een toets, muisknop of gamepadknop.</ui>
+  <ui id="Settings">Instellingen</ui>
+  <ui id="SmoothEdges">Randen verzachten</ui>
+  <ui id="SoundBank">Klankbank</ui>
+  <ui id="Space">Spatie</ui>
+  <ui id="Square">Vierkant</ui>
+  <ui id="Stereo">Stereo op de tafel</ui>
+  <ui id="StickLaunch">Lanceren met rechterstick</ui>
+  <ui id="StickNudge">Duwen met linkerstick</ui>
+  <ui id="SwitchTab">Wissel tabblad</ui>
+  <ui id="TableSounds">Tafelgeluiden</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klassiek</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditatief</ui>
+  <ui id="Triangle">Driehoek</ui>
+  <ui id="Up">Omhoog</ui>
+  <ui id="WindowHelp"> · Venstergrootte</ui>
+  <ui id="WindowSize">Venstergrootte</ui>
+  <message id="STRING101">Replay toegekend</message>
+  <message id="STRING102">Ball Locked</message>
+  <message id="STRING103">Center Post
+%ld</message>
+  <message id="STRING104">Bonus toegekend
+%ld</message>
+  <message id="STRING105">Bonus geactiveerd</message>
+  <message id="STRING106">Wapens opgewaardeerd</message>
+  <message id="STRING107">Motor opgewaardeerd</message>
+  <message id="STRING108">1 miljoen extra bonuspunten</message>
+  <message id="STRING109">Extra bal beschikbaar
+%ld</message>
+  <message id="STRING110">Extra bal</message>
+  <message id="STRING111">Reflexschot toegekend
+%ld</message>
+  <message id="STRING112">Finalegevecht gewonnen</message>
+  <message id="STRING113">Hyperspacebonus
+%ld</message>
+  <message id="STRING114">Hyperspacebonus beschikbaar</message>
+  <message id="STRING115">Jackpot toegekend
+%ld</message>
+  <message id="STRING116">Jackpot geactiveerd</message>
+  <message id="STRING117">Multibal</message>
+  <message id="STRING118">Hellingbonus toegekend</message>
+  <message id="STRING119">Lampje toegevoegd</message>
+  <message id="STRING120">Hellingbonus geactiveerd</message>
+  <message id="STRING121">Beginwaarden lampjes uitgeschakeld</message>
+  <message id="STRING122">Bekwaamheidsbal
+%ld</message>
+  <message id="STRING123">Pauze
+%sSpatie</message>
+  <message id="STRING124">Doorgaan met spel</message>
+  <message id="STRING125">Spatie – nieuw spel</message>
+  <message id="STRING126">Voorzichtig...</message>
+  <message id="STRING127">Speler 1</message>
+  <message id="STRING128">Speler 2</message>
+  <message id="STRING129">Speler 3</message>
+  <message id="STRING130">Speler 4</message>
+  <message id="STRING131">Demo
+Speler 1</message>
+  <message id="STRING132">Demo
+Speler 2</message>
+  <message id="STRING133">Demo
+Speler 3</message>
+  <message id="STRING134">Demo
+Speler 4</message>
+  <message id="STRING135">Het spel is afgelopen</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">3D Pinball voor Windows, Space Cadet</message>
+  <message id="STRING141">Topscores wissen?</message>
+  <message id="STRING142">Bevestigen</message>
+  <message id="STRING144">Waarschuwing:</message>
+  <message id="STRING145">Schip bijgetankt</message>
+  <message id="STRING146">Gravity-put</message>
+  <message id="STRING147">Timewarp vooruit</message>
+  <message id="STRING148">Timewarp achteruit</message>
+  <message id="STRING149">Maelstrom!</message>
+  <message id="STRING150">Wormhole</message>
+  <message id="STRING151">Klaar voor lancering</message>
+  <message id="STRING152">Poorten opgewaardeerd</message>
+  <message id="STRING153">Bonus behouden</message>
+  <message id="STRING154">Eervolle vermelding nr. 1</message>
+  <message id="STRING155">Eervolle vermelding nr. 2</message>
+  <message id="STRING156">Eervolle vermelding nr. 3</message>
+  <message id="STRING157">Veldvermenigvuldiging 2x</message>
+  <message id="STRING158">Veldvermenigvuldiging 3x</message>
+  <message id="STRING159">Veldvermenigvuldiging 5x</message>
+  <message id="STRING160">Veldvermenigvuldiging 10x</message>
+  <message id="STRING161">Schietoefeningen</message>
+  <message id="STRING162">Lanceertraining</message>
+  <message id="STRING163">Terugkeertraining</message>
+  <message id="STRING164">Wetenschap</message>
+  <message id="STRING165">Verdwaalde komeet</message>
+  <message id="STRING166">Zwart gat</message>
+  <message id="STRING167">Kosmische straling</message>
+  <message id="STRING168">Bug Hunt</message>
+  <message id="STRING169">Alien Menace</message>
+  <message id="STRING170">Rescue</message>
+  <message id="STRING171">Satelliet oppikken</message>
+  <message id="STRING172">Verkenning</message>
+  <message id="STRING173">Doomsday Machine</message>
+  <message id="STRING174">Kosmische plaag</message>
+  <message id="STRING175">Geheim</message>
+  <message id="STRING176">Time Warp</message>
+  <message id="STRING177">Maelstrom</message>
+  <message id="STRING178">Missie aanvaard
+%ld</message>
+  <message id="STRING179">Missie volbracht
+%ld</message>
+  <message id="STRING180">Geselecteerde missie: %s</message>
+  <message id="STRING181">Zwart gat
+%ld</message>
+  <message id="STRING182">Normale zwaartekracht
+%ld</message>
+  <message id="STRING183">Gravity-put
+%ld</message>
+  <message id="STRING184">Promotie naar %s</message>
+  <message id="STRING185">Kadet</message>
+  <message id="STRING186">Kornet</message>
+  <message id="STRING187">Luitenant</message>
+  <message id="STRING188">Kapitein</message>
+  <message id="STRING189">Luitenant-gezagvoerder</message>
+  <message id="STRING190">Gezagvoerder</message>
+  <message id="STRING191">Commodore</message>
+  <message id="STRING192">Admiraal</message>
+  <message id="STRING193">Vlootadmiraal</message>
+  <message id="STRING194">Wormhole geopend</message>
+  <message id="STRING195">Crashbonus
+%ld</message>
+  <message id="STRING196">Replay Ball</message>
+  <message id="STRING197">Opnieuw lanceren</message>
+  <message id="STRING198">Speler 1 Shoot Again</message>
+  <message id="STRING199">Speler 2 Shoot Again</message>
+  <message id="STRING200">Speler 3 Shoot Again</message>
+  <message id="STRING201">Speler 4 Shoot Again</message>
+  <message id="STRING204">Info</message>
+  <message id="STRING205">Raak missiedoelen om een missie te selecteren</message>
+  <message id="STRING206">Schip bijtanken</message>
+  <message id="STRING207">Missie %s begint als bal op platform is</message>
+  <message id="STRING208">Aanvalbumpertreffers
+Resterend: %d</message>
+  <message id="STRING209">Schietoefeningen voltooid</message>
+  <message id="STRING210">Missie afgebroken</message>
+  <message id="STRING211">Resterende lanceringen: %d</message>
+  <message id="STRING212">Lanceertraining voltooid</message>
+  <message id="STRING213">Terugkeertraining resterend: %d</message>
+  <message id="STRING214">Terugkeertraining voltooid</message>
+  <message id="STRING215">Drop targets
+Resterend: %d</message>
+  <message id="STRING216">Wetenschapsmissie volbracht</message>
+  <message id="STRING217">Waarschuwing: weinig brandstof</message>
+  <message id="STRING218">Rechterrisicolampjes activeren</message>
+  <message id="STRING219">Hyperspacelancering</message>
+  <message id="STRING220">Komeet vernietigd</message>
+  <message id="STRING221">Wormhole ingaan</message>
+  <message id="STRING222">Straling geëlimineerd</message>
+  <message id="STRING223">Aanvalbumpers opwaarderen</message>
+  <message id="STRING224">Zwart gat ingaan</message>
+  <message id="STRING225">Zwart gat geëlimineerd</message>
+  <message id="STRING226">Doelen
+resterend: %d</message>
+  <message id="STRING227">Xenomorfen vernietigd</message>
+  <message id="STRING228">Poorten opwaarderen</message>
+  <message id="STRING229">Hyperspacelancering</message>
+  <message id="STRING230">Overlevenden gered</message>
+  <message id="STRING231">Aliens teruggedreven</message>
+  <message id="STRING232">Raak brandstofdoelen</message>
+  <message id="STRING233">Treffers op afgelegen aanvalbumper
+resterend: %d</message>
+  <message id="STRING234">Satelliet is gerepareerd</message>
+  <message id="STRING235">Door baan spelen
+resterend: %d</message>
+  <message id="STRING236">Bal de brandstofhelling op schieten</message>
+  <message id="STRING237">Onderzoek voltooid</message>
+  <message id="STRING238">Door buitenbaan spelen
+resterend: %d</message>
+  <message id="STRING239">Doomsday Machine vernietigd</message>
+  <message id="STRING240">Poorten ronddraaien: %d</message>
+  <message id="STRING241">Raak Space Warp-rollover</message>
+  <message id="STRING242">Plaag geëlimineerd</message>
+  <message id="STRING243">Raak geel wormhole</message>
+  <message id="STRING244">Raak rood wormhole</message>
+  <message id="STRING245">Raak groen wormhole</message>
+  <message id="STRING246">Plannen teruggevonden</message>
+  <message id="STRING247">Reboundtreffers
+resterend: %d</message>
+  <message id="STRING248">Raak hyperspacehelling of lanceerplatform</message>
+  <message id="STRING249">Treffers op drop targets
+resterend: %d</message>
+  <message id="STRING250">Treffers op schietschijfdoelen
+resterend: %d</message>
+  <message id="STRING251">Door banen spelen
+resterend: %d</message>
+  <message id="STRING252">Bal de brandstofhelling op schieten</message>
+  <message id="STRING253">Raak lanceerplatform</message>
+  <message id="STRING254">Raak poorten</message>
+  <message id="STRING255">Raak wormhole</message>
+  <message id="STRING256">Hyperspacehelling om Maelstrom te beëindigen</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Fout:</message>
+  <message id="STRING271">Kan geen andere kasten vinden.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Promotie naar %s</message>
+  <message id="STRING274">Degradatie naar %s</message>
+  <message id="STRING275">Aanvalbumpers opwaarderen</message>
+  <message id="STRING276">Linkerrisicolampjes activeren</message>
+  <message id="STRING277">TOPSCORE</message>
+  <message id="STRING279">Er is onvoldoende geheugen om 3D Pinball uit te kunnen voeren.</message>
+  <message id="STRING280">Score speler 1
+%ld</message>
+  <message id="STRING281">Score speler 2
+%ld</message>
+  <message id="STRING282">Score speler 3
+%ld</message>
+  <message id="STRING283">Score speler 4
+%ld</message>
+  <message id="STRING284">Topscore 1
+%ld</message>
+  <message id="STRING285">Topscore 2
+%ld</message>
+  <message id="STRING286">Topscore 3
+%ld</message>
+  <message id="STRING287">Topscore 4
+%ld</message>
+  <message id="STRING288">Topscore 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B standaard lettertypekleur)</message>
+  <message id="HIGHSCORES_Caption">Topscores</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Annuleren</message>
+  <message id="HIGHSCORES_Clear">Wissen</message>
+  <message id="HIGHSCORES_Name">Naam</message>
+  <message id="HIGHSCORES_Score">Score</message>
+  <message id="HIGHSCORES_Rank">Positie</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: spelfuncties</message>
+  <message id="KEYMAPPER_FlipperL">Linker-
+flipper</message>
+  <message id="KEYMAPPER_FlipperR">Rechter-
+flipper</message>
+  <message id="KEYMAPPER_Plunger">Lanceerknop</message>
+  <message id="KEYMAPPER_BumpLeft">Duw naar rechts</message>
+  <message id="KEYMAPPER_BumpRight">Duw naar links</message>
+  <message id="KEYMAPPER_BumpBottom">Duw van onderen</message>
+  <message id="KEYMAPPER_Default">Standaard</message>
+  <message id="KEYMAPPER_Help1">Als u een spelfunctie wilt wijzigen, dient u de gewenste functie te kiezen en met behulp van de pijltoetsen andere toetsen te selecteren. Klik vervolgens op OK.</message>
+  <message id="KEYMAPPER_Help2">Klik op Standaard en vervolgens op OK als u de oorspronkelijke instellingen wilt herstellen. Controleer of NUM LOCK is uitgeschakeld als u de pijltoetsen op het numerieke toetsenblok wilt gebruiken.</message>
+  <message id="KEYMAPPER_Groupbox1">Besturingsopties</message>
+  <message id="KEYMAPPER_Groupbox2">Instructies</message>
+  <message id="Menu1_New_Game">Nieuw spel</message>
+  <message id="Menu1_About_Pinball">Info</message>
+  <message id="Menu1_High_Scores">Topscores...</message>
+  <message id="Menu1_Exit">Afsluiten</message>
+  <message id="Menu1_Sounds">Geluiden</message>
+  <message id="Menu1_Music">Muziek</message>
+  <message id="Menu1_Help_Topics">Help-onderwerpen</message>
+  <message id="Menu1_Launch_Ball">Bal in spel brengen</message>
+  <message id="Menu1_Pause_Resume_Game">Spel onderbreken/hervatten</message>
+  <message id="Menu1_Full_Screen">Volledig scherm</message>
+  <message id="Menu1_Demo">Demo</message>
+  <message id="Menu1_Select_Table">Kast selecteren</message>
+  <message id="Menu1_Player_Controls">Spelfuncties...</message>
+  <message id="Menu1_1Player">1 speler</message>
+  <message id="Menu1_2Players">2 spelers</message>
+  <message id="Menu1_3Players">3 spelers</message>
+  <message id="Menu1_4Players">4 spelers</message>
+  <message id="Menu1_Game">Spel</message>
+  <message id="Menu1_Options">Opties</message>
+  <message id="Menu1_Select_Players">Spelers selecteren</message>
+  <message id="Menu1_Help">Help</message>
+  <message id="ControlJackpotDoubled">Dubbele jackpot</message>
+</language>

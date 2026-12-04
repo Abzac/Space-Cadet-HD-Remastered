@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="hu">
+  <ui id="Action">Művelet</ui>
+  <ui id="Back">Vissza</ui>
+  <ui id="Circle">Kör</ui>
+  <ui id="Classic">Klasszikus</ui>
+  <ui id="ClearBoard">Lista törlése</ui>
+  <ui id="ClearClassic">Törlöd az öt klasszikus rekordot?</ui>
+  <ui id="ClearMeditative">Törlöd az öt meditatív rekordot?</ui>
+  <ui id="ClearQuestion">Törlöd a listát?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR kompatibilis kijelzőn</ui>
+  <ui id="Configure">Irányítás beállítása</ui>
+  <ui id="ConfirmQuit">Kilépés a játékból</ui>
+  <ui id="Controls">Irányítás</ui>
+  <ui id="Cross">Kereszt</ui>
+  <ui id="CycleSize">Ablakméret váltása</ui>
+  <ui id="Dpad">Iránygomb</ui>
+  <ui id="EraseScores">Rekordok törlése</ui>
+  <ui id="FairHelp">Újra használható oldalsó kilökők, teli tank és egy utolsó esély a kar végén.</ui>
+  <ui id="FirstScore">Játssz végig egy menetet az első rekordhoz.</ui>
+  <ui id="Fullscreen">Teljes képernyő</ui>
+  <ui id="FullscreenHelp"> · Teljes képernyő     </ui>
+  <ui id="GameMenu">Játékmenü</ui>
+  <ui id="Gamepad">Kontroller</ui>
+  <ui id="Go">RAJT!</ui>
+  <ui id="HDGraphics">HD grafika és fények</ui>
+  <ui id="Help">Súgó</ui>
+  <ui id="High">3 · Magas</ui>
+  <ui id="HintBoth">M/S Zene/Hang</ui>
+  <ui id="HintDisplay">F4/F7 Kijelző</ui>
+  <ui id="HintHelp">F1 Súgó</ui>
+  <ui id="HintMenu">Esc Menü</ui>
+  <ui id="HintMusic">M Zene</ui>
+  <ui id="HintSound">S Hang</ui>
+  <ui id="HowToPlay">Játékmenet</ui>
+  <ui id="Impacts">Golyóütközések</ui>
+  <ui id="InputPrompt">Nyomj meg egy gombot. Az Esc megszakítja.</ui>
+  <ui id="KeyBinding">Billentyűkiosztás</ui>
+  <ui id="Keyboard">Billentyű</ui>
+  <ui id="LampWear">Lámpák elhasználódása</ui>
+  <ui id="Language">Nyelv</ui>
+  <ui id="Launch">Kilövés</ui>
+  <ui id="LaunchHelp">Tartsd nyomva a kilövőgombot, majd engedd el. Tartsd játékban a golyót a karokkal.</ui>
+  <ui id="LaunchStickHelp">Húzd le a jobb kart, majd engedd el a kilövéshez.</ui>
+  <ui id="Left">Bal</ui>
+  <ui id="LeftCtrl">Bal Ctrl</ui>
+  <ui id="LeftFlipper">Bal kar</ui>
+  <ui id="LeftShift">Bal Shift</ui>
+  <ui id="Low">1 · Alacsony</ui>
+  <ui id="Meditative">Meditatív</ui>
+  <ui id="Medium">2 · Közepes</ui>
+  <ui id="Middle">Középső</ui>
+  <ui id="MissionHelp">Találd el a küldetés célpontját, majd lőj az indítórámpára. Kövesd a nyilakat és a kijelzőt a pontokért és az előléptetésért.</ui>
+  <ui id="Missions">Küldetések</ui>
+  <ui id="ModeChange">A módváltás új játékot indít.</ui>
+  <ui id="Mouse">Egér</ui>
+  <ui id="MovedFrom">  (korábban «</ui>
+  <ui id="Music">Zene</ui>
+  <ui id="NewGame">Szóköz – új játék</ui>
+  <ui id="NewScore">Új rekord</ui>
+  <ui id="NextWindowSize">Következő méret</ui>
+  <ui id="Nudge">Lökés</ui>
+  <ui id="NudgeHelp">Billentsd balra, jobbra vagy fel, majd engedd középre.</ui>
+  <ui id="NudgeStickHelp">Billentsd meg a bal kart az asztal meglökéséhez.</ui>
+  <ui id="OriginalMIDI">Eredeti MIDI</ui>
+  <ui id="OutputHDR">Kimenet: HDR · scRGB</ui>
+  <ui id="OutputSDR">Kimenet: SDR</ui>
+  <ui id="PadCircle">B / Kör</ui>
+  <ui id="PadCross">A / Kereszt</ui>
+  <ui id="PadSquare">X / Négyzet</ui>
+  <ui id="PadTriangle">Y / Háromszög</ui>
+  <ui id="PauseHelp"> · Szünet, Szóköz · Folytatás.
+</ui>
+  <ui id="PauseMessage">Szünet
+%sSzóköz</ui>
+  <ui id="Pilot">Pilóta neve</ui>
+  <ui id="Play">Játék</ui>
+  <ui id="PullStrength">Húzd le, majd engedd el. A húzás hossza szabja meg az erőt.</ui>
+  <ui id="Quit">Kilépés</ui>
+  <ui id="QuitGame">Kilépés a játékból</ui>
+  <ui id="QuitQuestion">Befejezed a játékot és kilépsz?</ui>
+  <ui id="Rank">Helyezés</ui>
+  <ui id="ReservedF1">Az F1 a súgót nyitja meg. Válassz másik billentyűt.</ui>
+  <ui id="ReservedStart">A Start / Options a menüt nyitja meg. Válassz másik gombot.</ui>
+  <ui id="ResetKeys">Alapbeállítások</ui>
+  <ui id="Resume">Folytatás</ui>
+  <ui id="ResumeCountdown">Visszaszámlálás szünet után</ui>
+  <ui id="Reverb">Asztalvisszhang</ui>
+  <ui id="Right">Jobb</ui>
+  <ui id="RightCtrl">Jobb Ctrl</ui>
+  <ui id="RightFlipper">Jobb kar</ui>
+  <ui id="RightShift">Jobb Shift</ui>
+  <ui id="Saturation">Pálya színtelítettsége</ui>
+  <ui id="SaveName">Név mentése</ui>
+  <ui id="Scores">Rekordok</ui>
+  <ui id="SelectAction">Válassz műveletet, majd nyomj meg egy billentyűt, egér- vagy kontrollergombot.</ui>
+  <ui id="Settings">Beállítások</ui>
+  <ui id="SmoothEdges">Élsimítás</ui>
+  <ui id="SoundBank">Hangszínkészlet</ui>
+  <ui id="Space">Szóköz</ui>
+  <ui id="Square">Négyzet</ui>
+  <ui id="Stereo">Térbeli sztereó</ui>
+  <ui id="StickLaunch">Kilövés a jobb karral</ui>
+  <ui id="StickNudge">Lökés a bal karral</ui>
+  <ui id="SwitchTab">Lapváltás</ui>
+  <ui id="TableSounds">Asztalhangok</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klasszikus</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditatív</ui>
+  <ui id="Triangle">Háromszög</ui>
+  <ui id="Up">Fel</ui>
+  <ui id="WindowHelp"> · Ablakméret</ui>
+  <ui id="WindowSize">Ablakméret</ui>
+  <message id="STRING101">Jutalomjáték</message>
+  <message id="STRING102">Zárolt golyó</message>
+  <message id="STRING103">Középoszlop
+%ld</message>
+  <message id="STRING104">Bónusz
+%ld</message>
+  <message id="STRING105">Bónusz kijátszva</message>
+  <message id="STRING106">Fegyverek korszerűsítve</message>
+  <message id="STRING107">Motor korszerűsítve</message>
+  <message id="STRING108">Egymilliós bónusz</message>
+  <message id="STRING109">Extra golyó ajánlat
+%ld</message>
+  <message id="STRING110">Extra golyó</message>
+  <message id="STRING111">Gyorstüzelési jutalom
+%ld</message>
+  <message id="STRING112">A végső csata eldőlt</message>
+  <message id="STRING113">Hipertér bónusz
+%ld</message>
+  <message id="STRING114">Hipertér bónusz ajánlat</message>
+  <message id="STRING115">Jackpot
+%ld</message>
+  <message id="STRING116">Jackpot kijátszva</message>
+  <message id="STRING117">Golyóözön</message>
+  <message id="STRING118">Rámpa bónusz</message>
+  <message id="STRING119">Fények bekapcsolva</message>
+  <message id="STRING120">Rámpa bónusz kijátszva</message>
+  <message id="STRING121">Fények kikapcsolva</message>
+  <message id="STRING122">Célba lövés
+%ld</message>
+  <message id="STRING123">Szünet
+%sSzóköz</message>
+  <message id="STRING124">A játék folytatása</message>
+  <message id="STRING125">Szóköz – új játék</message>
+  <message id="STRING126">Óvatosabban...</message>
+  <message id="STRING127">1. játékos</message>
+  <message id="STRING128">2. játékos</message>
+  <message id="STRING129">3. játékos</message>
+  <message id="STRING130">4. játékos</message>
+  <message id="STRING131">Bemutató játék
+1. játékos</message>
+  <message id="STRING132">Bemutató játék
+2. játékos</message>
+  <message id="STRING133">Bemutató játék
+3. játékos</message>
+  <message id="STRING134">Bemutató játék
+4. játékos</message>
+  <message id="STRING135">A játék véget ért</message>
+  <message id="STRING136">Asztalba rúgás!</message>
+  <message id="STRING139">3D flipper - Windows - Space Cadet</message>
+  <message id="STRING141">Törli a legjobb eredményeket?</message>
+  <message id="STRING142">Jóváhagyás</message>
+  <message id="STRING144">Figyelmeztetés:</message>
+  <message id="STRING145">Hajó feltankolva</message>
+  <message id="STRING146">Gravitációs csapda</message>
+  <message id="STRING147">Időugrás előre</message>
+  <message id="STRING148">Időugrás hátra</message>
+  <message id="STRING149">Maelström!</message>
+  <message id="STRING150">Féreglyuk</message>
+  <message id="STRING151">Kilövés</message>
+  <message id="STRING152">Zászlócélok korszerűsítve</message>
+  <message id="STRING153">Bónusz megtartva</message>
+  <message id="STRING154">Elsőfokú dicséret</message>
+  <message id="STRING155">Másodfokú dicséret</message>
+  <message id="STRING156">Harmadfokú dicséret</message>
+  <message id="STRING157">2x-es szorzó</message>
+  <message id="STRING158">3x-os szorzó</message>
+  <message id="STRING159">5x-ös szorzó</message>
+  <message id="STRING160">10x-es szorzó</message>
+  <message id="STRING161">Lőgyakorlat</message>
+  <message id="STRING162">Fellövési gyakorlat</message>
+  <message id="STRING163">Újrabelépési gyakorlat</message>
+  <message id="STRING164">Tudományos feladat</message>
+  <message id="STRING165">Kóbor üstökös</message>
+  <message id="STRING166">Fekete lyuk</message>
+  <message id="STRING167">Űrsugárzás</message>
+  <message id="STRING168">Bogárirtás</message>
+  <message id="STRING169">Földönkívüliek támadása</message>
+  <message id="STRING170">Mentőakció</message>
+  <message id="STRING171">Műhold befogása</message>
+  <message id="STRING172">Békekötés</message>
+  <message id="STRING173">Halálosztó gép</message>
+  <message id="STRING174">Kozmikus pestis</message>
+  <message id="STRING175">Titkos</message>
+  <message id="STRING176">Időugrás</message>
+  <message id="STRING177">Maelström</message>
+  <message id="STRING178">Küldetés elfogadva
+%ld</message>
+  <message id="STRING179">Küldetés teljesítve
+%ld</message>
+  <message id="STRING180">%s - a küldetés kiválasztva</message>
+  <message id="STRING181">Fekete lyuk
+%ld</message>
+  <message id="STRING182">Gravitáció normalizálva
+%ld</message>
+  <message id="STRING183">Gravitációs csapda
+%ld</message>
+  <message id="STRING184">Előléptetés %s rangba</message>
+  <message id="STRING185">Tizedesi</message>
+  <message id="STRING186">Szakaszvezetői</message>
+  <message id="STRING187">Őrmesteri</message>
+  <message id="STRING188">Főtörzsőrmesteri</message>
+  <message id="STRING189">Hadnagyi</message>
+  <message id="STRING190">Századosi</message>
+  <message id="STRING191">Őrnagyi</message>
+  <message id="STRING192">Alezredesi</message>
+  <message id="STRING193">Ezredesi</message>
+  <message id="STRING194">A Féreglyuk nyitva van</message>
+  <message id="STRING195">Zuhanás bónusz
+%ld</message>
+  <message id="STRING196">Golyó újra</message>
+  <message id="STRING197">Újraindítás</message>
+  <message id="STRING198">1. játékos újra lő</message>
+  <message id="STRING199">2. játékos újra lő</message>
+  <message id="STRING200">3. játékos újra lő</message>
+  <message id="STRING201">4. játékos újra lő</message>
+  <message id="STRING204">3D-flipper névjegye</message>
+  <message id="STRING205">Küldetéséért lőjön a küldetési célokra</message>
+  <message id="STRING206">Tankolja fel a hajót</message>
+  <message id="STRING207">%s küldetés - menjen a kilövőállásra</message>
+  <message id="STRING208">Támadógomba találatok
+Maradt: %d</message>
+  <message id="STRING209">Lőgyakorlat teljesítve</message>
+  <message id="STRING210">A küldetés félbeszakítva</message>
+  <message id="STRING211">%d fellövés van még hátra</message>
+  <message id="STRING212">Fellövési gyakorlat teljesítve</message>
+  <message id="STRING213">%d újrabelépést kell még teljesíteni</message>
+  <message id="STRING214">Újrabelépési gyakorlat teljesítve</message>
+  <message id="STRING215">Dominócélok kilövése
+Maradt: %d</message>
+  <message id="STRING216">A tudományos küldetés teljesítve</message>
+  <message id="STRING217">Figyelem -- kevés az üzemanyag</message>
+  <message id="STRING218">Lője ki a jobb vészkatapult céltáblát</message>
+  <message id="STRING219">Hipertér fellövés</message>
+  <message id="STRING220">Az üstökös elpusztítva</message>
+  <message id="STRING221">Lépjen be a féreglyukba</message>
+  <message id="STRING222">Sugárzás közömbösítve</message>
+  <message id="STRING223">Korszerűsítse a fellövő gombákat</message>
+  <message id="STRING224">Lépjen be a fekete lyukba</message>
+  <message id="STRING225">Fekete lyuk közömbösítve</message>
+  <message id="STRING226">Célpontok
+Maradt: %d</message>
+  <message id="STRING227">Idegen lények elpusztítva</message>
+  <message id="STRING228">Korszerűsítse a zászlócélokat</message>
+  <message id="STRING229">Hipertér fellövés</message>
+  <message id="STRING230">A túlélők megmentve</message>
+  <message id="STRING231">Az idegenek elűzve</message>
+  <message id="STRING232">Találja el az üzemanyag célpontokat</message>
+  <message id="STRING233">Támadógomba találatok
+Maradt: %d</message>
+  <message id="STRING234">A műhold kijavítva</message>
+  <message id="STRING235">Folyosóátlépések
+Maradt: %d</message>
+  <message id="STRING236">Lője fel a golyót az üzemanyagcsatornán</message>
+  <message id="STRING237">A felmérés befejezve</message>
+  <message id="STRING238">Kilépő folyosóátlépések
+Maradt: %d</message>
+  <message id="STRING239">A gyilkológép elpusztítva</message>
+  <message id="STRING240">%d pördítés</message>
+  <message id="STRING241">Guruljon át a térugró aknán</message>
+  <message id="STRING242">Pestis leküzdve</message>
+  <message id="STRING243">Cél a sárga féreglyuk</message>
+  <message id="STRING244">Cél a piros féreglyuk</message>
+  <message id="STRING245">Cél a zöld féreglyuk</message>
+  <message id="STRING246">Sikerült a terveket visszaszerezni</message>
+  <message id="STRING247">Csúzlitalálatok
+Maradt: %d</message>
+  <message id="STRING248">Cél a hipertér csatorna és kilövőállás</message>
+  <message id="STRING249">Dominócélok kilövése
+Maradt: %d</message>
+  <message id="STRING250">Vegyes célpontok kilövése
+Maradt: %d</message>
+  <message id="STRING251">Belépés a folyosóba
+Maradt: %d</message>
+  <message id="STRING252">Lője fel a golyót az üzemanyagcsatornán</message>
+  <message id="STRING253">Találja el a kilövőállást</message>
+  <message id="STRING254">Találja el a zászlócélokat</message>
+  <message id="STRING255">Találjon el egy féreglyukat</message>
+  <message id="STRING256">Maelström megfékezéséhez fel a hipertér csatornán</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Hiba:</message>
+  <message id="STRING271">Nincs másik asztal.</message>
+  <message id="STRING272">3D-flipper
+Space Cadet</message>
+  <message id="STRING273">Előléptetés %s rangba</message>
+  <message id="STRING274">Lefokozás %s rangba</message>
+  <message id="STRING275">Korszerűsítse a támadógombákat</message>
+  <message id="STRING276">Lője ki a bal vészkatapult céltáblát</message>
+  <message id="STRING277">FELKERÜLT AZ EREDMÉNYJELZŐRE</message>
+  <message id="STRING279">Nincs elég memória a 3D-flipper futtatásához.</message>
+  <message id="STRING280">1. játékos eredménye:
+%ld</message>
+  <message id="STRING281">2. játékos eredménye:
+%ld</message>
+  <message id="STRING282">3. játékos eredménye:
+%ld</message>
+  <message id="STRING283">4. játékos eredménye:
+%ld</message>
+  <message id="STRING284">1. helyezett:
+%ld</message>
+  <message id="STRING285">2. helyezett:
+%ld</message>
+  <message id="STRING286">3. helyezett:
+%ld</message>
+  <message id="STRING287">4. helyezett:
+%ld</message>
+  <message id="STRING288">5. helyezett:
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B alapértelmezett betűszín)</message>
+  <message id="HIGHSCORES_Caption">Legjobb eredmények</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Mégse</message>
+  <message id="HIGHSCORES_Clear">Törlés</message>
+  <message id="HIGHSCORES_Name">Név</message>
+  <message id="HIGHSCORES_Score">Eredmény</message>
+  <message id="HIGHSCORES_Rank">Sorrend</message>
+  <message id="KEYMAPPER_Caption">3D flipper: mozgató billentyűk</message>
+  <message id="KEYMAPPER_FlipperL">Bal oldali ütő</message>
+  <message id="KEYMAPPER_FlipperR">Jobb oldali ütő</message>
+  <message id="KEYMAPPER_Plunger">Dugattyú</message>
+  <message id="KEYMAPPER_BumpLeft">Asztalba rúgás balról</message>
+  <message id="KEYMAPPER_BumpRight">Asztalba rúgás jobbról</message>
+  <message id="KEYMAPPER_BumpBottom">Asztalba rúgás alulról</message>
+  <message id="KEYMAPPER_Default">Eredeti</message>
+  <message id="KEYMAPPER_Help1">Válassza ki a mozgató funkciót, a nyilak segítségével rendelje hozzá a kívánt billentyűt, és nyomja meg az OK gombot.</message>
+  <message id="KEYMAPPER_Help2">Ha vissza kívánja állítani a 3D-flipper eredeti beállításait, kattintson az Eredeti, majd az OK gombra. A numerikus billentyűzet nyílbillentyűinek használatához a NUMLOCK-ot ki kell kapcsolni.</message>
+  <message id="KEYMAPPER_Groupbox1">Vezérlőműveletek</message>
+  <message id="KEYMAPPER_Groupbox2">Útmutató</message>
+  <message id="Menu1_New_Game">Új játék</message>
+  <message id="Menu1_About_Pinball">Névjegy</message>
+  <message id="Menu1_High_Scores">Legjobb eredmények...</message>
+  <message id="Menu1_Exit">Kilépés</message>
+  <message id="Menu1_Sounds">Hang</message>
+  <message id="Menu1_Music">Zene</message>
+  <message id="Menu1_Help_Topics">Témakörök</message>
+  <message id="Menu1_Launch_Ball">Golyó kilövése</message>
+  <message id="Menu1_Pause_Resume_Game">Felfüggesztés/újraindítás</message>
+  <message id="Menu1_Full_Screen">Teljes képernyő</message>
+  <message id="Menu1_Demo">Bemutató játék</message>
+  <message id="Menu1_Select_Table">Asztal választás</message>
+  <message id="Menu1_Player_Controls">Mozgató billentyűk...</message>
+  <message id="Menu1_1Player">1 játékos</message>
+  <message id="Menu1_2Players">2 játékos</message>
+  <message id="Menu1_3Players">3 játékos</message>
+  <message id="Menu1_4Players">4 játékos</message>
+  <message id="Menu1_Game">Játék</message>
+  <message id="Menu1_Options">Beállítások</message>
+  <message id="Menu1_Select_Players">Játékosok száma</message>
+  <message id="Menu1_Help">Súgó</message>
+  <message id="ControlJackpotDoubled">Dupla főnyeremény</message>
+</language>

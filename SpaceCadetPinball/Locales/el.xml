@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="el">
+  <ui id="Action">Ενέργεια</ui>
+  <ui id="Back">Πίσω</ui>
+  <ui id="Circle">Κύκλος</ui>
+  <ui id="Classic">Κλασικό</ui>
+  <ui id="ClearBoard">Εκκαθάριση πίνακα</ui>
+  <ui id="ClearClassic">Διαγραφή των πέντε κλασικών ρεκόρ;</ui>
+  <ui id="ClearMeditative">Διαγραφή των πέντε ρεκόρ χαλαρού παιχνιδιού;</ui>
+  <ui id="ClearQuestion">Εκκαθάριση πίνακα;</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR σε συμβατές οθόνες</ui>
+  <ui id="Configure">Ρύθμιση χειρισμού</ui>
+  <ui id="ConfirmQuit">Έξοδος από το παιχνίδι</ui>
+  <ui id="Controls">Χειρισμός</ui>
+  <ui id="Cross">Σταυρός</ui>
+  <ui id="CycleSize">Αλλαγή μεγέθους</ui>
+  <ui id="Dpad">Σταυρός κατεύθυνσης</ui>
+  <ui id="EraseScores">Διαγραφή ρεκόρ</ui>
+  <ui id="FairHelp">Επαναφορτιζόμενες επιστροφές, γεμάτο ρεζερβουάρ και μια τελευταία ευκαιρία στην άκρη του πτερυγίου.</ui>
+  <ui id="FirstScore">Ολοκληρώστε μια παρτίδα για να γράψετε το πρώτο ρεκόρ.</ui>
+  <ui id="Fullscreen">Πλήρης οθόνη</ui>
+  <ui id="FullscreenHelp"> · Πλήρης οθόνη     </ui>
+  <ui id="GameMenu">Μενού παιχνιδιού</ui>
+  <ui id="Gamepad">Χειριστήριο</ui>
+  <ui id="Go">ΠΑΜΕ!</ui>
+  <ui id="HDGraphics">Γραφικά και φωτισμός HD</ui>
+  <ui id="Help">Βοήθεια</ui>
+  <ui id="High">3 · Υψηλός</ui>
+  <ui id="HintBoth">M/S Μουσική/Ήχος</ui>
+  <ui id="HintDisplay">F4/F7 Οθόνη</ui>
+  <ui id="HintHelp">F1 Βοήθεια</ui>
+  <ui id="HintMenu">Esc Μενού</ui>
+  <ui id="HintMusic">M Μουσική</ui>
+  <ui id="HintSound">S Ήχος</ui>
+  <ui id="HowToPlay">Πώς παίζεται</ui>
+  <ui id="Impacts">Κρούσεις μπάλας</ui>
+  <ui id="InputPrompt">Πατήστε πλήκτρο ή κουμπί. Το Esc ακυρώνει.</ui>
+  <ui id="KeyBinding">Αντιστοίχιση πλήκτρου</ui>
+  <ui id="Keyboard">Πλήκτρα</ui>
+  <ui id="LampWear">Φθορά λαμπτήρων</ui>
+  <ui id="Language">Γλώσσα</ui>
+  <ui id="Launch">Εκτόξευση</ui>
+  <ui id="LaunchHelp">Κρατήστε πατημένο το πλήκτρο εκτόξευσης και αφήστε το. Κρατήστε την μπάλα στο παιχνίδι με τα πτερύγια.</ui>
+  <ui id="LaunchStickHelp">Τραβήξτε τον δεξιό μοχλό κάτω και αφήστε τον για εκτόξευση.</ui>
+  <ui id="Left">Αριστερό</ui>
+  <ui id="LeftCtrl">Αριστ. Ctrl</ui>
+  <ui id="LeftFlipper">Αριστερό πτερύγιο</ui>
+  <ui id="LeftShift">Αριστ. Shift</ui>
+  <ui id="Low">1 · Χαμηλός</ui>
+  <ui id="Meditative">Χαλαρό</ui>
+  <ui id="Medium">2 · Μέτριος</ui>
+  <ui id="Middle">Μεσαίο</ui>
+  <ui id="MissionHelp">Πετύχετε έναν στόχο αποστολής και μετά τη ράμπα εκτόξευσης. Ακολουθήστε τα βέλη και τις ενδείξεις για πόντους και προαγωγές.</ui>
+  <ui id="Missions">Αποστολές</ui>
+  <ui id="ModeChange">Η αλλαγή λειτουργίας ξεκινά νέα παρτίδα.</ui>
+  <ui id="Mouse">Ποντίκι</ui>
+  <ui id="MovedFrom">  (μεταφορά από «</ui>
+  <ui id="Music">Μουσική</ui>
+  <ui id="NewGame">Διάστημα – νέα παρτίδα</ui>
+  <ui id="NewScore">Νέο ρεκόρ</ui>
+  <ui id="NextWindowSize">Επόμενο μέγεθος</ui>
+  <ui id="Nudge">Σκούντημα</ui>
+  <ui id="NudgeHelp">Κινήστε τον αριστερά, δεξιά ή πάνω και επαναφέρετέ τον στο κέντρο.</ui>
+  <ui id="NudgeStickHelp">Κινήστε απότομα τον αριστερό μοχλό για ένα σκούντημα.</ui>
+  <ui id="OriginalMIDI">Αρχικό MIDI</ui>
+  <ui id="OutputHDR">Έξοδος: HDR · scRGB</ui>
+  <ui id="OutputSDR">Έξοδος: SDR</ui>
+  <ui id="PadCircle">B / Κύκλος</ui>
+  <ui id="PadCross">A / Σταυρός</ui>
+  <ui id="PadSquare">X / Τετράγωνο</ui>
+  <ui id="PadTriangle">Y / Τρίγωνο</ui>
+  <ui id="PauseHelp"> · Παύση, Διάστημα · Συνέχεια.
+</ui>
+  <ui id="PauseMessage">Παύση
+%sΔιάστημα</ui>
+  <ui id="Pilot">Όνομα πιλότου</ui>
+  <ui id="Play">Παιχνίδι</ui>
+  <ui id="PullStrength">Τραβήξτε κάτω και αφήστε. Η διαδρομή ορίζει τη δύναμη.</ui>
+  <ui id="Quit">Έξοδος</ui>
+  <ui id="QuitGame">Έξοδος από το παιχνίδι</ui>
+  <ui id="QuitQuestion">Τερματισμός παρτίδας και έξοδος;</ui>
+  <ui id="Rank">Θέση</ui>
+  <ui id="ReservedF1">Το F1 ανοίγει τη βοήθεια. Πατήστε άλλο πλήκτρο.</ui>
+  <ui id="ReservedStart">Το Start / Options ανοίγει το μενού. Πατήστε άλλο κουμπί.</ui>
+  <ui id="ResetKeys">Προεπιλογές χειρισμού</ui>
+  <ui id="Resume">Συνέχεια</ui>
+  <ui id="ResumeCountdown">Αντίστροφη μέτρηση μετά την παύση</ui>
+  <ui id="Reverb">Αντήχηση</ui>
+  <ui id="Right">Δεξί</ui>
+  <ui id="RightCtrl">Δεξί Ctrl</ui>
+  <ui id="RightFlipper">Δεξί πτερύγιο</ui>
+  <ui id="RightShift">Δεξί Shift</ui>
+  <ui id="Saturation">Κορεσμός χρωμάτων</ui>
+  <ui id="SaveName">Αποθήκευση</ui>
+  <ui id="Scores">Ρεκόρ</ui>
+  <ui id="SelectAction">Επιλέξτε ενέργεια και πατήστε πλήκτρο ή κουμπί ποντικιού ή χειριστηρίου.</ui>
+  <ui id="Settings">Ρυθμίσεις</ui>
+  <ui id="SmoothEdges">Εξομάλυνση ακμών</ui>
+  <ui id="SoundBank">Τράπεζα ήχων</ui>
+  <ui id="Space">Διάστημα</ui>
+  <ui id="Square">Τετράγωνο</ui>
+  <ui id="Stereo">Στερεοφωνικός ήχος</ui>
+  <ui id="StickLaunch">Εκτόξευση με δεξιό μοχλό</ui>
+  <ui id="StickNudge">Σκούντημα με αριστερό μοχλό</ui>
+  <ui id="SwitchTab">Αλλαγή καρτέλας</ui>
+  <ui id="TableSounds">Ήχοι τραπεζιού</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Κλασικό</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Χαλαρό</ui>
+  <ui id="Triangle">Τρίγωνο</ui>
+  <ui id="Up">Πάνω</ui>
+  <ui id="WindowHelp"> · Μέγεθος παραθύρου</ui>
+  <ui id="WindowSize">Μέγεθος παραθύρου</ui>
+  <message id="STRING101">Κερδίσατε επανάληψη</message>
+  <message id="STRING102">Η μπίλια κλειδώθηκε</message>
+  <message id="STRING103">Κεντρικός στύλος
+%ld</message>
+  <message id="STRING104">Απονομή μπόνους
+%ld</message>
+  <message id="STRING105">Ενεργοποίηση μπόνους</message>
+  <message id="STRING106">Τα όπλα αναβαθμίστηκαν</message>
+  <message id="STRING107">Ο κινητήρας αναβαθμίστηκε</message>
+  <message id="STRING108">Μπόνους 1 εκατομμύριο</message>
+  <message id="STRING109">Πρόσθετη μπίλια διαθέσιμη
+%ld</message>
+  <message id="STRING110">Πρόσθετη μπίλια</message>
+  <message id="STRING111">Βράβευση γρήγορων αντανακλαστικών
+%ld</message>
+  <message id="STRING112">Η τελική μάχη κερδήθηκε</message>
+  <message id="STRING113">Μπόνους υπερδιαστήματος
+%ld</message>
+  <message id="STRING114">Το μπόνους υπερδιαστήματος είναι διαθέσιμο</message>
+  <message id="STRING115">Σύνολο κερδισμένων βραβεύσεων
+%ld</message>
+  <message id="STRING116">Ενεργοποίηση συνόλου  βραβεύσεων</message>
+  <message id="STRING117">Πολλές μπίλιες</message>
+  <message id="STRING118">Απονομή μπόνους ράμπας</message>
+  <message id="STRING119">Ενεργοποιημένα φώτα</message>
+  <message id="STRING120">Ενεργοποίηση μπόνους ράμπας</message>
+  <message id="STRING121">Απενεργοποιημένα φώτα</message>
+  <message id="STRING122">Βολή επιδεξιότητας
+%ld</message>
+  <message id="STRING123">Παύση
+%sΔιάστημα</message>
+  <message id="STRING124">Συνέχιση του παιχνιδιού</message>
+  <message id="STRING125">Διάστημα – νέα παρτίδα</message>
+  <message id="STRING126">Προσοχή...</message>
+  <message id="STRING127">Παίκτης 1</message>
+  <message id="STRING128">Παίκτης 2</message>
+  <message id="STRING129">Παίκτης 3</message>
+  <message id="STRING130">Παίκτης 4</message>
+  <message id="STRING131">Δοκιμή
+Παίκτης 1</message>
+  <message id="STRING132">Δοκιμή
+Παίκτης 2</message>
+  <message id="STRING133">Δοκιμή
+Παίκτης 3</message>
+  <message id="STRING134">Δοκιμή
+Παίκτης 4</message>
+  <message id="STRING135">Τέλος παρτίδας</message>
+  <message id="STRING136">Tιλτ!</message>
+  <message id="STRING139">Φλίπερ-3Δ για Windows - Space Cadet</message>
+  <message id="STRING141">Απαλοιφή βαθμολογιών;</message>
+  <message id="STRING142">Επιβεβαίωση</message>
+  <message id="STRING144">Προειδοποίηση:</message>
+  <message id="STRING145">Έγινε ανεφοδιασμός καυσίμων</message>
+  <message id="STRING146">Βαρυτικό πεδίο</message>
+  <message id="STRING147">Χρονοστρέβλωση στο μέλλον</message>
+  <message id="STRING148">Χρονοστρέβλωση στο παρελθόν</message>
+  <message id="STRING149">Δίνη</message>
+  <message id="STRING150">Διαστημική σήραγγα</message>
+  <message id="STRING151">Αναμονή εκτόξευσης</message>
+  <message id="STRING152">Οι σημαίες αναβαθμίστηκαν</message>
+  <message id="STRING153">Διατήρηση μπόνους</message>
+  <message id="STRING154">Έπαινος πρώτου βαθμού</message>
+  <message id="STRING155">Έπαινος δευτέρου βαθμού</message>
+  <message id="STRING156">Έπαινος τρίτου βαθμού</message>
+  <message id="STRING157">Πολλαπλασιαστής πεδίου 2x</message>
+  <message id="STRING158">Πολλαπλασιαστής πεδίου 3x</message>
+  <message id="STRING159">Πολλαπλασιαστής πεδίου 5x</message>
+  <message id="STRING160">Πολλαπλασιαστής πεδίου 10x</message>
+  <message id="STRING161">Εξάσκηση βολής</message>
+  <message id="STRING162">Εξάσκηση εκτόξευσης</message>
+  <message id="STRING163">Εξάσκηση επαναφοράς</message>
+  <message id="STRING164">Επιστήμη</message>
+  <message id="STRING165">Περιπλανώμενος κομήτης</message>
+  <message id="STRING166">Μαύρη τρύπα</message>
+  <message id="STRING167">Διαστημική ακτινοβολία</message>
+  <message id="STRING168">Καταδίωξη ιού</message>
+  <message id="STRING169">Απειλή εξωγήινων</message>
+  <message id="STRING170">Διάσωση</message>
+  <message id="STRING171">Ανάκτηση δορυφόρου</message>
+  <message id="STRING172">Αναγνώριση</message>
+  <message id="STRING173">Συσκευή ολοκληρωτικής καταστροφής</message>
+  <message id="STRING174">Κοσμική μάστιγα</message>
+  <message id="STRING175">Μυστικό</message>
+  <message id="STRING176">Χρονοστρέβλωση</message>
+  <message id="STRING177">Δίνη</message>
+  <message id="STRING178">Αποδοχή αποστολής
+%ld</message>
+  <message id="STRING179">Ολοκλήρωση αποστολής
+%ld</message>
+  <message id="STRING180">Επιλογή αποστολής %s</message>
+  <message id="STRING181">Μαύρη τρύπα
+%ld</message>
+  <message id="STRING182">Βαρύτητα κανονική
+%ld</message>
+  <message id="STRING183">Βαρυτικό πεδίο
+%ld</message>
+  <message id="STRING184">Προαγωγή σε %s</message>
+  <message id="STRING185">Δόκιμος</message>
+  <message id="STRING186">Ανθυποπλοίαρχος</message>
+  <message id="STRING187">Υποπλοίαρχος</message>
+  <message id="STRING188">Κυβερνήτης</message>
+  <message id="STRING189">Αντιπλοίαρχος</message>
+  <message id="STRING190">Πλοίαρχος</message>
+  <message id="STRING191">Διοικητής</message>
+  <message id="STRING192">Ναύαρχος</message>
+  <message id="STRING193">Στόλαρχος</message>
+  <message id="STRING194">Διαστημική σήραγγα ανοιχτή</message>
+  <message id="STRING195">Μπόνους συντριβής
+%ld</message>
+  <message id="STRING196">Επανάληψη μπίλιας</message>
+  <message id="STRING197">Επανάληψη εκτόξευσης</message>
+  <message id="STRING198">Παίκτης 1, επανάληψη</message>
+  <message id="STRING199">Παίκτης 2, επανάληψη</message>
+  <message id="STRING200">Παίκτης 3, επανάληψη</message>
+  <message id="STRING201">Παίκτης 4, επανάληψη</message>
+  <message id="STRING204">Πληροφορίες για το Φλίπερ-3Δ</message>
+  <message id="STRING205">Για να επιλέξετε αποστολή, σημαδέψτε τους στόχους αποστολών</message>
+  <message id="STRING206">Ανεφοδιάστε το σκάφος</message>
+  <message id="STRING207">Ράμπα εκτόξευσης για αποστολή %s</message>
+  <message id="STRING208">Βολές στους προσκρουστήρες
+Απομένουν: %d</message>
+  <message id="STRING209">Εξάσκηση σκοποβολής: επιτυχής</message>
+  <message id="STRING210">Ματαίωση αποστολής</message>
+  <message id="STRING211">Απομένουσες εκτοξεύσεις: %d</message>
+  <message id="STRING212">Εξάσκηση εκτόξευσης: επιτυχής</message>
+  <message id="STRING213">Απομένουσες επαναφορές: %d</message>
+  <message id="STRING214">Εξάσκηση επαναφοράς: επιτυχής</message>
+  <message id="STRING215">Βυθιζόμενοι στόχοι
+Απομένουν: %d</message>
+  <message id="STRING216">Ολοκληρώθηκε η Επιστημονική αποστολή</message>
+  <message id="STRING217">Προσοχή -- τα καύσιμα τελειώνουν</message>
+  <message id="STRING218">Πλήρωση δεξιάς ανάσχεσης</message>
+  <message id="STRING219">Εκτόξευση στο υπερδιάστημα</message>
+  <message id="STRING220">Ο κομήτης καταστράφηκε</message>
+  <message id="STRING221">Είσοδος στη διαστημική σήραγγα</message>
+  <message id="STRING222">Η ακτινοβολία αντιμετωπίστηκε</message>
+  <message id="STRING223">Αναβάθμιση προσκρουστήρων ράμπας εκτόξευσης</message>
+  <message id="STRING224">Είσοδος στη μαύρη τρύπα</message>
+  <message id="STRING225">Η μαύρη τρύπα αντιμετωπίστηκε</message>
+  <message id="STRING226">Στόχοι
+Απομένουν: %d</message>
+  <message id="STRING227">Καταστροφή των Xenomorphs</message>
+  <message id="STRING228">Αναβάθμιση σημαιών</message>
+  <message id="STRING229">Εκτόξευση στο υπερδιάστημα</message>
+  <message id="STRING230">Οι επιζώντες διασώθηκαν</message>
+  <message id="STRING231">Οι εξωγήινοι απωθήθηκαν</message>
+  <message id="STRING232">Σημαδέψτε τους στόχους καυσίμων</message>
+  <message id="STRING233">Βολές στους προσκρουστήρες πρώτης γραμμής
+Απομένουν: %d</message>
+  <message id="STRING234">Ο δορυφόρος επισκευάστηκε</message>
+  <message id="STRING235">Περάσματα από αεροδιάδρομο
+Απομένουν: %d</message>
+  <message id="STRING236">Στείλτε τη μπίλια στον αγωγό καυσίμων</message>
+  <message id="STRING237">Η έρευνα ολοκληρώθηκε</message>
+  <message id="STRING238">Περάσματα σε εξωτερικό αεροδιάδρομο
+Απομένουν: %d</message>
+  <message id="STRING239">Η συσκευή ολοκληρωτικής καταστροφής απενεργοποιήθηκε</message>
+  <message id="STRING240">Σημαίες περιστροφής: %d</message>
+  <message id="STRING241">Βολή για χρονοστρέβλωση</message>
+  <message id="STRING242">Η μάστιγα αντιμετωπίστηκε</message>
+  <message id="STRING243">Βολή στην κίτρινη διαστημική σήραγγα</message>
+  <message id="STRING244">Βολή στην κόκκινη διαστημική σήραγγα</message>
+  <message id="STRING245">Βολή στην πράσινη διαστημική σήραγγα</message>
+  <message id="STRING246">Τα σχέδια ανακτήθηκαν</message>
+  <message id="STRING247">Αναπηδήσεις
+Απομένουν: %d</message>
+  <message id="STRING248">Βολή στον αγωγό υπερδιαστήματος ή στη ράμπα εκτόξευσης</message>
+  <message id="STRING249">Βολές σε βυθιζόμενους στόχους
+Απομένουν: %d</message>
+  <message id="STRING250">Βολές σε σταθερούς στόχους
+Απομένουν: %d</message>
+  <message id="STRING251">Περάσματα από αεροδιάδρομο
+Απομένουν: %d</message>
+  <message id="STRING252">Στείλτε τη μπίλια στον αγωγό καυσίμων</message>
+  <message id="STRING253">Βολή στη ράμπα εκτόξευσης</message>
+  <message id="STRING254">Βολή στις σημαίες</message>
+  <message id="STRING255">Βολή στη διαστημική σήραγγα</message>
+  <message id="STRING256">Αγωγός υπερδιαστήματος για έξοδο από δίνη</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Σφάλμα:</message>
+  <message id="STRING271">Δεν είναι δυνατή η εύρεση άλλων πινάκων.</message>
+  <message id="STRING272">Φλίπερ-3Δ
+Space Cadet</message>
+  <message id="STRING273">Προαγωγή σε %s</message>
+  <message id="STRING274">Υποβιβασμός σε %s</message>
+  <message id="STRING275">Αναβάθμιση προσκρουστήρων πρώτης γραμμής</message>
+  <message id="STRING276">Πλήρωση αριστερής ανάσχεσης</message>
+  <message id="STRING277">ΚΑΛΥΤΕΡΟΣ ΠΑΙΚΤΗΣ</message>
+  <message id="STRING279">Η μνήμη δεν επαρκεί για την εκτέλεση του Φλίπερ-3Δ.</message>
+  <message id="STRING280">Βαθμολογία παίκτη 1
+%ld</message>
+  <message id="STRING281">Βαθμολογία παίκτη 2
+%ld</message>
+  <message id="STRING282">Βαθμολογία παίκτη 3
+%ld</message>
+  <message id="STRING283">Βαθμολογία παίκτη 4
+%ld</message>
+  <message id="STRING284">Καλύτερη βαθμολογία 1
+%ld</message>
+  <message id="STRING285">Καλύτερη βαθμολογία 2
+%ld</message>
+  <message id="STRING286">Καλύτερη βαθμολογία 3
+%ld</message>
+  <message id="STRING287">Καλύτερη βαθμολογία 4
+%ld</message>
+  <message id="STRING288">Καλύτερη βαθμολογία 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B προεπιλεγμένο χρώμα)</message>
+  <message id="HIGHSCORES_Caption">Καλύτεροι παίκτες</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Άκυρο</message>
+  <message id="HIGHSCORES_Clear">Απαλοιφή</message>
+  <message id="HIGHSCORES_Name">Όνομα</message>
+  <message id="HIGHSCORES_Score">Βαθμολογία</message>
+  <message id="HIGHSCORES_Rank">Κατάταξη</message>
+  <message id="KEYMAPPER_Caption">Φλίπερ-3Δ: Στοιχεία ελέγχου του παίχτη</message>
+  <message id="KEYMAPPER_FlipperL">Αριστερή ρακέτα</message>
+  <message id="KEYMAPPER_FlipperR">Δεξιά ρακέτα</message>
+  <message id="KEYMAPPER_Plunger">Ελατήριο</message>
+  <message id="KEYMAPPER_BumpLeft">Αριστερό χτύπημα</message>
+  <message id="KEYMAPPER_BumpRight">Δεξιό χτύπημα</message>
+  <message id="KEYMAPPER_BumpBottom">Χτύπημα από κάτω</message>
+  <message id="KEYMAPPER_Default">Προεπιλογή</message>
+  <message id="KEYMAPPER_Help1">Για να αλλάξετε τα πλήκτρα ελέγχου, επιλέξτε το στοιχείο που θέλετε, χρησιμοποιήστε τα πλήκτρα βέλους για να αλλάξετε τα πλήκτρα και μετά επιλέξτε "OK"</message>
+  <message id="KEYMAPPER_Help2">Γι α να επαναφέρετε τις αρχικές ρυθμίσεις του Φλίπερ- 3Δ, επιλέξτε "Προεπιλογή" και μετά πατήστε "ΟΚ". Για να χρησιμοποιήσετε τα πλήκτρα βέλους του αριθμητικού πληκτρολογίου, βεβαιωθείτε ότι το NUMLOCK είναι ανενεργό.</message>
+  <message id="KEYMAPPER_Groupbox1">Επιλογές στοιχείων ελέγχου</message>
+  <message id="KEYMAPPER_Groupbox2">Οδηγίες</message>
+  <message id="Menu1_New_Game">Νέο Παιχνίδι</message>
+  <message id="Menu1_About_Pinball">Πληροφορίες για το Φλίπερ</message>
+  <message id="Menu1_High_Scores">Καλύτεροι παίκτες...</message>
+  <message id="Menu1_Exit">Έξοδος</message>
+  <message id="Menu1_Sounds">Ήχοι</message>
+  <message id="Menu1_Music">Μουσική</message>
+  <message id="Menu1_Help_Topics">Θέματα στη Βοήθεια</message>
+  <message id="Menu1_Launch_Ball">Εκτόξευση μπίλιας</message>
+  <message id="Menu1_Pause_Resume_Game">Προσωρινή παύση/Συνέχιση παρτίδας</message>
+  <message id="Menu1_Full_Screen">Πλήρης οθόνη</message>
+  <message id="Menu1_Demo">Επίδειξη</message>
+  <message id="Menu1_Select_Table">Επιλογή πίνακα</message>
+  <message id="Menu1_Player_Controls">Στοιχεία ελέγχου του παίχτη...</message>
+  <message id="Menu1_1Player">1 Παίκτης</message>
+  <message id="Menu1_2Players">2 Παίκτες</message>
+  <message id="Menu1_3Players">3 Παίκτες</message>
+  <message id="Menu1_4Players">4 Παίκτες</message>
+  <message id="Menu1_Game">Παρτίδα</message>
+  <message id="Menu1_Options">Επιλογές</message>
+  <message id="Menu1_Select_Players">Επιλογή παικτών</message>
+  <message id="Menu1_Help">Βοήθεια</message>
+  <message id="ControlJackpotDoubled">Διπλό τζάκποτ</message>
+</language>

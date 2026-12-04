@@ -1,10 +1,10 @@
 """Check the shipped EN/RU message catalog against the Space Cadet message windows."""
-import ast
+import xml.etree.ElementTree as ET
 import re
 import textwrap
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "SpaceCadetPinball" / "translations.cpp"
+SOURCE = Path(__file__).resolve().parents[1] / "SpaceCadetPinball" / "Locales"
 SCORES = (1, 1000, 1000000, 2147483647)
 COUNTS = (1, 8, 15, 75)
 MISSIONS = tuple(f"STRING{n}" for n in range(161, 178))
@@ -13,20 +13,16 @@ SYMBOLS = re.compile(r"%ld|%d|%s")
 
 
 def catalog():
-    text = SOURCE.read_text(encoding="utf-8")
-    texts = re.split(r"\n\s*Msg::(\w+),\s*\n\s*\{", text)
     result = {}
-    for name, block in zip(texts[1::2], texts[2::2]):
-        result[name] = {
-            lang: ast.literal_eval(value)
-            for lang, value in re.findall(r'\{\s*Lang::(English|Russian),\s*("(?:\\.|[^"\\])*")\s*\}', block)
-        }
+    for lang, code in [('English', 'en'), ('Russian', 'ru')]:
+        for node in ET.parse(SOURCE / (code+'.xml')).getroot().findall('message'):
+            result.setdefault(node.attrib['id'], {})[lang] = node.text
     return result
 
 
 def table_messages():
     cabinet_ids = [*range(101, 137), *range(145, 202), *range(205, 257),
-                   *range(273, 278), *range(280, 289)]
+                   *range(272, 278), *range(280, 289)]
     return [*(f"STRING{n}" for n in cabinet_ids), "ControlJackpotDoubled"]
 
 
@@ -35,6 +31,8 @@ def examples(name, language, strings):
     markers = SYMBOLS.findall(text)
     if not markers:
         return [text]
+    if name == "STRING123":
+        return [text % "F3 / "]
     if markers == ["%s"]:
         values = {"STRING180": MISSIONS, "STRING207": MISSIONS,
                   "STRING184": RANKS, "STRING273": RANKS, "STRING274": RANKS}[name]

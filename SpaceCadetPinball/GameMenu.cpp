@@ -27,10 +27,6 @@ namespace
 	high_score_struct displayedScores[5]{};
 	const ImVec4 gold{1.0f, .74f, .36f, 1};
 	const ImVec4 muted{.67f,.72f,.8f,1};
-	const char* tr(const char* ru,const char* en)
-	{
-		return cabinetLocale::text(ru,en);
-	}
 	void go(Page next)
 	{
 		options::CancelBinding();
@@ -40,9 +36,9 @@ namespace
 	const char* paintName(int index)
 	{
 		switch (index) {
-		case 0: return tr("1 · Низкая","1 · Low");
-		case 1: return tr("2 · Средняя","2 · Medium");
-		default: return tr("3 · Высокая","3 · High");
+		case 0: return cabinetLocale::label(Ui::Low);
+		case 1: return cabinetLocale::label(Ui::Medium);
+		default: return cabinetLocale::label(Ui::High);
 		}
 	}
 	void resume(bool keepPriorPause=false)
@@ -111,7 +107,7 @@ namespace
 	{
 		auto& opt=options::Options;
 		const auto currentLanguage=cabinetLocale::find(translations::GetCurrentLanguage()->ShortName);
-		ImGui::TextUnformatted(tr("Язык","Language"));
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::Language));
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::BeginCombo("##language",currentLanguage ? currentLanguage->name : "English"))
 		{
@@ -124,7 +120,7 @@ namespace
 			ImGui::EndCombo();
 		}
 		ImGui::Spacing();
-		if (ImGui::Checkbox(tr("Таймер после паузы","Resume countdown"),&opt.ResumeCountdown.V))
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::ResumeCountdown),&opt.ResumeCountdown.V))
 		{
 			opt.ResumeCountdown.Save();
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
@@ -134,7 +130,7 @@ namespace
 		SDL_GetWindowSize(winmain::MainWindow,&currentWidth,&currentHeight);
 		const auto widths=winmain::WindowSizes();
 		char current[32]; SDL_snprintf(current,sizeof(current),"%d × %d",currentWidth,currentHeight);
-		ImGui::TextUnformatted(tr("Размер окна","Window size"));
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::WindowSize));
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::BeginCombo("##size",current))
 		{
@@ -150,43 +146,43 @@ namespace
 			}
 			ImGui::EndCombo();
 		}
-		if (ImGui::Button(tr("Следующий размер окна","Next window size"))) winmain::CycleWindowSize();
+		if (ImGui::Button(cabinetLocale::label(Ui::NextWindowSize))) winmain::CycleWindowSize();
 		bool fullscreen=opt.FullScreen;
-		if (ImGui::Checkbox(tr("Полный экран","Fullscreen"),&fullscreen)) options::toggle(Menu1::Full_Screen);
-		if (ImGui::Checkbox(tr("HD-графика и освещение","HD graphics and lighting"),&opt.EnhancedArt.V))
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::Fullscreen),&fullscreen)) options::toggle(Menu1::Full_Screen);
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::HDGraphics),&opt.EnhancedArt.V))
 			render::EnhancedGraphics=opt.EnhancedArt;
 		ImGui::BeginDisabled(!opt.EnhancedArt);
-		ImGui::Checkbox(tr("Сглаживание контуров","Smooth object edges"),&opt.SmoothSilhouettes.V);
-		ImGui::TextUnformatted(tr("Насыщенность поля","Playfield saturation"));
+		ImGui::Checkbox(cabinetLocale::label(Ui::SmoothEdges),&opt.SmoothSilhouettes.V);
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::Saturation));
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::BeginCombo("##cabinetPaint",paintName(2-opt.CabinetPaint.V))) {
 			for (int i=0;i<3;++i)
 				if (ImGui::Selectable(paintName(i),i==2-opt.CabinetPaint.V)) GameMenu::SelectCabinetPaint(i);
 			ImGui::EndCombo();
 		}
-		ImGui::TextUnformatted(tr("Износ ламп","Lamp wear"));
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::LampWear));
 		ImGui::SetNextItemWidth(-1);
 		ImGui::SliderInt("##lampWear",&opt.CabinetWearAmount.V,0,100,"%d%%");
 		ImGui::EndDisabled();
 #if defined(_WIN32) && defined(_MSC_VER)
-		ImGui::Checkbox(tr("HDR при поддержке экрана","HDR on compatible displays"),&opt.AutoHDR.V);
-		hint(HdrOutput::Active() ? tr("Сейчас: HDR · scRGB","Output: HDR · scRGB") : tr("Сейчас: SDR","Output: SDR"));
+		ImGui::Checkbox(cabinetLocale::label(Ui::CompatibleHDR),&opt.AutoHDR.V);
+		hint(HdrOutput::Active() ? cabinetLocale::label(Ui::OutputHDR) : cabinetLocale::label(Ui::OutputSDR));
 #endif
 		ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
 		bool sounds=opt.Sounds, music=opt.Music;
-		if (ImGui::Checkbox(tr("Звуки стола","Table sounds"),&sounds)) options::toggle(Menu1::Sounds);
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::TableSounds),&sounds)) options::toggle(Menu1::Sounds);
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::SliderInt("##sound",&opt.SoundVolume.V,0,MIX_MAX_VOLUME)) Sound::SetVolume(opt.SoundVolume);
-		ImGui::Checkbox(tr("Звуки столкновений шара","Ball impact sounds"),&opt.ContactAudio.V);
-		if (ImGui::Checkbox(tr("Реверберация стола","Table reverb"),&opt.RoomAudio.V))
+		ImGui::Checkbox(cabinetLocale::label(Ui::Impacts),&opt.ContactAudio.V);
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::Reverb),&opt.RoomAudio.V))
 			Sound::SetReverb(opt.RoomAudio.V);
-		ImGui::Checkbox(tr("Стереоположение на поле","Positional table stereo"),&opt.SoundStereo.V);
-		if (ImGui::Checkbox(tr("Музыка","Music"),&music)) options::toggle(Menu1::Music);
+		ImGui::Checkbox(cabinetLocale::label(Ui::Stereo),&opt.SoundStereo.V);
+		if (ImGui::Checkbox(cabinetLocale::label(Ui::Music),&music)) options::toggle(Menu1::Music);
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::SliderInt("##music",&opt.MusicVolume.V,0,MIX_MAX_VOLUME)) midi::SetVolume(opt.MusicVolume);
 		if (music && midi::HasInstrumentChoice())
 		{
-			const char* names[midi::BankCount] = {tr("Исходный MIDI", "Original MIDI"), "GeneralUser GS",
+			const char* names[midi::BankCount] = {cabinetLocale::label(Ui::OriginalMIDI), "GeneralUser GS",
 				"Arachno", "FluidR3 GM", "TimGM6mb"};
 			const char* labels[midi::BankCount];
 			int ids[midi::BankCount], count = 0, selected = 0;
@@ -197,7 +193,7 @@ namespace
 				ids[count] = id;
 				labels[count++] = names[id];
 			}
-			ImGui::TextUnformatted(tr("Банк инструментов", "Instrument bank"));
+			ImGui::TextUnformatted(cabinetLocale::label(Ui::SoundBank));
 			ImGui::SetNextItemWidth(-1);
 			if (ImGui::Combo("##musicBank", &selected, labels, count))
 				midi::SelectBank(ids[selected]);
@@ -246,7 +242,7 @@ namespace
 		for (int i=0; i<2; ++i)
 		{
 			if (i) ImGui::SameLine();
-			const auto label = i ? tr("Медитативный","Meditative") : tr("Классика","Classic");
+			const auto label = i ? cabinetLocale::label(Ui::Meditative) : cabinetLocale::label(Ui::Classic);
 			ImGui::PushStyleColor(ImGuiCol_Button, scoreMode==bool(i) ? ImVec4(.20f,.24f,.31f,1) : ImVec4(.10f,.13f,.18f,1));
 			if (focusScoreTab && scoreMode==bool(i)) { ImGui::SetKeyboardFocusHere(); focusScoreTab=false; }
 			if (ImGui::Button(label,{tabWidth,0}))
@@ -264,10 +260,10 @@ namespace
 		{
 			const auto type = SDL_GameControllerGetType(pad);
 			const bool playStation = type==SDL_CONTROLLER_TYPE_PS4 || type==SDL_CONTROLLER_TYPE_PS5 || type==SDL_CONTROLLER_TYPE_PS3;
-			ImGui::TextDisabled("%s   ·   %s", playStation ? "L1 / R1" : "LB / RB", tr("Сменить вкладку","Switch tab"));
+			ImGui::TextDisabled("%s   ·   %s", playStation ? "L1 / R1" : "LB / RB", cabinetLocale::label(Ui::SwitchTab));
 		}
-		if (displayedScores[0].Score < 0) hint(tr("Завершите партию, чтобы записать первый рекорд.","Finish a game to set the first high score."));
-		else if (ImGui::SmallButton(tr("Очистить таблицу","Clear this board"))) go(Page::ClearScores);
+		if (displayedScores[0].Score < 0) hint(cabinetLocale::label(Ui::FirstScore));
+		else if (ImGui::SmallButton(cabinetLocale::label(Ui::ClearBoard))) GameMenu::ConfirmClearScores();
 	}
 	void endRecord(bool save)
 	{
@@ -279,12 +275,12 @@ namespace
 	{
 		const auto& input=options::Options.Key[~action].Inputs[device];
 		if (input.Type==InputTypes::None) return "—";
-		if (input==GameInput{InputTypes::Keyboard, SDLK_SPACE}) return tr("Пробел","Space");
-		if (input==GameInput{InputTypes::Keyboard, SDLK_UP}) return tr("вверх","Up");
+		if (input==GameInput{InputTypes::Keyboard, SDLK_SPACE}) return cabinetLocale::label(Ui::Space);
+		if (input==GameInput{InputTypes::Keyboard, SDLK_UP}) return cabinetLocale::label(Ui::Up);
 		if (input.Type==InputTypes::GameController && input.Value>=SDL_CONTROLLER_BUTTON_A && input.Value<=SDL_CONTROLLER_BUTTON_Y)
 		{
-			const char* names[]={tr("A / крест","A / Cross"),tr("B / круг","B / Circle"),
-				tr("X / квадрат","X / Square"),tr("Y / треуг.","Y / Triangle")};
+			const char* names[]={cabinetLocale::label(Ui::PadCross),cabinetLocale::label(Ui::PadCircle),
+				cabinetLocale::label(Ui::PadSquare),cabinetLocale::label(Ui::PadTriangle)};
 			return names[input.Value];
 		}
 		return input.GetShortInputDescription();
@@ -296,7 +292,7 @@ namespace
 			keys[~GameBindings::LeftTableBump].Inputs[2]==GameInput{InputTypes::GameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT} &&
 			keys[~GameBindings::RightTableBump].Inputs[2]==GameInput{InputTypes::GameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT} &&
 			keys[~GameBindings::BottomTableBump].Inputs[2]==GameInput{InputTypes::GameController, SDL_CONTROLLER_BUTTON_DPAD_UP})
-			return tr("Крестовина","D-pad");
+			return cabinetLocale::label(Ui::Dpad);
 		std::string buttons;
 		for(auto action : {GameBindings::LeftTableBump,GameBindings::RightTableBump,GameBindings::BottomTableBump})
 		{
@@ -308,16 +304,15 @@ namespace
 	}
 	void helpSheet()
 	{
-		ImGui::TextWrapped("%s",tr("Удерживайте кнопку пуска и отпустите. Отбивайте шар флипперами.",
-			"Hold the launch button and release. Keep the ball in play with the flippers."));
+		ImGui::TextWrapped("%s",cabinetLocale::label(Ui::LaunchHelp));
 		ImGui::Spacing();
-		const auto label=tr("Действие","Action");
+		const auto label=cabinetLocale::label(Ui::Action);
 		if (ImGui::BeginTable("##quick-reference",4,ImGuiTableFlags_RowBg|ImGuiTableFlags_PadOuterX|ImGuiTableFlags_SizingStretchProp))
 		{
 			ImGui::TableSetupColumn(label,ImGuiTableColumnFlags_WidthStretch,1.48f);
-			ImGui::TableSetupColumn(tr("Клавиши","Keyboard"),ImGuiTableColumnFlags_WidthStretch,1.05f);
-			ImGui::TableSetupColumn(tr("Мышь","Mouse"),ImGuiTableColumnFlags_WidthStretch,.83f);
-			ImGui::TableSetupColumn(tr("Геймпад","Gamepad"),ImGuiTableColumnFlags_WidthStretch,1.17f);
+			ImGui::TableSetupColumn(cabinetLocale::label(Ui::Keyboard),ImGuiTableColumnFlags_WidthStretch,1.05f);
+			ImGui::TableSetupColumn(cabinetLocale::label(Ui::Mouse),ImGuiTableColumnFlags_WidthStretch,.83f);
+			ImGui::TableSetupColumn(cabinetLocale::label(Ui::Gamepad),ImGuiTableColumnFlags_WidthStretch,1.17f);
 			ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
 			for(int col=0;col<4;++col)
 			{
@@ -328,8 +323,8 @@ namespace
 			{
 				ImGui::TableNextRow();
 				ImGui::TableSetColumnIndex(0);
-				ImGui::TextWrapped("%s",action==GameBindings::Plunger ? tr("Пуск шара","Launch ball") :
-					action==GameBindings::LeftFlipper ? tr("Левый флиппер","Left flipper") : tr("Правый флиппер","Right flipper"));
+				ImGui::TextWrapped("%s",action==GameBindings::Plunger ? cabinetLocale::label(Ui::Launch) :
+					action==GameBindings::LeftFlipper ? cabinetLocale::label(Ui::LeftFlipper) : cabinetLocale::label(Ui::RightFlipper));
 				for(int device=0;device<3;++device)
 				{
 					ImGui::TableSetColumnIndex(device+1);
@@ -342,7 +337,7 @@ namespace
 			}
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::TextWrapped("%s",tr("Толчки стола","Nudges"));
+			ImGui::TextWrapped("%s",cabinetLocale::label(Ui::Nudge));
 			for(int device=0;device<3;++device)
 			{
 				ImGui::TableSetColumnIndex(device+1);
@@ -351,41 +346,40 @@ namespace
 			ImGui::EndTable();
 		}
 		std::string sticks;
-		if(options::Options.StickPlunger) sticks=tr("Правый стик вниз и отпустить — пуск.","Pull down and release the right stick to launch.");
+		if(options::Options.StickPlunger) sticks=cabinetLocale::label(Ui::LaunchStickHelp);
 		if(options::Options.StickNudge)
 		{
 			if (!sticks.empty()) sticks+=" ";
-			sticks+=tr("Левый стик — толчок.","Flick the left stick to nudge.");
+			sticks+=cabinetLocale::label(Ui::NudgeStickHelp);
 		}
 		if (!sticks.empty()) hint(sticks.c_str());
 		ImGui::Spacing();
-		ImGui::TextColored(gold,"%s",tr("Миссии","Missions"));
-		ImGui::TextWrapped("%s",tr("Попадите в мишень выбора миссии, затем на стартовую рампу. Следуйте стрелкам и табло, чтобы набирать очки и повышать звание.",
-			"Hit a mission target, then shoot the launch ramp. Follow the arrows and display to score points and earn promotions."));
+		ImGui::TextColored(gold,"%s",cabinetLocale::label(Ui::Missions));
+		ImGui::TextWrapped("%s",cabinetLocale::label(Ui::MissionHelp));
 		ImGui::Spacing();
 		const auto pause=binding(GameBindings::TogglePause,0), full=binding(GameBindings::ToggleFullScreen,0), cycle=binding(GameBindings::CycleWindowSize,0);
-		ImGui::TextWrapped("%s", (pause+tr(" — пауза, пробел — продолжить.\n"," pauses, Space resumes.\n")+full+tr(" полный экран     "," fullscreen     ")+cycle+
-			tr(" размер окна"," window size")).c_str());
+		ImGui::TextWrapped("%s", (pause+cabinetLocale::label(Ui::PauseHelp)+full+cabinetLocale::label(Ui::FullscreenHelp)+cycle+
+			cabinetLocale::label(Ui::WindowHelp)).c_str());
 	}
 	void record()
 	{
 		auto entry = high_score::pending();
 		if (!entry) { GameMenu::Scores(); return; }
 		ImGui::TextColored(gold, "%s   ·   %s %d",
-			pb::FairMode ? tr("Медитативный","Meditative") : tr("Классика","Classic"),
-			tr("Место","Rank"), entry->Position+1);
+			pb::FairMode ? cabinetLocale::label(Ui::Meditative) : cabinetLocale::label(Ui::Classic),
+			cabinetLocale::label(Ui::Rank), entry->Position+1);
 		auto p = ImGui::GetCursorScreenPos();
 		auto w = ImGui::GetContentRegionAvail().x;
 		ImGui::GetWindowDrawList()->AddRectFilled(p,{p.x+w,p.y+52},IM_COL32(19,25,36,255),4.f);
 		CabinetDisplay::DrawNumber(std::to_string(entry->Entry.Score),p.x+w-14,p.y+26,3.7f,IM_COL32(255,203,118,255));
 		ImGui::Dummy({w,52});
 		ImGui::Spacing();
-		ImGui::TextUnformatted(tr("Имя пилота","Pilot name"));
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::Pilot));
 		primaryFocus();
 		ImGui::SetNextItemWidth(-1);
 		const bool submitted = ImGui::InputText("##pilot",entry->Entry.Name,sizeof(entry->Entry.Name),
 			ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
-		if (button(tr("Сохранить имя","Save name"),true) || submitted) endRecord(true);
+		if (button(cabinetLocale::label(Ui::SaveName),true) || submitted) endRecord(true);
 	}
 }
 void GameMenu::SelectCabinetPaint(int preset)
@@ -458,6 +452,7 @@ void GameMenu::Help()
 	go(Page::Help);
 }
 bool GameMenu::IsHelpOpen() { return open && page==Page::Help; }
+void GameMenu::ConfirmClearScores() { go(Page::ClearScores); }
 void GameMenu::QuitConfirmation() { if (!open) openHome(); go(Page::Quit); }
 void GameMenu::Toggle()
 {
@@ -521,11 +516,11 @@ void GameMenu::Draw()
 		const bool change=pb::FairMode!=options::Options.FairRules.V;
 		ImGui::Dummy(ImVec2(0,Clamp(size.y*.015f,4.f,18.f)));
 		primaryFocus();
-		const char* mode=tr("Медитативный","Meditative");
+		const char* mode=cabinetLocale::label(Ui::Meditative);
 		float modeWidth=ImGui::CalcTextSize(mode).x+ImGui::GetFrameHeight()+ImGui::GetStyle().ItemInnerSpacing.x;
 		float buttonWidth=std::max(76.f,ImGui::GetContentRegionAvail().x-modeWidth-ImGui::GetStyle().ItemSpacing.x-2);
 		const bool newGame=change || pb::game_mode==GameModes::GameOver;
-		if (button(newGame ? tr("Играть","Play") : tr("Продолжить","Resume"),true,buttonWidth,Icon::Play)) play();
+		if (button(newGame ? cabinetLocale::label(Ui::Play) : cabinetLocale::label(Ui::Resume),true,buttonWidth,Icon::Play)) play();
 		ImGui::SameLine();
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY()+std::max(0.f,(keyHeight()-ImGui::GetFrameHeight())*.5f));
 		if (ImGui::Checkbox(mode,&options::Options.FairRules.V))
@@ -534,24 +529,23 @@ void GameMenu::Draw()
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("%s",tr("Боковые пружины, полный бак и последний шанс у кончика флиппера.",
-				"Reusable kickbacks, a full fuel tank and a last-chance flipper shot."));
-		if (button(tr("Настройки","Settings"),false,-1,Icon::Settings)) Settings();
-		if (button(tr("Управление","Controls"),false,-1,Icon::Controls)) go(Page::Controls);
-		if (button(tr("Рекорды","High scores"),false,-1,Icon::Scores)) Scores();
-		if (button(tr("Помощь","Help"),false,-1,Icon::Help)) Help();
+			cabinetLocale::tooltip(Ui::FairHelp);
+		if (button(cabinetLocale::label(Ui::Settings),false,-1,Icon::Settings)) Settings();
+		if (button(cabinetLocale::label(Ui::Controls),false,-1,Icon::Controls)) go(Page::Controls);
+		if (button(cabinetLocale::label(Ui::Scores),false,-1,Icon::Scores)) Scores();
+		if (button(cabinetLocale::label(Ui::Help),false,-1,Icon::Help)) Help();
 		ImGui::Spacing();
-		if (button(tr("Выйти из игры","Quit game"),false,-1,Icon::Power)) go(Page::Quit);
-		if (change) hint(tr("Смена режима начнёт новую партию.","Changing mode will start a new game."));
-		else if (pb::game_mode==GameModes::GameOver) hint(tr("Пробел — новая игра","Space — new game"));
+		if (button(cabinetLocale::label(Ui::QuitGame),false,-1,Icon::Power)) go(Page::Quit);
+		if (change) hint(cabinetLocale::label(Ui::ModeChange));
+		else if (pb::game_mode==GameModes::GameOver) hint(cabinetLocale::label(Ui::NewGame));
 		cabinetMenuArt::starChart();
 	}
 	else
 	{
-		const char* header = page==Page::Settings ? tr("Настройки","Settings") : page==Page::Controls ? tr("Управление","Controls") :
-			page==Page::Scores ? tr("Рекорды","High scores") : page==Page::Record ? tr("Новый рекорд","New high score") :
-			page==Page::ClearScores ? tr("Очистить таблицу?","Clear this board?") :
-			page==Page::Help ? tr("Как играть","How to play") : tr("Выход","Quit");
+		const char* header = page==Page::Settings ? cabinetLocale::label(Ui::Settings) : page==Page::Controls ? cabinetLocale::label(Ui::Controls) :
+			page==Page::Scores ? cabinetLocale::label(Ui::Scores) : page==Page::Record ? cabinetLocale::label(Ui::NewScore) :
+			page==Page::ClearScores ? cabinetLocale::label(Ui::ClearQuestion) :
+			page==Page::Help ? cabinetLocale::label(Ui::HowToPlay) : cabinetLocale::label(Ui::Quit);
 		cabinetMenuArt::masthead(header,titleFont,false);
 		if (page!=Page::Record && page!=Page::Scores && page!=Page::Help) primaryFocus();
 		if (page==Page::Settings) displayAndSound();
@@ -561,9 +555,9 @@ void GameMenu::Draw()
 		else if (page==Page::Record) record();
 		else if (page==Page::ClearScores)
 		{
-			hint(scoreMode ? tr("Удалить пять результатов медитативного режима?","Erase the five meditative scores?") :
-				tr("Удалить пять результатов классического режима?","Erase the five classic scores?"));
-			if (button(tr("Удалить рекорды","Erase scores")))
+			hint(scoreMode ? cabinetLocale::label(Ui::ClearMeditative) :
+				cabinetLocale::label(Ui::ClearClassic));
+			if (button(cabinetLocale::label(Ui::EraseScores)))
 			{
 				high_score::erase_records(scoreMode);
 				selectScores(scoreMode);
@@ -572,12 +566,12 @@ void GameMenu::Draw()
 		}
 		else
 		{
-			hint(tr("Закончить текущую партию и закрыть игру?","End the current game and quit?"));
-			if (button(tr("Выйти","Quit game"))) { SDL_Event quit{SDL_QUIT}; SDL_PushEvent(&quit); }
+			hint(cabinetLocale::label(Ui::QuitQuestion));
+			if (button(cabinetLocale::label(Ui::ConfirmQuit))) { SDL_Event quit{SDL_QUIT}; SDL_PushEvent(&quit); }
 		}
 		ImGui::Spacing();
 		if (help) ImGui::PushItemFlag(ImGuiItemFlags_NoNavDefaultFocus,true);
-		if (page!=Page::Record && button(tr("Назад","Back"),false,-1,Icon::Back)) Toggle();
+		if (page!=Page::Record && button(cabinetLocale::label(Ui::Back),false,-1,Icon::Back)) Toggle();
 		if (help) ImGui::PopItemFlag();
 	}
 	if(bodyFont) ImGui::PopFont();

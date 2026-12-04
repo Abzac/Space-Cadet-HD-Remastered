@@ -34,6 +34,12 @@ PINBALL.MID is the original type 1 Standard MIDI File, with five tracks and 480 
 
 The game remembers the voice limit. On first launch, a 6.x profile with the old default of 8 migrates to 32. Other saved values, such as 10, carry over. The old profile format recorded a manually selected 8 exactly like the default. After migration, explicitly saved values, including 8, persist across launches.
 
+## Cabinet sound options in 7.3
+
+**Ball impact sounds** adds contact clicks according to speed and surface. The plunger seat gets a quiet click when the ball lands or rolls back. The option is off on fresh profiles. **Positional table stereo** and **Table reverb** are experimental and enabled by default. Stereo follows the horizontal position of mechanical sounds. Electronic cues stay centered. Reverb is applied during playback, so it can be switched off without changing the original WAV files.
+
+Set `SPACECADET_VERIFY_SURFACE_AUDIO=1` in place of `SPACECADET_VERIFY_AUDIO` in the test below to check routing, gain, contact samples and plunger returns.
+
 ## Reproducing the tests
 
 Run the commands below in PowerShell from the distribution directory. Use an empty, writable test profile directory. Both test devices are virtual. Verification disables WinMM and reads the MIDI through a software decoder with an empty bank. This checks score parsing and playback controls. It does not measure synthesizer timbre or the end-to-end latency of a physical device.

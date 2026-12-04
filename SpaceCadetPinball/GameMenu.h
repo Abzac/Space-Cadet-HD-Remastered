@@ -9,6 +9,7 @@ namespace GameMenu
 	void Help();
 	bool IsHelpOpen();
 	void QuitConfirmation();
+	void ConfirmClearScores();
 	void Scores();
 	bool ScoreShoulder(Uint8 button, bool pressed);
 	bool ViewingMeditativeScores();

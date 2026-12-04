@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="zh_CN">
+  <ui id="Action">操作</ui>
+  <ui id="Back">返回</ui>
+  <ui id="Circle">圆圈</ui>
+  <ui id="Classic">经典</ui>
+  <ui id="ClearBoard">清空排行榜</ui>
+  <ui id="ClearClassic">清除经典模式的五项纪录？</ui>
+  <ui id="ClearMeditative">清除冥想模式的五项纪录？</ui>
+  <ui id="ClearQuestion">清空排行榜？</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">在支持的屏幕上启用 HDR</ui>
+  <ui id="Configure">设置控制</ui>
+  <ui id="ConfirmQuit">退出游戏</ui>
+  <ui id="Controls">控制</ui>
+  <ui id="Cross">叉</ui>
+  <ui id="CycleSize">切换窗口大小</ui>
+  <ui id="Dpad">方向键</ui>
+  <ui id="EraseScores">清除纪录</ui>
+  <ui id="FairHelp">侧道可反复救球，燃料保持充足，挡板尖端多一次击球机会。</ui>
+  <ui id="FirstScore">完成一局游戏即可留下首个纪录。</ui>
+  <ui id="Fullscreen">全屏</ui>
+  <ui id="FullscreenHelp"> · 全屏     </ui>
+  <ui id="GameMenu">游戏菜单</ui>
+  <ui id="Gamepad">手柄</ui>
+  <ui id="Go">开始！</ui>
+  <ui id="HDGraphics">高清画面与光照</ui>
+  <ui id="Help">帮助</ui>
+  <ui id="High">3 · 高</ui>
+  <ui id="HintBoth">M/S 音乐/音效</ui>
+  <ui id="HintDisplay">F4/F7 显示</ui>
+  <ui id="HintHelp">F1 帮助</ui>
+  <ui id="HintMenu">Esc 菜单</ui>
+  <ui id="HintMusic">M 音乐</ui>
+  <ui id="HintSound">S 音效</ui>
+  <ui id="HowToPlay">游戏指南</ui>
+  <ui id="Impacts">碰撞声</ui>
+  <ui id="InputPrompt">按下按键或按钮。按 Esc 取消。</ui>
+  <ui id="KeyBinding">按键绑定</ui>
+  <ui id="Keyboard">键盘</ui>
+  <ui id="LampWear">灯光老化</ui>
+  <ui id="Language">语言</ui>
+  <ui id="Launch">发射</ui>
+  <ui id="LaunchHelp">按住发射键后松开。用挡板将球击回，防止落球。</ui>
+  <ui id="LaunchStickHelp">向下拉动右摇杆，松开即可发射。</ui>
+  <ui id="Left">左键</ui>
+  <ui id="LeftCtrl">左 Ctrl</ui>
+  <ui id="LeftFlipper">左挡板</ui>
+  <ui id="LeftShift">左 Shift</ui>
+  <ui id="Low">1 · 低</ui>
+  <ui id="Meditative">冥想</ui>
+  <ui id="Medium">2 · 中</ui>
+  <ui id="Middle">中键</ui>
+  <ui id="MissionHelp">击中任务目标，再将球打上发射坡道。跟随箭头和显示屏的提示获取分数、提升军衔。</ui>
+  <ui id="Missions">任务</ui>
+  <ui id="ModeChange">切换模式会开始新的一局。</ui>
+  <ui id="Mouse">鼠标</ui>
+  <ui id="MovedFrom">  (原分配给 «</ui>
+  <ui id="Music">音乐</ui>
+  <ui id="NewGame">空格开始新游戏</ui>
+  <ui id="NewScore">新纪录</ui>
+  <ui id="NextWindowSize">下一种窗口大小</ui>
+  <ui id="Nudge">晃动球台</ui>
+  <ui id="NudgeHelp">向左、右或上轻推，再次晃动前先回到中心。</ui>
+  <ui id="NudgeStickHelp">轻推左摇杆可晃动球台。</ui>
+  <ui id="OriginalMIDI">原版 MIDI</ui>
+  <ui id="OutputHDR">输出: HDR · scRGB</ui>
+  <ui id="OutputSDR">输出: SDR</ui>
+  <ui id="PadCircle">B / 圆圈</ui>
+  <ui id="PadCross">A / 叉</ui>
+  <ui id="PadSquare">X / 方块</ui>
+  <ui id="PadTriangle">Y / 三角</ui>
+  <ui id="PauseHelp"> · 暂停, 空格 · 继续.
+</ui>
+  <ui id="PauseMessage">暂停
+%s空格</ui>
+  <ui id="Pilot">飞行员姓名</ui>
+  <ui id="Play">开始</ui>
+  <ui id="PullStrength">向下拉再松开。拉动距离决定发射力度。</ui>
+  <ui id="Quit">退出</ui>
+  <ui id="QuitGame">退出游戏</ui>
+  <ui id="QuitQuestion">结束本局并退出？</ui>
+  <ui id="Rank">名次</ui>
+  <ui id="ReservedF1">F1 用于打开帮助。请按其他键。</ui>
+  <ui id="ReservedStart">Start / Options 用于打开菜单。请按其他按钮。</ui>
+  <ui id="ResetKeys">恢复默认控制</ui>
+  <ui id="Resume">继续</ui>
+  <ui id="ResumeCountdown">继续游戏时倒计时</ui>
+  <ui id="Reverb">球台混响</ui>
+  <ui id="Right">右键</ui>
+  <ui id="RightCtrl">右 Ctrl</ui>
+  <ui id="RightFlipper">右挡板</ui>
+  <ui id="RightShift">右 Shift</ui>
+  <ui id="Saturation">球台饱和度</ui>
+  <ui id="SaveName">保存姓名</ui>
+  <ui id="Scores">最高分</ui>
+  <ui id="SelectAction">选择操作，然后按下键盘、鼠标或手柄上的按键。</ui>
+  <ui id="Settings">设置</ui>
+  <ui id="SmoothEdges">平滑物体边缘</ui>
+  <ui id="SoundBank">音色库</ui>
+  <ui id="Space">空格</ui>
+  <ui id="Square">方块</ui>
+  <ui id="Stereo">定位立体声</ui>
+  <ui id="StickLaunch">右摇杆控制发射</ui>
+  <ui id="StickNudge">左摇杆晃动球台</ui>
+  <ui id="SwitchTab">切换标签</ui>
+  <ui id="TableSounds">球台音效</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · 经典</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · 冥想</ui>
+  <ui id="Triangle">三角</ui>
+  <ui id="Up">上</ui>
+  <ui id="WindowHelp"> · 窗口大小</ui>
+  <ui id="WindowSize">窗口大小</ui>
+  <message id="STRING101">奖励重玩</message>
+  <message id="STRING102">锁定的球</message>
+  <message id="STRING103">中央立柱
+%ld</message>
+  <message id="STRING104">奖分
+%ld</message>
+  <message id="STRING105">奖分</message>
+  <message id="STRING106">武器已升级</message>
+  <message id="STRING107">引擎已升级</message>
+  <message id="STRING108">奖分到一百万</message>
+  <message id="STRING109">可用加分球
+%ld</message>
+  <message id="STRING110">加分球</message>
+  <message id="STRING111">反射射中奖励
+%ld</message>
+  <message id="STRING112">决战胜利</message>
+  <message id="STRING113">超空间奖分
+%ld</message>
+  <message id="STRING114">可用超空间奖分</message>
+  <message id="STRING115">中头奖了
+%ld</message>
+  <message id="STRING116">启动头奖</message>
+  <message id="STRING117">多个球</message>
+  <message id="STRING118">坡道奖分</message>
+  <message id="STRING119">增加灯光</message>
+  <message id="STRING120">已设好坡道奖分</message>
+  <message id="STRING121">关闭灯光复位</message>
+  <message id="STRING122">高技能发射
+%ld</message>
+  <message id="STRING123">暂停
+%s空格</message>
+  <message id="STRING124">继续玩</message>
+  <message id="STRING125">空格开始新游戏</message>
+  <message id="STRING126">小心...</message>
+  <message id="STRING127">玩家 1</message>
+  <message id="STRING128">玩家 2</message>
+  <message id="STRING129">玩家 3</message>
+  <message id="STRING130">玩家 4</message>
+  <message id="STRING131">演示
+玩家 1</message>
+  <message id="STRING132">演示
+玩家 2</message>
+  <message id="STRING133">演示
+玩家 3</message>
+  <message id="STRING134">演示
+玩家 4</message>
+  <message id="STRING135">游戏结束</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">Windows 三维弹球 - 太空军校生</message>
+  <message id="STRING141">清除高分？</message>
+  <message id="STRING142">确认</message>
+  <message id="STRING144">警告：</message>
+  <message id="STRING145">飞船补充燃料</message>
+  <message id="STRING146">引力井</message>
+  <message id="STRING147">时间向前扭曲</message>
+  <message id="STRING148">时间向后扭曲</message>
+  <message id="STRING149">大旋涡！</message>
+  <message id="STRING150">旋涡式星体</message>
+  <message id="STRING151">等待部署</message>
+  <message id="STRING152">升级旗帜</message>
+  <message id="STRING153">保留奖分</message>
+  <message id="STRING154">一等奖</message>
+  <message id="STRING155">二等奖</message>
+  <message id="STRING156">三等奖</message>
+  <message id="STRING157">扩大战场 2x</message>
+  <message id="STRING158">扩大战场 3x</message>
+  <message id="STRING159">扩大战场 5x</message>
+  <message id="STRING160">扩大战场 10x</message>
+  <message id="STRING161">目标练习</message>
+  <message id="STRING162">启动训练</message>
+  <message id="STRING163">重新上场训练</message>
+  <message id="STRING164">科学</message>
+  <message id="STRING165">离群的彗星</message>
+  <message id="STRING166">黑洞</message>
+  <message id="STRING167">太空辐射</message>
+  <message id="STRING168">猎虫</message>
+  <message id="STRING169">外星人的威协</message>
+  <message id="STRING170">援助</message>
+  <message id="STRING171">卫星收回</message>
+  <message id="STRING172">侦察</message>
+  <message id="STRING173">世界末日机器</message>
+  <message id="STRING174">宇宙灾难</message>
+  <message id="STRING175">机密</message>
+  <message id="STRING176">时间扭曲</message>
+  <message id="STRING177">大旋涡</message>
+  <message id="STRING178">接受的使命
+%ld</message>
+  <message id="STRING179">完成的使命
+%ld</message>
+  <message id="STRING180">选定 %s 使命</message>
+  <message id="STRING181">黑洞
+%ld</message>
+  <message id="STRING182">正常引力
+%ld</message>
+  <message id="STRING183">引力井
+%ld</message>
+  <message id="STRING184">升级到 %s</message>
+  <message id="STRING185">军校生</message>
+  <message id="STRING186">海军少尉</message>
+  <message id="STRING187">海军上尉</message>
+  <message id="STRING188">海军上校</message>
+  <message id="STRING189">海军少校</message>
+  <message id="STRING190">司令官</message>
+  <message id="STRING191">海军准将</message>
+  <message id="STRING192">海军上将</message>
+  <message id="STRING193">海军五星上将</message>
+  <message id="STRING194">打开旋涡式星体</message>
+  <message id="STRING195">坠毁奖分
+%ld</message>
+  <message id="STRING196">重玩球</message>
+  <message id="STRING197">重新部署</message>
+  <message id="STRING198">玩家 1 再次射球</message>
+  <message id="STRING199">玩家 2 再次射球</message>
+  <message id="STRING200">玩家 3 再次射球</message>
+  <message id="STRING201">玩家 4 再次射球</message>
+  <message id="STRING204">关于三维弹球</message>
+  <message id="STRING205">击中使命目标以选定使命</message>
+  <message id="STRING206">飞船补充燃料</message>
+  <message id="STRING207">进入发射坡道，接受 %s 使命</message>
+  <message id="STRING208">攻击缓冲器击中
+剩余：%d</message>
+  <message id="STRING209">通过目标培训</message>
+  <message id="STRING210">放弃使命</message>
+  <message id="STRING211">剩余发射次数：%d</message>
+  <message id="STRING212">通过了发射训练</message>
+  <message id="STRING213">所剩重新上场次数：%d</message>
+  <message id="STRING214">通过了重新上场训练</message>
+  <message id="STRING215">击落目标
+剩余：%d</message>
+  <message id="STRING216">完成科学使命</message>
+  <message id="STRING217">警告——燃料不足</message>
+  <message id="STRING218">添加右边危险材料库</message>
+  <message id="STRING219">超空发射</message>
+  <message id="STRING220">毁坏的彗星</message>
+  <message id="STRING221">进入旋涡式星体</message>
+  <message id="STRING222">辐射清除</message>
+  <message id="STRING223">升级发射缓冲器</message>
+  <message id="STRING224">进入黑洞</message>
+  <message id="STRING225">消除的黑洞</message>
+  <message id="STRING226">目标
+剩余：%d</message>
+  <message id="STRING227">Xenomorphs 被摧毁</message>
+  <message id="STRING228">升级旗帜</message>
+  <message id="STRING229">超空发射</message>
+  <message id="STRING230">幸存者</message>
+  <message id="STRING231">驱逐外星人</message>
+  <message id="STRING232">击中燃料目标</message>
+  <message id="STRING233">远程攻击缓冲器击中
+剩余：%d</message>
+  <message id="STRING234">卫星已修好</message>
+  <message id="STRING235">航道通行
+剩余次数：%d</message>
+  <message id="STRING236">将球射到燃料斜槽</message>
+  <message id="STRING237">完成勘察</message>
+  <message id="STRING238">出口航道通行
+剩余次数：%d</message>
+  <message id="STRING239">摧毁了世界末日机器</message>
+  <message id="STRING240">滚动旗帜：%d</message>
+  <message id="STRING241">击中太空扭曲得分</message>
+  <message id="STRING242">消除灾难</message>
+  <message id="STRING243">击中黄色旋涡式星体</message>
+  <message id="STRING244">击中红色旋涡式星体</message>
+  <message id="STRING245">击中绿色旋涡式星体</message>
+  <message id="STRING246">计划已恢复</message>
+  <message id="STRING247">弹回击中
+剩余次数：%d</message>
+  <message id="STRING248">击中超空间斜槽或发射坡道</message>
+  <message id="STRING249">丢弃目标击中
+剩余次数：%d</message>
+  <message id="STRING250">发现目标击中
+剩余次数：%d</message>
+  <message id="STRING251">航道通行
+剩余次数：%d</message>
+  <message id="STRING252">将球射到燃料斜槽</message>
+  <message id="STRING253">击中发射坡道</message>
+  <message id="STRING254">击中旗帜</message>
+  <message id="STRING255">击中虫孔</message>
+  <message id="STRING256">进入超空间斜槽，结束大旋涡</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">错误：</message>
+  <message id="STRING271">无法找到其它桌面。</message>
+  <message id="STRING272">三维弹球
+太空军校生</message>
+  <message id="STRING273">升级到 %s</message>
+  <message id="STRING274">降级到 %s</message>
+  <message id="STRING275">升级攻击缓冲器</message>
+  <message id="STRING276">添加左边危险材料库</message>
+  <message id="STRING277">高分</message>
+  <message id="STRING279">内存不足，无法运行三维弹球游戏。</message>
+  <message id="STRING280">玩家 1 的分数
+%ld</message>
+  <message id="STRING281">玩家 2 的分数
+%ld</message>
+  <message id="STRING282">玩家 3 的分数
+%ld</message>
+  <message id="STRING283">玩家 4 的分数
+%ld</message>
+  <message id="STRING284">高分 1
+%ld</message>
+  <message id="STRING285">高分 2
+%ld</message>
+  <message id="STRING286">高分 3
+%ld</message>
+  <message id="STRING287">高分 4
+%ld</message>
+  <message id="STRING288">高分 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B 默认字体颜色)</message>
+  <message id="HIGHSCORES_Caption">高分</message>
+  <message id="GenericOk">确定</message>
+  <message id="GenericCancel">取消</message>
+  <message id="HIGHSCORES_Clear">清除</message>
+  <message id="HIGHSCORES_Name">姓名</message>
+  <message id="HIGHSCORES_Score">得分</message>
+  <message id="HIGHSCORES_Rank">名次</message>
+  <message id="KEYMAPPER_Caption">三维弹球：玩家控制</message>
+  <message id="KEYMAPPER_FlipperL">左挡板</message>
+  <message id="KEYMAPPER_FlipperR">右挡板</message>
+  <message id="KEYMAPPER_Plunger">撞针</message>
+  <message id="KEYMAPPER_BumpLeft">左桌凸块</message>
+  <message id="KEYMAPPER_BumpRight">右桌凸块</message>
+  <message id="KEYMAPPER_BumpBottom">底桌凸块</message>
+  <message id="KEYMAPPER_Default">默认值</message>
+  <message id="KEYMAPPER_Help1">要改变游戏控制，请选择所需的控制选项，单击箭头按钮改变指定的键，然后选择“确定”。</message>
+  <message id="KEYMAPPER_Help2">要将“三维弹球”还原到其原设置，请选择 “默认值”，然后选择“确定”。要使用数字键盘上的箭头键，请确认 NUMLOCK 已关闭。</message>
+  <message id="KEYMAPPER_Groupbox1">控制选项</message>
+  <message id="KEYMAPPER_Groupbox2">说明</message>
+  <message id="Menu1_New_Game">开局</message>
+  <message id="Menu1_About_Pinball">关于弹球</message>
+  <message id="Menu1_High_Scores">高分...</message>
+  <message id="Menu1_Exit">退出</message>
+  <message id="Menu1_Sounds">声音</message>
+  <message id="Menu1_Music">音乐</message>
+  <message id="Menu1_Help_Topics">帮助主题</message>
+  <message id="Menu1_Launch_Ball">发射球</message>
+  <message id="Menu1_Pause_Resume_Game">暂停/继续游戏</message>
+  <message id="Menu1_Full_Screen">全屏显示</message>
+  <message id="Menu1_Demo">演示</message>
+  <message id="Menu1_Select_Table">选定桌面</message>
+  <message id="Menu1_Player_Controls">玩家控制...</message>
+  <message id="Menu1_1Player">1 个玩家</message>
+  <message id="Menu1_2Players">2 个玩家</message>
+  <message id="Menu1_3Players">3 个玩家</message>
+  <message id="Menu1_4Players">4 个玩家</message>
+  <message id="Menu1_WindowUniformScale">锁定宽高比缩放</message>
+  <message id="Menu1_Game">游戏</message>
+  <message id="Menu1_Options">选项</message>
+  <message id="Menu1_Select_Players">选定玩家</message>
+  <message id="Menu1_Table_Resolution">桌面分辨率</message>
+  <message id="Menu1_Help">帮助</message>
+  <message id="Menu1_UseMaxResolution_640x480">使用最大分辨率 (640 x 480)</message>
+  <message id="Menu1_UseMaxResolution_800x600">使用最大分辨率 (800 x 600)</message>
+  <message id="Menu1_UseMaxResolution_1024x768">使用最大分辨率 (1024 x 768)</message>
+  <message id="ControlJackpotDoubled">累积奖金翻倍</message>
+</language>

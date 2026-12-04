@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="da">
+  <ui id="Action">Handling</ui>
+  <ui id="Back">Tilbage</ui>
+  <ui id="Circle">Cirkel</ui>
+  <ui id="Classic">Klassisk</ui>
+  <ui id="ClearBoard">Ryd listen</ui>
+  <ui id="ClearClassic">Slet de fem klassiske rekorder?</ui>
+  <ui id="ClearMeditative">Slet de fem meditative rekorder?</ui>
+  <ui id="ClearQuestion">Ryd listen?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR på egnede skærme</ui>
+  <ui id="Configure">Tilpas styring</ui>
+  <ui id="ConfirmQuit">Afslut spillet</ui>
+  <ui id="Controls">Styring</ui>
+  <ui id="Cross">Kryds</ui>
+  <ui id="CycleSize">Skift vinduesstørrelse</ui>
+  <ui id="Dpad">Styrekryds</ui>
+  <ui id="EraseScores">Slet rekorder</ui>
+  <ui id="FairHelp">Gentagne sidereturer, fuld tank og en sidste chance på flipperspidsen.</ui>
+  <ui id="FirstScore">Spil et spil færdigt for at sætte den første rekord.</ui>
+  <ui id="Fullscreen">Fuld skærm</ui>
+  <ui id="FullscreenHelp"> · Fuld skærm     </ui>
+  <ui id="GameMenu">Spilmenu</ui>
+  <ui id="Gamepad">Gamepad</ui>
+  <ui id="Go">KØR!</ui>
+  <ui id="HDGraphics">HD-grafik og lys</ui>
+  <ui id="Help">Hjælp</ui>
+  <ui id="High">3 · Høj</ui>
+  <ui id="HintBoth">M/S Musik/Lyd</ui>
+  <ui id="HintDisplay">F4/F7 Skærm</ui>
+  <ui id="HintHelp">F1 Hjælp</ui>
+  <ui id="HintMenu">Esc Menu</ui>
+  <ui id="HintMusic">M Musik</ui>
+  <ui id="HintSound">S Lyd</ui>
+  <ui id="HowToPlay">Sådan spiller du</ui>
+  <ui id="Impacts">Kuglestød</ui>
+  <ui id="InputPrompt">Tryk på en tast eller knap. Esc afbryder.</ui>
+  <ui id="KeyBinding">Tastetildeling</ui>
+  <ui id="Keyboard">Tastatur</ui>
+  <ui id="LampWear">Slid på lamper</ui>
+  <ui id="Language">Sprog</ui>
+  <ui id="Launch">Skyd kuglen</ui>
+  <ui id="LaunchHelp">Hold affyringsknappen nede og slip den. Hold kuglen i spil med flipperne.</ui>
+  <ui id="LaunchStickHelp">Træk højre pind ned og slip for at skyde.</ui>
+  <ui id="Left">Venstre</ui>
+  <ui id="LeftCtrl">Venstre Ctrl</ui>
+  <ui id="LeftFlipper">Venstre flipper</ui>
+  <ui id="LeftShift">Venstre Shift</ui>
+  <ui id="Low">1 · Lav</ui>
+  <ui id="Meditative">Meditativ</ui>
+  <ui id="Medium">2 · Mellem</ui>
+  <ui id="Middle">Midt</ui>
+  <ui id="MissionHelp">Ram et missionsmål og skyd derefter op ad rampen. Følg pilene og displayet for at score og stige i rang.</ui>
+  <ui id="Missions">Missioner</ui>
+  <ui id="ModeChange">Skift af tilstand starter et nyt spil.</ui>
+  <ui id="Mouse">Mus</ui>
+  <ui id="MovedFrom">  (flyttet fra «</ui>
+  <ui id="Music">Musik</ui>
+  <ui id="NewGame">Mellemrum – nyt spil</ui>
+  <ui id="NewScore">Ny rekord</ui>
+  <ui id="NextWindowSize">Næste størrelse</ui>
+  <ui id="Nudge">Skub</ui>
+  <ui id="NudgeHelp">Vip til venstre, højre eller op. Før pinden tilbage til midten.</ui>
+  <ui id="NudgeStickHelp">Giv venstre pind et vip for at skubbe bordet.</ui>
+  <ui id="OriginalMIDI">Original MIDI</ui>
+  <ui id="OutputHDR">Visning: HDR · scRGB</ui>
+  <ui id="OutputSDR">Visning: SDR</ui>
+  <ui id="PadCircle">B / Cirkel</ui>
+  <ui id="PadCross">A / Kryds</ui>
+  <ui id="PadSquare">X / Firkant</ui>
+  <ui id="PadTriangle">Y / Trekant</ui>
+  <ui id="PauseHelp"> · Pause, Mellemrum · Fortsæt.
+</ui>
+  <ui id="PauseMessage">Pause
+%sMellemrum</ui>
+  <ui id="Pilot">Pilotnavn</ui>
+  <ui id="Play">Spil</ui>
+  <ui id="PullStrength">Træk ned og slip. Afstanden bestemmer styrken.</ui>
+  <ui id="Quit">Afslut</ui>
+  <ui id="QuitGame">Afslut spillet</ui>
+  <ui id="QuitQuestion">Afslut det igangværende spil?</ui>
+  <ui id="Rank">Plads</ui>
+  <ui id="ReservedF1">F1 åbner hjælpen. Vælg en anden tast.</ui>
+  <ui id="ReservedStart">Start / Options åbner menuen. Vælg en anden knap.</ui>
+  <ui id="ResetKeys">Gendan standardstyring</ui>
+  <ui id="Resume">Fortsæt</ui>
+  <ui id="ResumeCountdown">Nedtælling efter pause</ui>
+  <ui id="Reverb">Rumklang</ui>
+  <ui id="Right">Højre</ui>
+  <ui id="RightCtrl">Højre Ctrl</ui>
+  <ui id="RightFlipper">Højre flipper</ui>
+  <ui id="RightShift">Højre Shift</ui>
+  <ui id="Saturation">Bordets farvemætning</ui>
+  <ui id="SaveName">Gem navn</ui>
+  <ui id="Scores">Rekorder</ui>
+  <ui id="SelectAction">Vælg en handling og tryk på en tast, museknap eller gamepadknap.</ui>
+  <ui id="Settings">Indstillinger</ui>
+  <ui id="SmoothEdges">Udjævn kanter</ui>
+  <ui id="SoundBank">Lydbank</ui>
+  <ui id="Space">Mellemrum</ui>
+  <ui id="Square">Firkant</ui>
+  <ui id="Stereo">Stereo på bordet</ui>
+  <ui id="StickLaunch">Affyring med højre pind</ui>
+  <ui id="StickNudge">Skub med venstre pind</ui>
+  <ui id="SwitchTab">Skift fane</ui>
+  <ui id="TableSounds">Bordlyde</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klassisk</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditativ</ui>
+  <ui id="Triangle">Trekant</ui>
+  <ui id="Up">Op</ui>
+  <ui id="WindowHelp"> · Vinduesstørrelse</ui>
+  <ui id="WindowSize">Vinduesstørrelse</ui>
+  <message id="STRING101">Ekstraspil</message>
+  <message id="STRING102">Kuglen er låst</message>
+  <message id="STRING103">Midterpost
+%ld</message>
+  <message id="STRING104">Bonus tildelt
+%ld</message>
+  <message id="STRING105">Bonus slået til</message>
+  <message id="STRING106">Våben er opgraderet</message>
+  <message id="STRING107">Maskine er opgraderet</message>
+  <message id="STRING108">Bonus forhøjet med 1 million</message>
+  <message id="STRING109">Ekstra kugle
+%ld</message>
+  <message id="STRING110">Ekstra kugle</message>
+  <message id="STRING111">Gentagelsesbonus
+%ld</message>
+  <message id="STRING112">Du har vundet det endelige slag</message>
+  <message id="STRING113">Hyperspacebonus tildelt
+%ld</message>
+  <message id="STRING114">Hyperspacebonus tilgængelig</message>
+  <message id="STRING115">Jackpot tildelt
+%ld</message>
+  <message id="STRING116">Jackpot slået til</message>
+  <message id="STRING117">Flere kugler</message>
+  <message id="STRING118">Rampebonus tildelt</message>
+  <message id="STRING119">Lys tilføjet</message>
+  <message id="STRING120">Rampebonus slået til</message>
+  <message id="STRING121">Nulstilling af lys slået fra</message>
+  <message id="STRING122">Præcisionsskud
+%ld</message>
+  <message id="STRING123">Pause
+%sMellemrum</message>
+  <message id="STRING124">Fortsæt spillet</message>
+  <message id="STRING125">Mellemrum – nyt spil</message>
+  <message id="STRING126">Forsigtig...</message>
+  <message id="STRING127">Spiller 1</message>
+  <message id="STRING128">Spiller 2</message>
+  <message id="STRING129">Spiller 3</message>
+  <message id="STRING130">Spiller 4</message>
+  <message id="STRING131">Demo
+Spiller 1</message>
+  <message id="STRING132">Demo
+Spiller 2</message>
+  <message id="STRING133">Demo
+Spiller 3</message>
+  <message id="STRING134">Demo
+Spiller 4</message>
+  <message id="STRING135">Spillet er slut</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">3D Pinball til Windows - Space Cadet</message>
+  <message id="STRING141">Ryd pointtavlen?</message>
+  <message id="STRING142">Bekræft</message>
+  <message id="STRING144">Advarsel:</message>
+  <message id="STRING145">Skib tanket op</message>
+  <message id="STRING146">Tyngdebrønd</message>
+  <message id="STRING147">Tidsforskydning fremad</message>
+  <message id="STRING148">Tidsforskydning tilbage</message>
+  <message id="STRING149">Hvirvelstrøm!</message>
+  <message id="STRING150">Ormehul</message>
+  <message id="STRING151">Afventer affyring</message>
+  <message id="STRING152">Flag opgraderet</message>
+  <message id="STRING153">Bonushold</message>
+  <message id="STRING154">Beskyttelse - niveau 1</message>
+  <message id="STRING155">Beskyttelse - niveau 2</message>
+  <message id="STRING156">Beskyttelse - niveau 3</message>
+  <message id="STRING157">Feltmultiplikator 2x</message>
+  <message id="STRING158">Feltmultiplikator 3x</message>
+  <message id="STRING159">Feltmultiplikator 5x</message>
+  <message id="STRING160">Feltmultiplikator 10x</message>
+  <message id="STRING161">Måløvelse</message>
+  <message id="STRING162">Affyringstræning</message>
+  <message id="STRING163">Gentagelsestræning</message>
+  <message id="STRING164">Videnskab</message>
+  <message id="STRING165">Løbsk komet</message>
+  <message id="STRING166">Sort hul</message>
+  <message id="STRING167">Rumstråling</message>
+  <message id="STRING168">Billejagt</message>
+  <message id="STRING169">Trusler fra fremmede</message>
+  <message id="STRING170">Redning</message>
+  <message id="STRING171">Satellitredning</message>
+  <message id="STRING172">Rekognoscering</message>
+  <message id="STRING173">Dommedagsmaskine</message>
+  <message id="STRING174">Kosmisk pest</message>
+  <message id="STRING175">Hemmelig</message>
+  <message id="STRING176">Tidsforskydning</message>
+  <message id="STRING177">Hvirvelstrøm</message>
+  <message id="STRING178">Mission accepteret
+%ld</message>
+  <message id="STRING179">Mission fuldført
+%ld</message>
+  <message id="STRING180">%s Mission udvalgt</message>
+  <message id="STRING181">Sort hul
+%ld</message>
+  <message id="STRING182">Tyngdekraft normaliseret
+%ld</message>
+  <message id="STRING183">Tyngdebrønd
+%ld</message>
+  <message id="STRING184">Forfremmelse til %s</message>
+  <message id="STRING185">Kadet</message>
+  <message id="STRING186">Sekondløjtnant</message>
+  <message id="STRING187">Løjtnant</message>
+  <message id="STRING188">Kaptajn</message>
+  <message id="STRING189">Kaptajnløjtnant</message>
+  <message id="STRING190">Orlogskaptajn</message>
+  <message id="STRING191">Kommandør</message>
+  <message id="STRING192">Admiral</message>
+  <message id="STRING193">Storadmiral</message>
+  <message id="STRING194">Ormehul åbent</message>
+  <message id="STRING195">Nedstyrtningsbonus
+%ld</message>
+  <message id="STRING196">Spil kugle igen</message>
+  <message id="STRING197">Gentag affyring</message>
+  <message id="STRING198">Spiller 1 skyd igen</message>
+  <message id="STRING199">Spiller 2 skyd igen</message>
+  <message id="STRING200">Spiller 3 skyd igen</message>
+  <message id="STRING201">Spiller 4 skyd igen</message>
+  <message id="STRING204">Om 3D Pinball</message>
+  <message id="STRING205">Ram missionsmål for at vælge mission</message>
+  <message id="STRING206">Tank skib op</message>
+  <message id="STRING207">Affyringsrampe accepterer %ss-mission</message>
+  <message id="STRING208">Ram angrebsbump
+Tilbage: %d</message>
+  <message id="STRING209">Måltræning bestået</message>
+  <message id="STRING210">Mission afbrudt</message>
+  <message id="STRING211">Affyringer tilbage: %d</message>
+  <message id="STRING212">Affyringstræning bestået</message>
+  <message id="STRING213">Gentagelser tilbage: %d</message>
+  <message id="STRING214">Gentagelsestræning bestået</message>
+  <message id="STRING215">Dykkende mål
+Tilbage: %d</message>
+  <message id="STRING216">Videnskabelig mission fuldført</message>
+  <message id="STRING217">Advarsel! Kun lidt brændstof tilbage</message>
+  <message id="STRING218">Fyld højre risikodepoter</message>
+  <message id="STRING219">Hyperspaceaffyring</message>
+  <message id="STRING220">Komet destrueret</message>
+  <message id="STRING221">Ind i ormehul</message>
+  <message id="STRING222">Stråling elimineret</message>
+  <message id="STRING223">Opgrader affyringsbump</message>
+  <message id="STRING224">Ind i det sorte hul</message>
+  <message id="STRING225">Sort hul elimineret</message>
+  <message id="STRING226">Mål
+Tilbage: %d</message>
+  <message id="STRING227">Xenomorfer destrueret</message>
+  <message id="STRING228">Opgrader flag</message>
+  <message id="STRING229">Hyperspaceaffyring</message>
+  <message id="STRING230">Overlevende reddet</message>
+  <message id="STRING231">Fjender slået tilbage</message>
+  <message id="STRING232">Ram brændstofmål</message>
+  <message id="STRING233">Træfninger af fjernangrebsbump
+Tilbage: %d</message>
+  <message id="STRING234">Satellit repareret</message>
+  <message id="STRING235">Banegennemløb
+Tilbage: %d</message>
+  <message id="STRING236">Skyd kugle op i brændstofslidske</message>
+  <message id="STRING237">Inspektion fuldført</message>
+  <message id="STRING238">Yderbanegennemløb
+Tilbage: %d</message>
+  <message id="STRING239">Dommedagsmaskine destrueret</message>
+  <message id="STRING240">Rulleflag: %d</message>
+  <message id="STRING241">Ram rumforskydningsfornyelse</message>
+  <message id="STRING242">Pest udryddet</message>
+  <message id="STRING243">Ram gult ormehul</message>
+  <message id="STRING244">Ram rødt ormehul</message>
+  <message id="STRING245">Ram grønt ormehul</message>
+  <message id="STRING246">Planer reddet</message>
+  <message id="STRING247">Rikochettræfninger
+Tilbage: %d</message>
+  <message id="STRING248">Ram Hyperspaceslidske eller affyringsrampe</message>
+  <message id="STRING249">Dykkende måltræfninger
+Tilbage: %d</message>
+  <message id="STRING250">Tilfældige måltræfninger
+Tilbage: %d</message>
+  <message id="STRING251">Baner gennemløbet
+Tilbage: %d</message>
+  <message id="STRING252">Skyd kugle op i brændstofslidske</message>
+  <message id="STRING253">Ram affyringsrampe</message>
+  <message id="STRING254">Ram flag</message>
+  <message id="STRING255">Ram ormehul</message>
+  <message id="STRING256">Hyperspaceslidske for at stoppe hvirvelstrøm</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Fejl:</message>
+  <message id="STRING271">Det er ikke muligt at finde andre borde.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Forfremmelse til %s</message>
+  <message id="STRING274">Degradering til %s</message>
+  <message id="STRING275">Opgrader angrebsbump</message>
+  <message id="STRING276">Fyld venstre risikodepoter</message>
+  <message id="STRING277">BEDSTE RESULTATER</message>
+  <message id="STRING279">Der er ikke tilstrækkelig hukommelse til at køre 3D Pinball.</message>
+  <message id="STRING280">Spiller 1's point
+%ld</message>
+  <message id="STRING281">Spiller 2's point
+%ld</message>
+  <message id="STRING282">Spiller 3's point
+%ld</message>
+  <message id="STRING283">Spiller 4's point
+%ld</message>
+  <message id="STRING284">Point 1
+%ld</message>
+  <message id="STRING285">Point 2
+%ld</message>
+  <message id="STRING286">Point 3
+%ld</message>
+  <message id="STRING287">Point 4
+%ld</message>
+  <message id="STRING288">Point 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B standardskrifttypefarve)</message>
+  <message id="HIGHSCORES_Caption">Point</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Annuller</message>
+  <message id="HIGHSCORES_Clear">Ryd</message>
+  <message id="HIGHSCORES_Name">Navn</message>
+  <message id="HIGHSCORES_Score">Point</message>
+  <message id="HIGHSCORES_Rank">Placering</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: Styreredskaber for spiller</message>
+  <message id="KEYMAPPER_FlipperL">Venstre flipper</message>
+  <message id="KEYMAPPER_FlipperR">Højre flipper</message>
+  <message id="KEYMAPPER_Plunger">Stempel</message>
+  <message id="KEYMAPPER_BumpLeft">Bump fra venstre</message>
+  <message id="KEYMAPPER_BumpRight">Bump fra højre</message>
+  <message id="KEYMAPPER_BumpBottom">Bump nedefra</message>
+  <message id="KEYMAPPER_Default">Standard</message>
+  <message id="KEYMAPPER_Help1">Hvis du vil ændre styretaster, skal du markere de ønskede indstillinger, klikke på pilknapperne for at ændre tasterne og derefter klikke på OK.</message>
+  <message id="KEYMAPPER_Help2">Hvis du vil gendanne de oprindelige indstillinger for 3D Pinball, skal du klikke på Standard og derefter på OK. Hvis du vil bruge tasterne på det numeriske tastatur, skal NumLock være slået fra.</message>
+  <message id="KEYMAPPER_Groupbox1">Styreindstillinger</message>
+  <message id="KEYMAPPER_Groupbox2">Vejledning</message>
+  <message id="Menu1_New_Game">Nyt spil</message>
+  <message id="Menu1_About_Pinball">Om Pinball</message>
+  <message id="Menu1_High_Scores">Point...</message>
+  <message id="Menu1_Exit">Afslut</message>
+  <message id="Menu1_Sounds">Lyde</message>
+  <message id="Menu1_Music">Musik</message>
+  <message id="Menu1_Help_Topics">Emner i Hjælp</message>
+  <message id="Menu1_Launch_Ball">Affyr kugle</message>
+  <message id="Menu1_Pause_Resume_Game">Afbryd/Fortsæt spil</message>
+  <message id="Menu1_Full_Screen">Fuld skærm</message>
+  <message id="Menu1_Demo">Demo</message>
+  <message id="Menu1_Select_Table">Vælg bord</message>
+  <message id="Menu1_Player_Controls">Styreredskaber for spiller...</message>
+  <message id="Menu1_1Player">1 spiller</message>
+  <message id="Menu1_2Players">2 spillere</message>
+  <message id="Menu1_3Players">3 spillere</message>
+  <message id="Menu1_4Players">4 spillere</message>
+  <message id="Menu1_Game">Spil</message>
+  <message id="Menu1_Options">Indstillinger</message>
+  <message id="Menu1_Select_Players">Vælg spillere</message>
+  <message id="Menu1_Help">Hjælp</message>
+  <message id="ControlJackpotDoubled">Dobbelt jackpot</message>
+</language>

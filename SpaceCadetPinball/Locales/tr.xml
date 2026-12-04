@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="tr">
+  <ui id="Action">Eylem</ui>
+  <ui id="Back">Geri</ui>
+  <ui id="Circle">Daire</ui>
+  <ui id="Classic">Klasik</ui>
+  <ui id="ClearBoard">Listeyi temizle</ui>
+  <ui id="ClearClassic">Beş klasik rekor silinsin mi?</ui>
+  <ui id="ClearMeditative">Beş meditatif rekor silinsin mi?</ui>
+  <ui id="ClearQuestion">Liste temizlensin mi?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">Uyumlu ekranlarda HDR</ui>
+  <ui id="Configure">Kontrolleri ayarla</ui>
+  <ui id="ConfirmQuit">Oyundan çık</ui>
+  <ui id="Controls">Kontroller</ui>
+  <ui id="Cross">Çarpı</ui>
+  <ui id="CycleSize">Pencere boyutunu değiştir</ui>
+  <ui id="Dpad">Yön tuşları</ui>
+  <ui id="EraseScores">Rekorları sil</ui>
+  <ui id="FairHelp">Yenilenen yan kurtarıcılar, dolu depo ve paletin ucunda son bir şans.</ui>
+  <ui id="FirstScore">İlk rekoru kaydetmek için bir oyun bitir.</ui>
+  <ui id="Fullscreen">Tam ekran</ui>
+  <ui id="FullscreenHelp"> · Tam ekran     </ui>
+  <ui id="GameMenu">Oyun menüsü</ui>
+  <ui id="Gamepad">Oyun kolu</ui>
+  <ui id="Go">BAŞLA!</ui>
+  <ui id="HDGraphics">HD grafik ve ışıklar</ui>
+  <ui id="Help">Yardım</ui>
+  <ui id="High">3 · Yüksek</ui>
+  <ui id="HintBoth">M/S Müzik/Ses</ui>
+  <ui id="HintDisplay">F4/F7 Ekran</ui>
+  <ui id="HintHelp">F1 Yardım</ui>
+  <ui id="HintMenu">Esc Menü</ui>
+  <ui id="HintMusic">M Müzik</ui>
+  <ui id="HintSound">S Ses</ui>
+  <ui id="HowToPlay">Nasıl oynanır</ui>
+  <ui id="Impacts">Top çarpma sesleri</ui>
+  <ui id="InputPrompt">Bir tuşa veya düğmeye bas. Esc iptal eder.</ui>
+  <ui id="KeyBinding">Tuş ataması</ui>
+  <ui id="Keyboard">Klavye</ui>
+  <ui id="LampWear">Lamba aşınması</ui>
+  <ui id="Language">Dil</ui>
+  <ui id="Launch">Topu fırlat</ui>
+  <ui id="LaunchHelp">Fırlatma düğmesini basılı tutup bırak. Topu paletlerle oyunda tut.</ui>
+  <ui id="LaunchStickHelp">Fırlatmak için sağ çubuğu aşağı çekip bırak.</ui>
+  <ui id="Left">Sol</ui>
+  <ui id="LeftCtrl">Sol Ctrl</ui>
+  <ui id="LeftFlipper">Sol palet</ui>
+  <ui id="LeftShift">Sol Shift</ui>
+  <ui id="Low">1 · Düşük</ui>
+  <ui id="Meditative">Meditatif</ui>
+  <ui id="Medium">2 · Orta</ui>
+  <ui id="Middle">Orta</ui>
+  <ui id="MissionHelp">Görev hedefine vur, sonra fırlatma rampasına atış yap. Puan ve rütbe kazanmak için okları ve ekranı izle.</ui>
+  <ui id="Missions">Görevler</ui>
+  <ui id="ModeChange">Modu değiştirmek yeni bir oyun başlatır.</ui>
+  <ui id="Mouse">Fare</ui>
+  <ui id="MovedFrom">  (önceki atama «</ui>
+  <ui id="Music">Müzik</ui>
+  <ui id="NewGame">Boşluk – yeni oyun</ui>
+  <ui id="NewScore">Yeni rekor</ui>
+  <ui id="NextWindowSize">Sonraki boyut</ui>
+  <ui id="Nudge">Sarsma</ui>
+  <ui id="NudgeHelp">Sola, sağa veya yukarı it. Sonraki sarsmadan önce merkeze dön.</ui>
+  <ui id="NudgeStickHelp">Masayı sarsmak için sol çubuğu hızla it.</ui>
+  <ui id="OriginalMIDI">Özgün MIDI</ui>
+  <ui id="OutputHDR">Çıkış: HDR · scRGB</ui>
+  <ui id="OutputSDR">Çıkış: SDR</ui>
+  <ui id="PadCircle">B / Daire</ui>
+  <ui id="PadCross">A / Çarpı</ui>
+  <ui id="PadSquare">X / Kare</ui>
+  <ui id="PadTriangle">Y / Üçgen</ui>
+  <ui id="PauseHelp"> · Duraklat, Boşluk · Sürdür.
+</ui>
+  <ui id="PauseMessage">Duraklat
+%sBoşluk</ui>
+  <ui id="Pilot">Pilot adı</ui>
+  <ui id="Play">Oyna</ui>
+  <ui id="PullStrength">Aşağı çekip bırak. Çekme mesafesi gücü belirler.</ui>
+  <ui id="Quit">Çıkış</ui>
+  <ui id="QuitGame">Oyundan çık</ui>
+  <ui id="QuitQuestion">Oyun sonlandırılıp çıkılsın mı?</ui>
+  <ui id="Rank">Sıra</ui>
+  <ui id="ReservedF1">F1 yardımı açar. Başka bir tuşa bas.</ui>
+  <ui id="ReservedStart">Start / Options menüyü açar. Başka bir düğmeye bas.</ui>
+  <ui id="ResetKeys">Varsayılanlara dön</ui>
+  <ui id="Resume">Sürdür</ui>
+  <ui id="ResumeCountdown">Duraklatma sonrası geri sayım</ui>
+  <ui id="Reverb">Masa yankısı</ui>
+  <ui id="Right">Sağ</ui>
+  <ui id="RightCtrl">Sağ Ctrl</ui>
+  <ui id="RightFlipper">Sağ palet</ui>
+  <ui id="RightShift">Sağ Shift</ui>
+  <ui id="Saturation">Masa doygunluğu</ui>
+  <ui id="SaveName">Adı kaydet</ui>
+  <ui id="Scores">Rekorlar</ui>
+  <ui id="SelectAction">Bir eylem seç ve bir tuşa, fare düğmesine veya oyun kolu düğmesine bas.</ui>
+  <ui id="Settings">Ayarlar</ui>
+  <ui id="SmoothEdges">Kenarları yumuşat</ui>
+  <ui id="SoundBank">Ses bankası</ui>
+  <ui id="Space">Boşluk</ui>
+  <ui id="Square">Kare</ui>
+  <ui id="Stereo">Konumsal stereo</ui>
+  <ui id="StickLaunch">Sağ çubukla fırlat</ui>
+  <ui id="StickNudge">Sol çubukla masayı sars</ui>
+  <ui id="SwitchTab">Sekmeyi değiştir</ui>
+  <ui id="TableSounds">Masa sesleri</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klasik</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditatif</ui>
+  <ui id="Triangle">Üçgen</ui>
+  <ui id="Up">Yukarı</ui>
+  <ui id="WindowHelp"> · Pencere boyutu</ui>
+  <ui id="WindowSize">Pencere boyutu</ui>
+  <message id="STRING101">Yeniden Oynama Ödülü</message>
+  <message id="STRING102">Top Kilitli</message>
+  <message id="STRING103">Merkez Direk
+%ld</message>
+  <message id="STRING104">Ödül Verildi
+%ld</message>
+  <message id="STRING105">Ödül Etkin</message>
+  <message id="STRING106">Silahlar Yenilendi</message>
+  <message id="STRING107">Motor Yenilendi</message>
+  <message id="STRING108">1 Milyon üzeri ödülü</message>
+  <message id="STRING109">Ek Top Var
+%ld</message>
+  <message id="STRING110">Ek Top</message>
+  <message id="STRING111">Refleks Atış Ödülü
+%ld</message>
+  <message id="STRING112">Son Savaş Kazanıldı</message>
+  <message id="STRING113">Uzay Boşluğu Ödülü
+%ld</message>
+  <message id="STRING114">Uzay Boşluğu Ödülü Var</message>
+  <message id="STRING115">İkramiye Verildi
+%ld</message>
+  <message id="STRING116">İkramiye Etkin</message>
+  <message id="STRING117">Çok Top</message>
+  <message id="STRING118">Pist Ödülü Verildi</message>
+  <message id="STRING119">Işık Eklendi</message>
+  <message id="STRING120">Pist Ödülü Var</message>
+  <message id="STRING121">Işık Sıfırlama Kapalı</message>
+  <message id="STRING122">Beceri Atışı
+%ld</message>
+  <message id="STRING123">Duraklat
+%sBoşluk</message>
+  <message id="STRING124">Oynamaya Devam</message>
+  <message id="STRING125">Boşluk – yeni oyun</message>
+  <message id="STRING126">Dikkat...</message>
+  <message id="STRING127">1. Oyuncu</message>
+  <message id="STRING128">2. Oyuncu</message>
+  <message id="STRING129">3. Oyuncu</message>
+  <message id="STRING130">4. Oyuncu</message>
+  <message id="STRING131">Gösteri
+1. Oyuncu</message>
+  <message id="STRING132">Gösteri
+2. Oyuncu</message>
+  <message id="STRING133">Gösteri
+3. Oyuncu</message>
+  <message id="STRING134">Gösteri
+4. Oyuncu</message>
+  <message id="STRING135">Oyun Bitti</message>
+  <message id="STRING136">YATIR!</message>
+  <message id="STRING139">Windows için 3D Pinball - Space Cadet</message>
+  <message id="STRING141">Yüksek Skorlar Silinsin mi?</message>
+  <message id="STRING142">Onayla</message>
+  <message id="STRING144">Uyarı:</message>
+  <message id="STRING145">Gemiye Yakıt Alındı</message>
+  <message id="STRING146">Yerçekimi Kuyusu</message>
+  <message id="STRING147">Zaman Sıçraması İleri</message>
+  <message id="STRING148">Zaman Sıçraması Geri</message>
+  <message id="STRING149">Girdap!</message>
+  <message id="STRING150">Solucan deliği</message>
+  <message id="STRING151">Başlatma Bekleniyor</message>
+  <message id="STRING152">Fırıldaklar Yenilendi</message>
+  <message id="STRING153">Ödül Beklemede</message>
+  <message id="STRING154">1. Düzey Kumanda</message>
+  <message id="STRING155">2. Düzey Kumanda</message>
+  <message id="STRING156">3. Düzey Kumanda</message>
+  <message id="STRING157">Alan Katlayıcısı 2x</message>
+  <message id="STRING158">Alan Katlayıcısı 3x</message>
+  <message id="STRING159">Alan Katlayıcısı 5x</message>
+  <message id="STRING160">Alan Katlayıcısı 10x</message>
+  <message id="STRING161">Hedef Talimi</message>
+  <message id="STRING162">Fırlatma Eğitimi</message>
+  <message id="STRING163">Yeniden Giriş Eğitimi</message>
+  <message id="STRING164">Bilim</message>
+  <message id="STRING165">Kuyruklu Yıldız</message>
+  <message id="STRING166">Kara Delik</message>
+  <message id="STRING167">Uzay Radyasyonu</message>
+  <message id="STRING168">Böcek Avı</message>
+  <message id="STRING169">Yabancı İstilası</message>
+  <message id="STRING170">Kurtarma</message>
+  <message id="STRING171">Uydu Alımı</message>
+  <message id="STRING172">Recon</message>
+  <message id="STRING173">Kıyamet Makinesi</message>
+  <message id="STRING174">Kozmik Veba</message>
+  <message id="STRING175">Gizli</message>
+  <message id="STRING176">Zaman Sıçraması</message>
+  <message id="STRING177">Girdap</message>
+  <message id="STRING178">Görev Kabul Edildi
+%ld</message>
+  <message id="STRING179">Görev Tamamlandı
+%ld</message>
+  <message id="STRING180">%s Görevi Seçildi</message>
+  <message id="STRING181">Kara Delik
+%ld</message>
+  <message id="STRING182">Yerçekimi Normal
+%ld</message>
+  <message id="STRING183">Yerçekimi Kuyusu
+%ld</message>
+  <message id="STRING184">%s Terfisi</message>
+  <message id="STRING185">Cadet</message>
+  <message id="STRING186">Ensign</message>
+  <message id="STRING187">Teğmen</message>
+  <message id="STRING188">Yüzbaşı</message>
+  <message id="STRING189">Yrd Kumandan</message>
+  <message id="STRING190">Kumandan</message>
+  <message id="STRING191">Reis</message>
+  <message id="STRING192">Amiral</message>
+  <message id="STRING193">Filo Amirali</message>
+  <message id="STRING194">Solucan Deliği Açık</message>
+  <message id="STRING195">Çarpışma Ödülü
+%ld</message>
+  <message id="STRING196">Topu Yeniden Oyna</message>
+  <message id="STRING197">Yeniden Başlat</message>
+  <message id="STRING198">1. Oyuncu Atışı Yinele</message>
+  <message id="STRING199">2. Oyuncu Atışı Yinele</message>
+  <message id="STRING200">3. Oyuncu Atışı Yinele</message>
+  <message id="STRING201">4. Oyuncu Atışı Yinele</message>
+  <message id="STRING204">3B Pinball Hakkında</message>
+  <message id="STRING205">Görev Seçmek için Görev Hedeflerini Vurun</message>
+  <message id="STRING206">Gemiye Yakıt Al</message>
+  <message id="STRING207">%s Görevini Üstlenmek için Pistten Kalk</message>
+  <message id="STRING208">Vuruş Tamponlar Vuruşu
+Sol: %d</message>
+  <message id="STRING209">Hedef Eğitimi Başarılı</message>
+  <message id="STRING210">Görev İptal</message>
+  <message id="STRING211">Kalan Kalkış: %d</message>
+  <message id="STRING212">Kalkış Eğitimi Başarılı</message>
+  <message id="STRING213">Kalan Yeniden Giriş: %d</message>
+  <message id="STRING214">Yeniden Giriş Eğitimi Başarılı</message>
+  <message id="STRING215">Bırakılan Hedef
+Sol: %d</message>
+  <message id="STRING216">Bilimsel Görev Tamamlandı</message>
+  <message id="STRING217">Dikkat -- Yakıt Bitiyor</message>
+  <message id="STRING218">Sağ Hasar Bantlarını Doldur</message>
+  <message id="STRING219">Uzay Boşluğu Kalkışı</message>
+  <message id="STRING220">Kuyruklu Yıldız Yok Edildi</message>
+  <message id="STRING221">Solucan Deliğine Gir</message>
+  <message id="STRING222">Radyasyon Etkisizleştirildi</message>
+  <message id="STRING223">Kalkış Tamponlarını Yenile</message>
+  <message id="STRING224">Kara Deliğe Gir</message>
+  <message id="STRING225">Kara Delik Etkisizleştirildi</message>
+  <message id="STRING226">Hedefler
+Sol: %d</message>
+  <message id="STRING227">Zenomorfs Yok Edildi</message>
+  <message id="STRING228">Fırıldakları Yenile</message>
+  <message id="STRING229">Uzay Boşluğu Kalkışı</message>
+  <message id="STRING230">Kazazedeler Kurtarıldı</message>
+  <message id="STRING231">Yaratıklar Kovuldu</message>
+  <message id="STRING232">Yakıt Hedeflerini Vur</message>
+  <message id="STRING233">Uzaktan Vuruş Tamponları Vuruşu
+Sol: %d</message>
+  <message id="STRING234">Uydu Onarıldı</message>
+  <message id="STRING235">Kulvar Geçişleri
+Sol: %d</message>
+  <message id="STRING236">Topu Yakıt Oluğuna Ateşle</message>
+  <message id="STRING237">Araştırma Tamamlandı</message>
+  <message id="STRING238">Dış Kulvar Geçişleri
+Sol: %d</message>
+  <message id="STRING239">Kıyamet Makinesi Yok Edildi</message>
+  <message id="STRING240">Fırıldak Dönüşü: %d</message>
+  <message id="STRING241">Uzay Sıçrama Yuvarlağını Vur</message>
+  <message id="STRING242">Veba Atlatıldı</message>
+  <message id="STRING243">Sarı Solucan Deliğini Vur</message>
+  <message id="STRING244">Kırmızı Solucan Deliğini Vur</message>
+  <message id="STRING245">Yeşil Solucan Deliğini Vur</message>
+  <message id="STRING246">Planlar Kurtarıldı</message>
+  <message id="STRING247">Yay Vuruşları
+Sol: %d</message>
+  <message id="STRING248">Uzay Boşluğu Oluğu ya da Kalkış Pistini Vur</message>
+  <message id="STRING249">Hedef Bırakma Vuruşları
+Sol: %d</message>
+  <message id="STRING250">Gösterme Hedef Vuruşları
+Sol: %d</message>
+  <message id="STRING251">Kulvar Geçişleri
+Sol: %d</message>
+  <message id="STRING252">Topu Yakıt Oluğuna Ateşle</message>
+  <message id="STRING253">Kalkış Pisti Vur</message>
+  <message id="STRING254">Fırıldak Vur</message>
+  <message id="STRING255">Solucan Deliği Vur</message>
+  <message id="STRING256">Girdabı bitirmek için Uzay Boşluğu Oluğu</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Hata:</message>
+  <message id="STRING271">Başka masa bulunamadı.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">%s Terfisi</message>
+  <message id="STRING274">İndirme yeri: %s</message>
+  <message id="STRING275">Vuruş Tamponarını Yenile</message>
+  <message id="STRING276">Sol Hasar Bantlarını Doldur</message>
+  <message id="STRING277">YÜKSEK PUAN</message>
+  <message id="STRING279">3D Pinball'ı çalıştırmak için bellek yetersiz.</message>
+  <message id="STRING280">1. Oyuncunun Skoru
+%ld</message>
+  <message id="STRING281">2. Oyuncunun Skoru
+%ld</message>
+  <message id="STRING282">3. Oyuncunun Skoru
+%ld</message>
+  <message id="STRING283">4. Oyuncunun Skoru
+%ld</message>
+  <message id="STRING284">1. Yüksek Skor
+%ld</message>
+  <message id="STRING285">2. Yüksek Skor
+%ld</message>
+  <message id="STRING286">3. Yüksek Skor
+%ld</message>
+  <message id="STRING287">4. Yüksek Skor
+%ld</message>
+  <message id="STRING288">5. Yüksek Skor
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B varsayılan yazı tipi rengi)</message>
+  <message id="HIGHSCORES_Caption">Yüksek Skorlar</message>
+  <message id="GenericOk">Tamam</message>
+  <message id="GenericCancel">İptal</message>
+  <message id="HIGHSCORES_Clear">Temizle</message>
+  <message id="HIGHSCORES_Name">Adı</message>
+  <message id="HIGHSCORES_Score">Sonuç</message>
+  <message id="HIGHSCORES_Rank">Derece</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: Oyuncu Denetimleri</message>
+  <message id="KEYMAPPER_FlipperL">Sol Kol</message>
+  <message id="KEYMAPPER_FlipperR">Sağ Kol</message>
+  <message id="KEYMAPPER_Plunger">Fırlatıcı</message>
+  <message id="KEYMAPPER_BumpLeft">Sol Masa Darbesi</message>
+  <message id="KEYMAPPER_BumpRight">Sağ Masa Darbesi</message>
+  <message id="KEYMAPPER_BumpBottom">Alt Masa Darbesi</message>
+  <message id="KEYMAPPER_Default">Varsayılan</message>
+  <message id="KEYMAPPER_Help1">Oyun denetimlerini değiştirmek için, istediğiniz denetim seçeneğini seçip Ok tuşlarıyla dilediğiniz tuşu atadıktan sonra Tamam'a basın.</message>
+  <message id="KEYMAPPER_Help2">"3D Pinball" ın özgün ayarlarını uygulamak için Varsayılan'ı seçip Tamam'ı tıklatın. Sayısal tuş takımındaki tuşları kullanmak için NUMLOCK'un kapalı olması gerekir.</message>
+  <message id="KEYMAPPER_Groupbox1">Denetim Seçenekleri</message>
+  <message id="KEYMAPPER_Groupbox2">Yönergeler</message>
+  <message id="Menu1_New_Game">Yeni Oyun</message>
+  <message id="Menu1_About_Pinball">Pinball Hakkında</message>
+  <message id="Menu1_High_Scores">Yüksek Skorlar...</message>
+  <message id="Menu1_Exit">Çıkış</message>
+  <message id="Menu1_Sounds">Ses Efekti</message>
+  <message id="Menu1_Music">Müzik</message>
+  <message id="Menu1_Help_Topics">Yardım Konuları</message>
+  <message id="Menu1_Launch_Ball">Topu Fırlat</message>
+  <message id="Menu1_Pause_Resume_Game">Oyunu Duraklat/Sürdür</message>
+  <message id="Menu1_Full_Screen">Tam Ekran</message>
+  <message id="Menu1_Demo">Gösteri</message>
+  <message id="Menu1_Select_Table">Masa Seç</message>
+  <message id="Menu1_Player_Controls">Oyuncu Denetimleri...</message>
+  <message id="Menu1_1Player">1 Oyuncu</message>
+  <message id="Menu1_2Players">2 Oyuncu</message>
+  <message id="Menu1_3Players">3 Oyuncu</message>
+  <message id="Menu1_4Players">4 Oyuncu</message>
+  <message id="Menu1_Game">Oyun</message>
+  <message id="Menu1_Options">Seçenekler</message>
+  <message id="Menu1_Select_Players">Oyuncu Sayısını Seç</message>
+  <message id="Menu1_Help">Yardım</message>
+  <message id="ControlJackpotDoubled">Çifte büyük ödül</message>
+</language>

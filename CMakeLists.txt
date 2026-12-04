@@ -3,6 +3,11 @@ project(SpaceCadetPinball)
 
 set(CMAKE_CXX_STANDARD 11)
 
+# Allow the resource target to use the executable directory without creating a reverse dependency.
+if(POLICY CMP0112)
+    cmake_policy(SET CMP0112 NEW)
+endif()
+
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/bin)
 
@@ -158,6 +163,7 @@ set(SOURCE_FILES
         SpaceCadetPinball/TTableLayer.h
         SpaceCadetPinball/CabinetDisplay.cpp
         SpaceCadetPinball/CabinetLocale.cpp
+        SpaceCadetPinball/third_party/tinyxml2/tinyxml2.cpp
         SpaceCadetPinball/RailReflections.cpp
         SpaceCadetPinball/RailReflections.h
         SpaceCadetPinball/CabinetDisplay.h
@@ -222,10 +228,18 @@ if(WIN32)
 endif()
 
 set(CABINET_UI_FONT "${CMAKE_CURRENT_SOURCE_DIR}/SpaceCadetPinball/Fonts/CabinetUI.otf")
-add_custom_command(TARGET SpaceCadetPinball POST_BUILD
+add_custom_target(cabinet_resources ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/SpaceCadetPinball/Locales" "$<TARGET_FILE_DIR:SpaceCadetPinball>/Locales"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/Licenses" "$<TARGET_FILE_DIR:SpaceCadetPinball>/Licenses"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/SpaceCadetPinball/third_party/tinyxml2/LICENSE.txt" "$<TARGET_FILE_DIR:SpaceCadetPinball>/Licenses/TinyXML2.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CABINET_UI_FONT}" "$<TARGET_FILE_DIR:SpaceCadetPinball>/CabinetUI.otf")
 
+if(POLICY CMP0112)
+    add_dependencies(SpaceCadetPinball cabinet_resources)
+endif()
+
 # Skip pch on foreign code
+set_source_files_properties(SpaceCadetPinball/third_party/tinyxml2/tinyxml2.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS 1)
 set_source_files_properties(
         SpaceCadetPinball/imgui.cpp
         SpaceCadetPinball/imgui_sdl.cpp
@@ -267,6 +281,7 @@ endif()
 if(UNIX AND NOT APPLE)
 	include(GNUInstallDirs)
 	install(TARGETS "${PROJECT_NAME}" RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+	install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/SpaceCadetPinball/Locales" DESTINATION "${CMAKE_INSTALL_BINDIR}")
 	install(FILES "${CABINET_UI_FONT}" DESTINATION "${CMAKE_INSTALL_BINDIR}")
 	install(FILES "${CMAKE_SOURCE_DIR}/Platform/Linux/${PROJECT_NAME}.desktop" DESTINATION "share/applications")
 	install(FILES "${CMAKE_SOURCE_DIR}/Platform/Linux/${PROJECT_NAME}.metainfo.xml" DESTINATION "share/metainfo")

@@ -2,7 +2,7 @@
 import argparse
 import gzip
 from pathlib import Path
-import re
+import xml.etree.ElementTree as ET
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("hex_gz", type=Path)
@@ -10,10 +10,9 @@ parser.add_argument("--ui-font", type=Path, help="NotoSansCJKsc-Regular.otf 2.00
 args = parser.parse_args()
 src = Path(__file__).resolve().parents[1] / "SpaceCadetPinball"
 chars = set(range(32, 127))
-table = (src / "translations.cpp").read_text(encoding="utf-8-sig")
-for language, string in re.findall(r'Lang::(\w+),\s*"((?:\\.|[^"\\])*)"', table):
-    if language not in {"Hebrew", "Arabic"}:
-        chars.update(map(ord, string))
+for file in sorted((src / "Locales").glob("*.xml")):
+    for entry in ET.parse(file).getroot():
+        chars.update(ord(c) for c in (entry.text or "") if ord(c) >= 32)
 for filename in ("CabinetLocale.cpp", "CabinetMessages.inc", "GameMenu.cpp", "options.cpp", "winmain.cpp"):
     chars.update(ord(c) for c in (src / filename).read_text(encoding="utf-8-sig") if ord(c) >= 128)
 chars -= {0xfeff}
@@ -37,7 +36,7 @@ print(f"{len(glyphs)} glyphs")
 if args.ui_font:
     from fontTools import subset
     from fontTools.ttLib import TTFont
-    font = TTFont(args.ui_font)
+    font = TTFont(args.ui_font, recalcTimestamp=False)
     needed = {n for n in chars if n >= 0x2e80}
     if needed - font.getBestCmap().keys():
         raise ValueError("Missing East Asian glyphs in the UI font")

@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "CabinetLocale.h"
+#include "third_party/tinyxml2/tinyxml2.h"
+#include <array>
 
 namespace cabinetLocale
 {
@@ -22,33 +24,126 @@ const Choice* find(const char* code)
     return nullptr;
 }
 
-static constexpr Lang extraLanguages[] = {
-    Lang::Czech, Lang::Danish, Lang::German, Lang::Greek, Lang::Spanish, Lang::Finnish, Lang::French,
-    Lang::Hungarian, Lang::Italian, Lang::Japanese, Lang::Korean, Lang::Norwegian, Lang::Dutch, Lang::Polish,
-    Lang::BrazilianPortuguese, Lang::Portuguese, Lang::Swedish, Lang::Turkish, Lang::SimplifiedChinese, Lang::TraditionalChinese
-};
-struct Message { const char* english; const char* localized[sizeof(extraLanguages)/sizeof(Lang)]; };
-static const Message messages[] = {
+namespace {
+struct Entry { const char* id; const char* english; };
+const Entry uiKeys[] = {
+#define UI_TEXT(id, text) {#id,text},
 #include "CabinetMessages.inc"
+#undef UI_TEXT
+};
+const std::array<Entry,static_cast<int>(Msg::Max)>& tableKeys()
+{
+    static const auto keys=[] {
+        std::array<Entry,static_cast<int>(Msg::Max)> entries{};
+#define TABLE_TEXT(id, text) entries[static_cast<int>(Msg::id)]={#id,text};
+#include "TableMessages.inc"
+#undef TABLE_TEXT
+        return entries;
+    }();
+    return keys;
+}
+
+// Keep the strings alive across live language changes. Queued game notices
+// and several upstream call sites identify messages by their resource pointer.
+struct Catalog {
+    std::array<std::string,static_cast<int>(Ui::Count)> ui;
+    std::array<std::string,static_cast<int>(Msg::Max)> table;
+    bool attempted=false;
 };
 
-const char* text(const char* russian, const char* english)
+std::string placeholders(const char* s)
 {
-    const auto language = translations::GetCurrentLanguage()->Language;
-    if (language == Lang::English) return english;
-    if (language == Lang::Russian) return russian;
-    const auto column = std::find(std::begin(extraLanguages), std::end(extraLanguages), language);
-    if (column == std::end(extraLanguages)) return english;
-    const auto row = std::lower_bound(std::begin(messages),std::end(messages),english,
-        [](const Message& entry,const char* key) { return strcmp(entry.english,key)<0; });
-    if (row==std::end(messages) || strcmp(row->english,english)) return english;
-    return row->localized[column-std::begin(extraLanguages)];
+    std::string pattern;
+    while (*s) {
+        if (*s++!='%') continue;
+        if (*s=='l' && s[1]=='d') { pattern+="L"; s+=2; }
+        else if (*s=='s' || *s=='d' || *s=='%') pattern+=*s++;
+        else return "?";
+    }
+    return pattern;
+}
+
+void readCatalog(Catalog& catalog, const char* code)
+{
+    char* base=SDL_GetBasePath();
+    const auto path=std::string(base ? base : "")+"Locales/"+code+".xml";
+    SDL_free(base);
+    auto file=fopenu(path.c_str(),"rb");
+    if (!file) return;
+    tinyxml2::XMLDocument doc;
+    const auto loaded=doc.LoadFile(file);
+    fclose(file);
+    const auto root=doc.FirstChildElement("language");
+    if (loaded!=tinyxml2::XML_SUCCESS || !root || !root->Attribute("code",code)) return;
+    for (auto line=root->FirstChildElement();line;line=line->NextSiblingElement()) {
+        const auto key=line->Attribute("id"), value=line->GetText();
+        if (!key || !value || !*value) continue;
+        const bool ui=!strcmp(line->Name(),"ui");
+        if (!ui && strcmp(line->Name(),"message")) continue;
+        const Entry* keys=ui ? uiKeys : tableKeys().data();
+        const auto count=ui ? catalog.ui.size() : catalog.table.size();
+        for (size_t i=0;i<count;++i) {
+            if (strcmp(keys[i].id,key)) continue;
+            const auto signature=placeholders(value);
+            if (signature!="?" && signature==placeholders(keys[i].english))
+                (ui ? catalog.ui[i] : catalog.table[i])=value;
+            break;
+        }
+    }
+}
+
+Catalog& currentCatalog()
+{
+    static std::array<Catalog,int(Lang::Max)> catalogs;
+    const auto current=translations::GetCurrentLanguage();
+    auto& catalog=catalogs[static_cast<int>(current->Language)];
+    if (!catalog.attempted) {
+        catalog.attempted=true;
+        readCatalog(catalog,current->ShortName);
+    }
+    return catalog;
+}
+}
+
+bool hasTranslation(Ui key)
+{
+    return !currentCatalog().ui[static_cast<int>(key)].empty();
+}
+
+bool hasTranslation(Msg key)
+{
+    return !currentCatalog().table[static_cast<int>(key)].empty();
+}
+
+const char* label(Ui key)
+{
+    const auto i=static_cast<int>(key);
+    const auto& text=currentCatalog().ui[i];
+    return text.empty() ? uiKeys[i].english : text.c_str();
+}
+
+const char* tableMessage(Msg key)
+{
+    if (key<Msg::Min || key>=Msg::Max) return "!Missing MsgId!";
+    const auto i=static_cast<int>(key);
+    const auto& text=currentCatalog().table[i];
+    return text.empty() ? tableKeys()[i].english : text.c_str();
 }
 
 bool international()
 {
     const auto language = translations::GetCurrentLanguage()->Language;
     return language != Lang::English && language != Lang::Russian;
+}
+
+void tooltip(Ui text)
+{
+    ImGui::BeginTooltip();
+    const float maxWidth=std::min(400.f,ImGui::GetIO().DisplaySize.x*.8f);
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX()+maxWidth);
+    ImGui::TextUnformatted(label(text));
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
 }
 
 void cellText(const char* label, ImU32 color)

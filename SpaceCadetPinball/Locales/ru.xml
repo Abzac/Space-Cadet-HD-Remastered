@@ -1,0 +1,405 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="ru">
+  <ui id="Action">Действие</ui>
+  <ui id="Back">Назад</ui>
+  <ui id="Circle">Круг</ui>
+  <ui id="Classic">Классика</ui>
+  <ui id="ClearBoard">Очистить таблицу</ui>
+  <ui id="ClearClassic">Удалить пять результатов классического режима?</ui>
+  <ui id="ClearMeditative">Удалить пять результатов медитативного режима?</ui>
+  <ui id="ClearQuestion">Очистить таблицу?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR при поддержке экрана</ui>
+  <ui id="Configure">Настроить управление</ui>
+  <ui id="ConfirmQuit">Выйти</ui>
+  <ui id="Controls">Управление</ui>
+  <ui id="Cross">Крест</ui>
+  <ui id="CycleSize">Следующий размер окна</ui>
+  <ui id="Dpad">Крестовина</ui>
+  <ui id="EraseScores">Удалить рекорды</ui>
+  <ui id="FairHelp">Боковые пружины, полный бак и последний шанс у кончика флиппера.</ui>
+  <ui id="FirstScore">Завершите партию, чтобы записать первый рекорд.</ui>
+  <ui id="Fullscreen">Полный экран</ui>
+  <ui id="FullscreenHelp"> полный экран     </ui>
+  <ui id="GameMenu">Меню игры</ui>
+  <ui id="Gamepad">Геймпад</ui>
+  <ui id="Go">ВПЕРЁД!</ui>
+  <ui id="HDGraphics">HD-графика и освещение</ui>
+  <ui id="Help">Помощь</ui>
+  <ui id="High">3 · Высокая</ui>
+  <ui id="HintBoth">M/S Музыка/Звук</ui>
+  <ui id="HintDisplay">F4/F7 Экран</ui>
+  <ui id="HintHelp">F1 Помощь</ui>
+  <ui id="HintMenu">Esc Меню</ui>
+  <ui id="HintMusic">M Музыка</ui>
+  <ui id="HintSound">S Звук</ui>
+  <ui id="HowToPlay">Как играть</ui>
+  <ui id="Impacts">Звуки столкновений шара</ui>
+  <ui id="InputPrompt">Нажмите клавишу или кнопку. Esc — отмена.</ui>
+  <ui id="KeyBinding">Назначение клавиши</ui>
+  <ui id="Keyboard">Клавиши</ui>
+  <ui id="LampWear">Износ ламп</ui>
+  <ui id="Language">Язык</ui>
+  <ui id="Launch">Пуск шара</ui>
+  <ui id="LaunchHelp">Удерживайте кнопку пуска и отпустите. Отбивайте шар флипперами.</ui>
+  <ui id="LaunchStickHelp">Правый стик вниз и отпустить — пуск.</ui>
+  <ui id="Left">Левая</ui>
+  <ui id="LeftCtrl">Левый Ctrl</ui>
+  <ui id="LeftFlipper">Левый флиппер</ui>
+  <ui id="LeftShift">Левый Shift</ui>
+  <ui id="Low">1 · Низкая</ui>
+  <ui id="Meditative">Медитативный</ui>
+  <ui id="Medium">2 · Средняя</ui>
+  <ui id="Middle">Средняя</ui>
+  <ui id="MissionHelp">Попадите в мишень выбора миссии, затем на стартовую рампу. Следуйте стрелкам и табло, чтобы набирать очки и повышать звание.</ui>
+  <ui id="Missions">Миссии</ui>
+  <ui id="ModeChange">Смена режима начнёт новую партию.</ui>
+  <ui id="Mouse">Мышь</ui>
+  <ui id="MovedFrom">  (перенесено с «</ui>
+  <ui id="Music">Музыка</ui>
+  <ui id="NewGame">Пробел — новая игра</ui>
+  <ui id="NewScore">Новый рекорд</ui>
+  <ui id="NextWindowSize">Следующий размер окна</ui>
+  <ui id="Nudge">Толчки стола</ui>
+  <ui id="NudgeHelp">Отклоните влево, вправо или вверх. Для следующего толчка верните стик в центр.</ui>
+  <ui id="NudgeStickHelp">Левый стик — толчок.</ui>
+  <ui id="OriginalMIDI">Исходный MIDI</ui>
+  <ui id="OutputHDR">Сейчас: HDR · scRGB</ui>
+  <ui id="OutputSDR">Сейчас: SDR</ui>
+  <ui id="PadCircle">B / круг</ui>
+  <ui id="PadCross">A / крест</ui>
+  <ui id="PadSquare">X / квадрат</ui>
+  <ui id="PadTriangle">Y / треуг.</ui>
+  <ui id="PauseHelp"> — пауза, пробел — продолжить.
+</ui>
+  <ui id="PauseMessage">Пауза
+%sПробел</ui>
+  <ui id="Pilot">Имя пилота</ui>
+  <ui id="Play">Играть</ui>
+  <ui id="PullStrength">Потяните вниз и отпустите в центр. Сила зависит от глубины хода.</ui>
+  <ui id="Quit">Выход</ui>
+  <ui id="QuitGame">Выйти из игры</ui>
+  <ui id="QuitQuestion">Закончить текущую партию и закрыть игру?</ui>
+  <ui id="Rank">Место</ui>
+  <ui id="ReservedF1">F1 открывает помощь. Нажмите другую клавишу.</ui>
+  <ui id="ReservedStart">Start / Options открывает меню. Нажмите другую кнопку.</ui>
+  <ui id="ResetKeys">Вернуть стандартные кнопки</ui>
+  <ui id="Resume">Продолжить</ui>
+  <ui id="ResumeCountdown">Таймер после паузы</ui>
+  <ui id="Reverb">Реверберация стола</ui>
+  <ui id="Right">Правая</ui>
+  <ui id="RightCtrl">Правый Ctrl</ui>
+  <ui id="RightFlipper">Правый флиппер</ui>
+  <ui id="RightShift">Правый Shift</ui>
+  <ui id="Saturation">Насыщенность поля</ui>
+  <ui id="SaveName">Сохранить имя</ui>
+  <ui id="Scores">Рекорды</ui>
+  <ui id="SelectAction">Выберите действие и нажмите нужную клавишу, кнопку мыши или геймпада.</ui>
+  <ui id="Settings">Настройки</ui>
+  <ui id="SmoothEdges">Сглаживание контуров</ui>
+  <ui id="SoundBank">Банк инструментов</ui>
+  <ui id="Space">Пробел</ui>
+  <ui id="Square">Квадрат</ui>
+  <ui id="Stereo">Стереоположение на поле</ui>
+  <ui id="StickLaunch">Правый стик — пружина запуска</ui>
+  <ui id="StickNudge">Левый стик — толчок стола</ui>
+  <ui id="SwitchTab">Сменить вкладку</ui>
+  <ui id="TableSounds">Звуки стола</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Классика</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Медитативный режим</ui>
+  <ui id="Triangle">Треугольник</ui>
+  <ui id="Up">вверх</ui>
+  <ui id="WindowHelp"> размер окна</ui>
+  <ui id="WindowSize">Размер окна</ui>
+  <message id="STRING101">Шар можно переиграть</message>
+  <message id="STRING102">Шар захвачен</message>
+  <message id="STRING103">Стойка поднята
+%ld</message>
+  <message id="STRING104">Бонус
+%ld</message>
+  <message id="STRING105">Бонус активен</message>
+  <message id="STRING106">Оружие улучшено</message>
+  <message id="STRING107">Двигатель улучшен</message>
+  <message id="STRING108">Бонус вырос
+на миллион</message>
+  <message id="STRING109">Доступен
+запасной шар
+%ld</message>
+  <message id="STRING110">Запасной шар</message>
+  <message id="STRING111">Быстрый удар
+%ld</message>
+  <message id="STRING112">Победа
+в финальной битве!</message>
+  <message id="STRING113">Бонус гипертуннеля
+%ld</message>
+  <message id="STRING114">Бонус гипертуннеля
+доступен</message>
+  <message id="STRING115">Джекпот!
+%ld</message>
+  <message id="STRING116">Джекпот активен</message>
+  <message id="STRING117">Мультишар</message>
+  <message id="STRING118">Бонус за рампу!</message>
+  <message id="STRING119">Зажжена лампа</message>
+  <message id="STRING120">Бонус рампы активен</message>
+  <message id="STRING121">Лампы сохранятся</message>
+  <message id="STRING122">Меткий пуск
+%ld</message>
+  <message id="STRING123">Пауза
+%sПробел</message>
+  <message id="STRING124">Игра продолжается</message>
+  <message id="STRING125">Пробел — новая игра</message>
+  <message id="STRING126">Осторожно!</message>
+  <message id="STRING127">Игрок 1</message>
+  <message id="STRING128">Игрок 2</message>
+  <message id="STRING129">Игрок 3</message>
+  <message id="STRING130">Игрок 4</message>
+  <message id="STRING131">Демонстрация
+Игрок 1</message>
+  <message id="STRING132">Демонстрация
+Игрок 2</message>
+  <message id="STRING133">Демонстрация
+Игрок 3</message>
+  <message id="STRING134">Демонстрация
+Игрок 4</message>
+  <message id="STRING135">Игра окончена</message>
+  <message id="STRING136">ТИЛЬТ!</message>
+  <message id="STRING139">Пинбол для Windows - Звездный юнга</message>
+  <message id="STRING141">Очистить таблицу рекордов?</message>
+  <message id="STRING142">Подтвердить</message>
+  <message id="STRING144">ПРЕДУПРЕЖДЕНИЕ:</message>
+  <message id="STRING145">Корабль заправлен</message>
+  <message id="STRING146">Гравитационный колодец</message>
+  <message id="STRING147">Прыжок в будущее</message>
+  <message id="STRING148">Прыжок в прошлое</message>
+  <message id="STRING149">Водоворот!</message>
+  <message id="STRING150">Червоточина</message>
+  <message id="STRING151">Ожидание запуска</message>
+  <message id="STRING152">Флажки улучшены</message>
+  <message id="STRING153">Бонус сохранён</message>
+  <message id="STRING154">Награда I степени</message>
+  <message id="STRING155">Награда II степени</message>
+  <message id="STRING156">Награда III степени</message>
+  <message id="STRING157">Очки ×2</message>
+  <message id="STRING158">Очки ×3</message>
+  <message id="STRING159">Очки ×5</message>
+  <message id="STRING160">Очки ×10</message>
+  <message id="STRING161">Стрельба по мишеням</message>
+  <message id="STRING162">Учебные запуски</message>
+  <message id="STRING163">Учебный вход в атмосферу</message>
+  <message id="STRING164">Научная экспедиция</message>
+  <message id="STRING165">Блуждающая комета</message>
+  <message id="STRING166">Чёрная дыра</message>
+  <message id="STRING167">Космическая радиация</message>
+  <message id="STRING168">Охота на жуков</message>
+  <message id="STRING169">Инопланетная угроза</message>
+  <message id="STRING170">Спасение</message>
+  <message id="STRING171">Ремонт спутника</message>
+  <message id="STRING172">Разведка</message>
+  <message id="STRING173">Машина Судного дня</message>
+  <message id="STRING174">Космическая чума</message>
+  <message id="STRING175">Секретное задание</message>
+  <message id="STRING176">Скачок во времени</message>
+  <message id="STRING177">Водоворот</message>
+  <message id="STRING178">Миссия принята
+%ld</message>
+  <message id="STRING179">Миссия выполнена
+%ld</message>
+  <message id="STRING180">Миссия выбрана
+%s</message>
+  <message id="STRING181">Чёрная дыра
+%ld</message>
+  <message id="STRING182">Гравитация в норме
+%ld</message>
+  <message id="STRING183">Гравитационный колодец
+%ld</message>
+  <message id="STRING184">Новое звание
+%s</message>
+  <message id="STRING185">Кадет</message>
+  <message id="STRING186">Мичман</message>
+  <message id="STRING187">Лейтенант</message>
+  <message id="STRING188">Капитан</message>
+  <message id="STRING189">Капитан-лейтенант</message>
+  <message id="STRING190">Командор</message>
+  <message id="STRING191">Коммодор</message>
+  <message id="STRING192">Адмирал</message>
+  <message id="STRING193">Адмирал флота</message>
+  <message id="STRING194">Червоточина открыта</message>
+  <message id="STRING195">Бонус за крушение
+%ld</message>
+  <message id="STRING196">Переиграйте шар</message>
+  <message id="STRING197">Повторный запуск</message>
+  <message id="STRING198">Игрок 1
+Запускайте ещё раз</message>
+  <message id="STRING199">Игрок 2
+Запускайте ещё раз</message>
+  <message id="STRING200">Игрок 3
+Запускайте ещё раз</message>
+  <message id="STRING201">Игрок 4
+Запускайте ещё раз</message>
+  <message id="STRING204">О программе</message>
+  <message id="STRING205">Попадите в мишень,
+чтобы выбрать миссию</message>
+  <message id="STRING206">Заправьте корабль</message>
+  <message id="STRING207">Миссия «%s»
+Для старта пройдите
+по пусковой рампе</message>
+  <message id="STRING208">Боевые бамперы
+Осталось ударов: %d</message>
+  <message id="STRING209">Стрельба освоена</message>
+  <message id="STRING210">Миссия прервана</message>
+  <message id="STRING211">Пусковая рампа
+Осталось пусков: %d</message>
+  <message id="STRING212">Запуск освоен</message>
+  <message id="STRING213">Верхние дорожки
+Проходов до цели: %d</message>
+  <message id="STRING214">Вход в атмосферу
+освоен</message>
+  <message id="STRING215">Сбейте мишени
+Осталось: %d</message>
+  <message id="STRING216">Экспедиция завершена</message>
+  <message id="STRING217">Топливо на исходе!</message>
+  <message id="STRING218">Поразите три мишени
+правой группы</message>
+  <message id="STRING219">Направьте шар
+в гипертуннель</message>
+  <message id="STRING220">Комета уничтожена</message>
+  <message id="STRING221">Войдите в червоточину</message>
+  <message id="STRING222">Радиация рассеялась</message>
+  <message id="STRING223">Улучшите
+пусковые бамперы</message>
+  <message id="STRING224">Войдите в чёрную дыру</message>
+  <message id="STRING225">Чёрная дыра исчезла</message>
+  <message id="STRING226">Поразите мишени
+Осталось целей: %d</message>
+  <message id="STRING227">Ксеноморфы уничтожены</message>
+  <message id="STRING228">Улучшите флажки</message>
+  <message id="STRING229">Направьте шар
+в гипертуннель</message>
+  <message id="STRING230">Выжившие спасены</message>
+  <message id="STRING231">Вторжение отражено</message>
+  <message id="STRING232">Поразите топливные
+мишени</message>
+  <message id="STRING233">Дальний бампер
+Осталось ударов: %d</message>
+  <message id="STRING234">Спутник отремонтирован</message>
+  <message id="STRING235">Дорожки стола
+Проходов до цели: %d</message>
+  <message id="STRING236">Пошлите шар вверх
+по топливному жёлобу</message>
+  <message id="STRING237">Разведка завершена</message>
+  <message id="STRING238">Боковые сливы
+Проходов до цели: %d</message>
+  <message id="STRING239">Машина Судного дня
+уничтожена</message>
+  <message id="STRING240">Крутите флажки
+Ещё оборотов: %d</message>
+  <message id="STRING241">Пройдите по дорожке
+«Искривление»</message>
+  <message id="STRING242">Чума ликвидирована</message>
+  <message id="STRING243">Войдите в жёлтую
+червоточину</message>
+  <message id="STRING244">Войдите в красную
+червоточину</message>
+  <message id="STRING245">Войдите в зелёную
+червоточину</message>
+  <message id="STRING246">Чертежи возвращены</message>
+  <message id="STRING247">Бейте по отражателям
+Осталось ударов: %d</message>
+  <message id="STRING248">Цель: гипертуннель
+или пусковая рампа</message>
+  <message id="STRING249">Сбейте мишени
+Осталось ударов: %d</message>
+  <message id="STRING250">Бейте по неподвижным
+мишеням
+Осталось ударов: %d</message>
+  <message id="STRING251">Дорожки стола
+Проходов до цели: %d</message>
+  <message id="STRING252">Пошлите шар вверх
+по топливному жёлобу</message>
+  <message id="STRING253">Пройдите
+по пусковой рампе</message>
+  <message id="STRING254">Раскрутите флажок</message>
+  <message id="STRING255">Войдите в червоточину</message>
+  <message id="STRING256">Финал «Водоворота»
+Шар в гипертуннель!</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Ошибка:</message>
+  <message id="STRING271">Не удалось найти другие столы.</message>
+  <message id="STRING272">3D Пинбол
+Звездный юнга</message>
+  <message id="STRING273">Повышение!
+%s</message>
+  <message id="STRING274">Звание понижено
+%s</message>
+  <message id="STRING275">Улучшите
+боевые бамперы</message>
+  <message id="STRING276">Поразите три мишени
+левой группы</message>
+  <message id="STRING277">НОВЫЙ РЕКОРД</message>
+  <message id="STRING279">Недостаточно памяти для запуска игры.</message>
+  <message id="STRING280">Счёт игрока 1
+%ld</message>
+  <message id="STRING281">Счёт игрока 2
+%ld</message>
+  <message id="STRING282">Счёт игрока 3
+%ld</message>
+  <message id="STRING283">Счёт игрока 4
+%ld</message>
+  <message id="STRING284">Рекорд 1
+%ld</message>
+  <message id="STRING285">Рекорд 2
+%ld</message>
+  <message id="STRING286">Рекорд 3
+%ld</message>
+  <message id="STRING287">Рекорд 4
+%ld</message>
+  <message id="STRING288">Рекорд 5
+%ld</message>
+  <message id="ControlJackpotDoubled">Джекпот удвоен</message>
+  <message id="TextBoxColor">255 255 255   (R G B default font color)</message>
+  <message id="HIGHSCORES_Caption">Чемпионы</message>
+  <message id="GenericOk">ОК</message>
+  <message id="GenericCancel">Отмена</message>
+  <message id="HIGHSCORES_Clear">Очистить</message>
+  <message id="HIGHSCORES_Name">Игрок</message>
+  <message id="HIGHSCORES_Score">Счёт</message>
+  <message id="HIGHSCORES_Rank">Место</message>
+  <message id="KEYMAPPER_Caption">Пинбол: клавиши управления</message>
+  <message id="KEYMAPPER_FlipperL">Левый флиппер</message>
+  <message id="KEYMAPPER_FlipperR">Правый флиппер</message>
+  <message id="KEYMAPPER_Plunger">Рычаг запуска</message>
+  <message id="KEYMAPPER_BumpLeft">Толчок стола слева</message>
+  <message id="KEYMAPPER_BumpRight">Толчок стола справа</message>
+  <message id="KEYMAPPER_BumpBottom">Толчок стола снизу</message>
+  <message id="KEYMAPPER_Default">По умолчанию</message>
+  <message id="KEYMAPPER_Help1">Для изменения клавиш управления выберите подходящие значения клавиш в раскрывающихся списках, а затем нажмите кнопку OK.</message>
+  <message id="KEYMAPPER_Help2">Для сброса значений клавиш управления по умолчанию нажмите кнопку "По умолчанию", а затем кнопку OK.</message>
+  <message id="KEYMAPPER_Groupbox1">Выбор клавиш управления</message>
+  <message id="KEYMAPPER_Groupbox2">Указания</message>
+  <message id="Menu1_New_Game">Новая игра</message>
+  <message id="Menu1_About_Pinball">О программе</message>
+  <message id="Menu1_High_Scores">Чемпионы...</message>
+  <message id="Menu1_Exit">Выход</message>
+  <message id="Menu1_Sounds">Звуковые эффекты</message>
+  <message id="Menu1_Music">Музыка</message>
+  <message id="Menu1_Help_Topics">Вызов справки</message>
+  <message id="Menu1_Launch_Ball">Запуск шарика</message>
+  <message id="Menu1_Pause_Resume_Game">Пауза/возобновление игры</message>
+  <message id="Menu1_Full_Screen">Во весь экран</message>
+  <message id="Menu1_Demo">Демонстрация</message>
+  <message id="Menu1_Select_Table">Выбор стола</message>
+  <message id="Menu1_Player_Controls">Клавиши управления...</message>
+  <message id="Menu1_1Player">1 игрок</message>
+  <message id="Menu1_2Players">2 игрока</message>
+  <message id="Menu1_3Players">3 игрока</message>
+  <message id="Menu1_4Players">4 игрока</message>
+  <message id="Menu1_WindowUniformScale">Сохранение Пропорций</message>
+  <message id="Menu1_Game">Игра</message>
+  <message id="Menu1_Options">Параметры</message>
+  <message id="Menu1_Select_Players">Выбор игроков</message>
+  <message id="Menu1_Table_Resolution">Разрешение Стола</message>
+  <message id="Menu1_Help">Справка</message>
+  <message id="Menu1_UseMaxResolution_640x480">Использовать Максимальное Разрешение (640 x 480)</message>
+  <message id="Menu1_UseMaxResolution_800x600">Использовать Максимальное Разрешение (800 x 600)</message>
+  <message id="Menu1_UseMaxResolution_1024x768">Использовать Максимальное Разрешение (1024 x 768)</message>
+</language>

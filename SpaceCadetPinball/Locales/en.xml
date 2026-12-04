@@ -1,0 +1,369 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="en">
+  <ui id="Action">Action</ui>
+  <ui id="Back">Back</ui>
+  <ui id="Circle">Circle</ui>
+  <ui id="Classic">Classic</ui>
+  <ui id="ClearBoard">Clear this board</ui>
+  <ui id="ClearClassic">Erase the five classic scores?</ui>
+  <ui id="ClearMeditative">Erase the five meditative scores?</ui>
+  <ui id="ClearQuestion">Clear this board?</ui>
+  <ui id="CloseQuote">”)</ui>
+  <ui id="CompatibleHDR">HDR on compatible displays</ui>
+  <ui id="Configure">Configure controls</ui>
+  <ui id="ConfirmQuit">Quit game</ui>
+  <ui id="Controls">Controls</ui>
+  <ui id="Cross">Cross</ui>
+  <ui id="CycleSize">Cycle window size</ui>
+  <ui id="Dpad">D-pad</ui>
+  <ui id="EraseScores">Erase scores</ui>
+  <ui id="FairHelp">Reusable kickbacks, a full fuel tank and a last-chance flipper shot.</ui>
+  <ui id="FirstScore">Finish a game to set the first high score.</ui>
+  <ui id="Fullscreen">Fullscreen</ui>
+  <ui id="FullscreenHelp"> fullscreen     </ui>
+  <ui id="GameMenu">Game menu</ui>
+  <ui id="Gamepad">Gamepad</ui>
+  <ui id="Go">GO!</ui>
+  <ui id="HDGraphics">HD graphics and lighting</ui>
+  <ui id="Help">Help</ui>
+  <ui id="High">3 · High</ui>
+  <ui id="HintBoth">M/S Music/Sound</ui>
+  <ui id="HintDisplay">F4/F7 Display</ui>
+  <ui id="HintHelp">F1 Help</ui>
+  <ui id="HintMenu">Esc Menu</ui>
+  <ui id="HintMusic">M Music</ui>
+  <ui id="HintSound">S Sound</ui>
+  <ui id="HowToPlay">How to play</ui>
+  <ui id="Impacts">Ball impact sounds</ui>
+  <ui id="InputPrompt">Press a key or button. Esc cancels.</ui>
+  <ui id="KeyBinding">Keyboard binding</ui>
+  <ui id="Keyboard">Keyboard</ui>
+  <ui id="LampWear">Lamp wear</ui>
+  <ui id="Language">Language</ui>
+  <ui id="Launch">Launch ball</ui>
+  <ui id="LaunchHelp">Hold the launch button and release. Keep the ball in play with the flippers.</ui>
+  <ui id="LaunchStickHelp">Pull down and release the right stick to launch.</ui>
+  <ui id="Left">Left</ui>
+  <ui id="LeftCtrl">Left Ctrl</ui>
+  <ui id="LeftFlipper">Left flipper</ui>
+  <ui id="LeftShift">Left Shift</ui>
+  <ui id="Low">1 · Low</ui>
+  <ui id="Meditative">Meditative</ui>
+  <ui id="Medium">2 · Medium</ui>
+  <ui id="Middle">Middle</ui>
+  <ui id="MissionHelp">Hit a mission target, then shoot the launch ramp. Follow the arrows and display to score points and earn promotions.</ui>
+  <ui id="Missions">Missions</ui>
+  <ui id="ModeChange">Changing mode will start a new game.</ui>
+  <ui id="Mouse">Mouse</ui>
+  <ui id="MovedFrom">  (moved from “</ui>
+  <ui id="Music">Music</ui>
+  <ui id="NewGame">Space — new game</ui>
+  <ui id="NewScore">New high score</ui>
+  <ui id="NextWindowSize">Next window size</ui>
+  <ui id="Nudge">Nudges</ui>
+  <ui id="NudgeHelp">Flick left, right or up. Return to center before the next nudge.</ui>
+  <ui id="NudgeStickHelp">Flick the left stick to nudge.</ui>
+  <ui id="OriginalMIDI">Original MIDI</ui>
+  <ui id="OutputHDR">Output: HDR · scRGB</ui>
+  <ui id="OutputSDR">Output: SDR</ui>
+  <ui id="PadCircle">B / Circle</ui>
+  <ui id="PadCross">A / Cross</ui>
+  <ui id="PadSquare">X / Square</ui>
+  <ui id="PadTriangle">Y / Triangle</ui>
+  <ui id="PauseHelp"> pauses, Space resumes.
+</ui>
+  <ui id="PauseMessage">Paused
+%sSpace</ui>
+  <ui id="Pilot">Pilot name</ui>
+  <ui id="Play">Play</ui>
+  <ui id="PullStrength">Pull down and release to center. The pull distance sets the launch strength.</ui>
+  <ui id="Quit">Quit</ui>
+  <ui id="QuitGame">Quit game</ui>
+  <ui id="QuitQuestion">End the current game and quit?</ui>
+  <ui id="Rank">Rank</ui>
+  <ui id="ReservedF1">F1 opens Help. Press another key.</ui>
+  <ui id="ReservedStart">Start / Options opens the menu. Press another button.</ui>
+  <ui id="ResetKeys">Restore default bindings</ui>
+  <ui id="Resume">Resume</ui>
+  <ui id="ResumeCountdown">Resume countdown</ui>
+  <ui id="Reverb">Table reverb</ui>
+  <ui id="Right">Right</ui>
+  <ui id="RightCtrl">Right Ctrl</ui>
+  <ui id="RightFlipper">Right flipper</ui>
+  <ui id="RightShift">Right Shift</ui>
+  <ui id="Saturation">Playfield saturation</ui>
+  <ui id="SaveName">Save name</ui>
+  <ui id="Scores">High scores</ui>
+  <ui id="SelectAction">Select an action and press a key, mouse button or gamepad control.</ui>
+  <ui id="Settings">Settings</ui>
+  <ui id="SmoothEdges">Smooth object edges</ui>
+  <ui id="SoundBank">Instrument bank</ui>
+  <ui id="Space">Space</ui>
+  <ui id="Square">Square</ui>
+  <ui id="Stereo">Positional table stereo</ui>
+  <ui id="StickLaunch">Right stick pulls the plunger</ui>
+  <ui id="StickNudge">Left stick nudges the table</ui>
+  <ui id="SwitchTab">Switch tab</ui>
+  <ui id="TableSounds">Table sounds</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Classic</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditative mode</ui>
+  <ui id="Triangle">Triangle</ui>
+  <ui id="Up">Up</ui>
+  <ui id="WindowHelp"> window size</ui>
+  <ui id="WindowSize">Window size</ui>
+  <message id="STRING101">Replay Awarded</message>
+  <message id="STRING102">Ball Locked</message>
+  <message id="STRING103">Center Post
+%ld</message>
+  <message id="STRING104">Bonus Awarded
+%ld</message>
+  <message id="STRING105">Bonus Activated</message>
+  <message id="STRING106">Weapons Upgraded</message>
+  <message id="STRING107">Engine Upgraded</message>
+  <message id="STRING108">Bonus up 1 Million</message>
+  <message id="STRING109">Extra Ball Available
+%ld</message>
+  <message id="STRING110">Extra Ball</message>
+  <message id="STRING111">Reflex Shot Award
+%ld</message>
+  <message id="STRING112">Final Battle Won</message>
+  <message id="STRING113">Hyperspace Bonus
+%ld</message>
+  <message id="STRING114">Hyperspace Bonus Available</message>
+  <message id="STRING115">Jackpot Awarded
+%ld</message>
+  <message id="STRING116">Jackpot Activated</message>
+  <message id="STRING117">Multiball</message>
+  <message id="STRING118">Ramp Bonus Awarded</message>
+  <message id="STRING119">Light Added</message>
+  <message id="STRING120">Ramp Bonus On</message>
+  <message id="STRING121">Light Reset Off</message>
+  <message id="STRING122">Skill Shot
+%ld</message>
+  <message id="STRING123">Paused
+%sSpace</message>
+  <message id="STRING124">Continue Play</message>
+  <message id="STRING125">Space — new game</message>
+  <message id="STRING126">Careful...</message>
+  <message id="STRING127">Player 1</message>
+  <message id="STRING128">Player 2</message>
+  <message id="STRING129">Player 3</message>
+  <message id="STRING130">Player 4</message>
+  <message id="STRING131">Demo
+Player 1</message>
+  <message id="STRING132">Demo
+Player 2</message>
+  <message id="STRING133">Demo
+Player 3</message>
+  <message id="STRING134">Demo
+Player 4</message>
+  <message id="STRING135">Game Over</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">3D Pinball for Windows - Space Cadet</message>
+  <message id="STRING141">Clear High Scores?</message>
+  <message id="STRING142">Confirm</message>
+  <message id="STRING144">Warning:</message>
+  <message id="STRING145">Ship Re-Fueled</message>
+  <message id="STRING146">Gravity Well</message>
+  <message id="STRING147">Time Warp Forward</message>
+  <message id="STRING148">Time Warp Backward</message>
+  <message id="STRING149">Maelstrom!</message>
+  <message id="STRING150">Wormhole</message>
+  <message id="STRING151">Awaiting Deployment</message>
+  <message id="STRING152">Flags Upgraded</message>
+  <message id="STRING153">Bonus Hold</message>
+  <message id="STRING154">Level One Commendation</message>
+  <message id="STRING155">Level Two Commendation</message>
+  <message id="STRING156">Level Three Commendation</message>
+  <message id="STRING157">Field Multiplier 2x</message>
+  <message id="STRING158">Field Multiplier 3x</message>
+  <message id="STRING159">Field Multiplier 5x</message>
+  <message id="STRING160">Field Multiplier 10x</message>
+  <message id="STRING161">Target Practice</message>
+  <message id="STRING162">Launch Training</message>
+  <message id="STRING163">Re-Entry Training</message>
+  <message id="STRING164">Science</message>
+  <message id="STRING165">Stray Comet</message>
+  <message id="STRING166">Black Hole</message>
+  <message id="STRING167">Space Radiation</message>
+  <message id="STRING168">Bug Hunt</message>
+  <message id="STRING169">Alien Menace</message>
+  <message id="STRING170">Rescue</message>
+  <message id="STRING171">Satellite Retrieval</message>
+  <message id="STRING172">Recon</message>
+  <message id="STRING173">Doomsday Machine</message>
+  <message id="STRING174">Cosmic Plague</message>
+  <message id="STRING175">Secret</message>
+  <message id="STRING176">Time Warp</message>
+  <message id="STRING177">Maelstrom</message>
+  <message id="STRING178">Mission Accepted
+%ld</message>
+  <message id="STRING179">Mission Completed
+%ld</message>
+  <message id="STRING180">%s Mission Selected</message>
+  <message id="STRING181">Black Hole
+%ld</message>
+  <message id="STRING182">Gravity Normalized
+%ld</message>
+  <message id="STRING183">Gravity Well
+%ld</message>
+  <message id="STRING184">Promotion to %s</message>
+  <message id="STRING185">Cadet</message>
+  <message id="STRING186">Ensign</message>
+  <message id="STRING187">Lieutenant</message>
+  <message id="STRING188">Captain</message>
+  <message id="STRING189">Lt Commander</message>
+  <message id="STRING190">Commander</message>
+  <message id="STRING191">Commodore</message>
+  <message id="STRING192">Admiral</message>
+  <message id="STRING193">Fleet Admiral</message>
+  <message id="STRING194">Wormhole Opened</message>
+  <message id="STRING195">Crash Bonus
+%ld</message>
+  <message id="STRING196">Replay Ball</message>
+  <message id="STRING197">Re-Deploy</message>
+  <message id="STRING198">Player 1 Shoot Again</message>
+  <message id="STRING199">Player 2 Shoot Again</message>
+  <message id="STRING200">Player 3 Shoot Again</message>
+  <message id="STRING201">Player 4 Shoot Again</message>
+  <message id="STRING204">About 3D Pinball</message>
+  <message id="STRING205">Hit Mission Targets To Select Mission</message>
+  <message id="STRING206">Re-Fuel Ship</message>
+  <message id="STRING207">Launch Ramp To Accept %s Mission</message>
+  <message id="STRING208">Attack Bumpers Hits
+Left: %d</message>
+  <message id="STRING209">Target Training Passed</message>
+  <message id="STRING210">Mission Aborted</message>
+  <message id="STRING211">Launches Left: %d</message>
+  <message id="STRING212">Launch Training Passed</message>
+  <message id="STRING213">Re-Entries Left: %d</message>
+  <message id="STRING214">Re-Entry Training Passed</message>
+  <message id="STRING215">Drop Targets
+Left: %d</message>
+  <message id="STRING216">Science Mission Completed</message>
+  <message id="STRING217">Warning -- Low Fuel</message>
+  <message id="STRING218">Fill Right Hazard Banks</message>
+  <message id="STRING219">Hyperspace Launch</message>
+  <message id="STRING220">Comet Destroyed</message>
+  <message id="STRING221">Enter Wormhole</message>
+  <message id="STRING222">Radiation Eliminated</message>
+  <message id="STRING223">Upgrade Launch Bumpers</message>
+  <message id="STRING224">Enter Black Hole</message>
+  <message id="STRING225">Black Hole Eliminated</message>
+  <message id="STRING226">Targets
+Left: %d</message>
+  <message id="STRING227">Xenomorphs Destroyed</message>
+  <message id="STRING228">Upgrade Flags</message>
+  <message id="STRING229">Hyperspace Launch</message>
+  <message id="STRING230">Survivors Rescued</message>
+  <message id="STRING231">Aliens Repelled</message>
+  <message id="STRING232">Hit Fuel Targets</message>
+  <message id="STRING233">Remote Attack Bumper Hits
+Left: %d</message>
+  <message id="STRING234">Satellite Repaired</message>
+  <message id="STRING235">Lane Passes
+Left: %d</message>
+  <message id="STRING236">Shoot Ball Up Fuel Chute</message>
+  <message id="STRING237">Survey Complete</message>
+  <message id="STRING238">Out Lane Passes
+Left: %d</message>
+  <message id="STRING239">Doomsday Machine Destroyed</message>
+  <message id="STRING240">Roll Flags: %d</message>
+  <message id="STRING241">Hit Space Warp Rollover</message>
+  <message id="STRING242">Plague Eliminated</message>
+  <message id="STRING243">Hit Yellow Wormhole</message>
+  <message id="STRING244">Hit Red Wormhole</message>
+  <message id="STRING245">Hit Green Wormhole</message>
+  <message id="STRING246">Plans Recovered</message>
+  <message id="STRING247">Rebound Hits
+Left: %d</message>
+  <message id="STRING248">Hit Hyperspace Chute or Launch Ramp</message>
+  <message id="STRING249">Drop Target Hits
+Left: %d</message>
+  <message id="STRING250">Spot Target Hits
+Left: %d</message>
+  <message id="STRING251">Lanes Passes
+Left: %d</message>
+  <message id="STRING252">Shoot Ball Up Fuel Chute</message>
+  <message id="STRING253">Hit Launch Ramp</message>
+  <message id="STRING254">Hit Flags</message>
+  <message id="STRING255">Hit Worm Hole</message>
+  <message id="STRING256">Hyperspace Chute to end Maelstrom</message>
+  <message id="TextBoxUseBitmapFont">1 UseBitmapFont</message>
+  <message id="STRING270">Error:</message>
+  <message id="STRING271">Unable to find other tables.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Promotion to %s</message>
+  <message id="STRING274">Demotion to %s</message>
+  <message id="STRING275">Upgrade Attack Bumpers</message>
+  <message id="STRING276">Fill Left Hazard Banks</message>
+  <message id="STRING277">HIGH SCORE</message>
+  <message id="STRING279">Not enough memory to run 3D Pinball.</message>
+  <message id="STRING280">Player 1's Score
+%ld</message>
+  <message id="STRING281">Player 2's Score
+%ld</message>
+  <message id="STRING282">Player 3's Score
+%ld</message>
+  <message id="STRING283">Player 4's Score
+%ld</message>
+  <message id="STRING284">High Score 1
+%ld</message>
+  <message id="STRING285">High Score 2
+%ld</message>
+  <message id="STRING286">High Score 3
+%ld</message>
+  <message id="STRING287">High Score 4
+%ld</message>
+  <message id="STRING288">High Score 5
+%ld</message>
+  <message id="ControlJackpotDoubled">Jackpot Doubled</message>
+  <message id="TextBoxColor">255 255 255   (R G B default font color)</message>
+  <message id="HIGHSCORES_Caption">High Scores</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Cancel</message>
+  <message id="HIGHSCORES_Clear">Clear</message>
+  <message id="HIGHSCORES_Name">Name</message>
+  <message id="HIGHSCORES_Score">Score</message>
+  <message id="HIGHSCORES_Rank">Rank</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: Player Controls</message>
+  <message id="KEYMAPPER_FlipperL">Left Flipper</message>
+  <message id="KEYMAPPER_FlipperR">Right Flipper</message>
+  <message id="KEYMAPPER_Plunger">Plunger</message>
+  <message id="KEYMAPPER_BumpLeft">Left Table Bump</message>
+  <message id="KEYMAPPER_BumpRight">Right Table Bump</message>
+  <message id="KEYMAPPER_BumpBottom">Bottom Table Bump</message>
+  <message id="KEYMAPPER_Default">Default</message>
+  <message id="KEYMAPPER_Help1">To change game controls, choose the control options you want, click the Arrow buttons to change specific keys, and then choose OK.</message>
+  <message id="KEYMAPPER_Help2">To restore 3D Pinball to its original settings, choose Default, and then choose OK. To use the Arrow keys on the numeric keypad, make sure NUMLOCK is off.</message>
+  <message id="KEYMAPPER_Groupbox1">Control Options</message>
+  <message id="KEYMAPPER_Groupbox2">Instructions</message>
+  <message id="Menu1_New_Game">New Game</message>
+  <message id="Menu1_About_Pinball">About Pinball</message>
+  <message id="Menu1_High_Scores">High Scores...</message>
+  <message id="Menu1_Exit">Exit</message>
+  <message id="Menu1_Sounds">Sounds</message>
+  <message id="Menu1_Music">Music</message>
+  <message id="Menu1_Help_Topics">Help Topics</message>
+  <message id="Menu1_Launch_Ball">Launch Ball</message>
+  <message id="Menu1_Pause_Resume_Game">Pause/Resume Game</message>
+  <message id="Menu1_Full_Screen">Full Screen</message>
+  <message id="Menu1_Demo">Demo</message>
+  <message id="Menu1_Select_Table">Select Table</message>
+  <message id="Menu1_Player_Controls">Player Controls...</message>
+  <message id="Menu1_1Player">1 Player</message>
+  <message id="Menu1_2Players">2 Players</message>
+  <message id="Menu1_3Players">3 Players</message>
+  <message id="Menu1_4Players">4 Players</message>
+  <message id="Menu1_WindowUniformScale">Uniform Scaling</message>
+  <message id="Menu1_Game">Game</message>
+  <message id="Menu1_Options">Options</message>
+  <message id="Menu1_Select_Players">Select Players</message>
+  <message id="Menu1_Table_Resolution">Table Resolution</message>
+  <message id="Menu1_Help">Help</message>
+  <message id="Menu1_UseMaxResolution_640x480">Use Maximum Resolution (640 x 480)</message>
+  <message id="Menu1_UseMaxResolution_800x600">Use Maximum Resolution (800 x 600)</message>
+  <message id="Menu1_UseMaxResolution_1024x768">Use Maximum Resolution (1024 x 768)</message>
+  <message id="Menu1_ToggleShowMenu">Show Menu</message>
+</language>

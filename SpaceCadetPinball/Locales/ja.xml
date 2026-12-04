@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="ja">
+  <ui id="Action">操作</ui>
+  <ui id="Back">戻る</ui>
+  <ui id="Circle">丸</ui>
+  <ui id="Classic">クラシック</ui>
+  <ui id="ClearBoard">記録を消去</ui>
+  <ui id="ClearClassic">クラシックの記録5件を消去しますか？</ui>
+  <ui id="ClearMeditative">リラックスの記録5件を消去しますか？</ui>
+  <ui id="ClearQuestion">記録を消去しますか？</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">対応画面でHDRを使用</ui>
+  <ui id="Configure">操作を変更</ui>
+  <ui id="ConfirmQuit">ゲームを終了</ui>
+  <ui id="Controls">操作設定</ui>
+  <ui id="Cross">バツ</ui>
+  <ui id="CycleSize">サイズ切替</ui>
+  <ui id="Dpad">方向キー</ui>
+  <ui id="EraseScores">記録を消去</ui>
+  <ui id="FairHelp">繰り返し使えるキックバック、満タンの燃料、フリッパー先端での救済付き。</ui>
+  <ui id="FirstScore">ゲームを最後まで遊んで最初の記録を残しましょう。</ui>
+  <ui id="Fullscreen">全画面</ui>
+  <ui id="FullscreenHelp"> · 全画面     </ui>
+  <ui id="GameMenu">ゲームメニュー</ui>
+  <ui id="Gamepad">パッド</ui>
+  <ui id="Go">スタート！</ui>
+  <ui id="HDGraphics">HDグラフィックと照明</ui>
+  <ui id="Help">ヘルプ</ui>
+  <ui id="High">3 · 高</ui>
+  <ui id="HintBoth">M/S 音楽/効果音</ui>
+  <ui id="HintDisplay">F4/F7 画面</ui>
+  <ui id="HintHelp">F1 ヘルプ</ui>
+  <ui id="HintMenu">Esc メニュー</ui>
+  <ui id="HintMusic">M 音楽</ui>
+  <ui id="HintSound">S 効果音</ui>
+  <ui id="HowToPlay">遊び方</ui>
+  <ui id="Impacts">ボールの衝突音</ui>
+  <ui id="InputPrompt">キーかボタンを押してください。Escでキャンセル。</ui>
+  <ui id="KeyBinding">キー割り当て</ui>
+  <ui id="Keyboard">キー</ui>
+  <ui id="LampWear">ランプの劣化</ui>
+  <ui id="Language">言語</ui>
+  <ui id="Launch">発射</ui>
+  <ui id="LaunchHelp">発射ボタンを押し続けてから離します。フリッパーでボールを打ち返しましょう。</ui>
+  <ui id="LaunchStickHelp">右スティックを下に引いて離すと発射します。</ui>
+  <ui id="Left">左</ui>
+  <ui id="LeftCtrl">左Ctrl</ui>
+  <ui id="LeftFlipper">左フリッパー</ui>
+  <ui id="LeftShift">左Shift</ui>
+  <ui id="Low">1 · 低</ui>
+  <ui id="Meditative">リラックス</ui>
+  <ui id="Medium">2 · 中</ui>
+  <ui id="Middle">中央</ui>
+  <ui id="MissionHelp">ミッションターゲットに当ててから発射ランプを狙います。矢印と表示に従い、得点と昇進を目指しましょう。</ui>
+  <ui id="Missions">ミッション</ui>
+  <ui id="ModeChange">モードを変えると新しいゲームを開始します。</ui>
+  <ui id="Mouse">マウス</ui>
+  <ui id="MovedFrom">  (変更元 «</ui>
+  <ui id="Music">音楽</ui>
+  <ui id="NewGame">スペースで新規ゲーム</ui>
+  <ui id="NewScore">ハイスコア更新</ui>
+  <ui id="NextWindowSize">次のサイズ</ui>
+  <ui id="Nudge">台を揺らす</ui>
+  <ui id="NudgeHelp">左、右、上に弾きます。次の操作前に中央に戻してください。</ui>
+  <ui id="NudgeStickHelp">左スティックを弾くと台を揺らせます。</ui>
+  <ui id="OriginalMIDI">オリジナルMIDI</ui>
+  <ui id="OutputHDR">出力: HDR · scRGB</ui>
+  <ui id="OutputSDR">出力: SDR</ui>
+  <ui id="PadCircle">B / 丸</ui>
+  <ui id="PadCross">A / バツ</ui>
+  <ui id="PadSquare">X / 四角</ui>
+  <ui id="PadTriangle">Y / 三角</ui>
+  <ui id="PauseHelp"> · 一時停止, スペース · 再開.
+</ui>
+  <ui id="PauseMessage">一時停止
+%sスペース</ui>
+  <ui id="Pilot">パイロット名</ui>
+  <ui id="Play">プレイ</ui>
+  <ui id="PullStrength">下に引いて離します。引いた距離で強さが決まります。</ui>
+  <ui id="Quit">終了</ui>
+  <ui id="QuitGame">ゲームを終了</ui>
+  <ui id="QuitQuestion">プレイ中のゲームを終了しますか？</ui>
+  <ui id="Rank">順位</ui>
+  <ui id="ReservedF1">F1はヘルプ用です。他のキーを押してください。</ui>
+  <ui id="ReservedStart">Start / Optionsはメニュー用です。他のボタンを押してください。</ui>
+  <ui id="ResetKeys">初期設定に戻す</ui>
+  <ui id="Resume">再開</ui>
+  <ui id="ResumeCountdown">再開時のカウントダウン</ui>
+  <ui id="Reverb">台の残響</ui>
+  <ui id="Right">右</ui>
+  <ui id="RightCtrl">右Ctrl</ui>
+  <ui id="RightFlipper">右フリッパー</ui>
+  <ui id="RightShift">右Shift</ui>
+  <ui id="Saturation">盤面の彩度</ui>
+  <ui id="SaveName">名前を保存</ui>
+  <ui id="Scores">ハイスコア</ui>
+  <ui id="SelectAction">操作を選び、キー、マウスボタン、パッドのボタンのいずれかを押してください。</ui>
+  <ui id="Settings">設定</ui>
+  <ui id="SmoothEdges">輪郭を滑らかにする</ui>
+  <ui id="SoundBank">音源バンク</ui>
+  <ui id="Space">スペース</ui>
+  <ui id="Square">四角</ui>
+  <ui id="Stereo">位置に応じたステレオ音響</ui>
+  <ui id="StickLaunch">右スティックで発射</ui>
+  <ui id="StickNudge">左スティックで台を揺らす</ui>
+  <ui id="SwitchTab">タブ切替</ui>
+  <ui id="TableSounds">台の効果音</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · クラシック</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · リラックス</ui>
+  <ui id="Triangle">三角</ui>
+  <ui id="Up">上</ui>
+  <ui id="WindowHelp"> · ウィンドウサイズ</ui>
+  <ui id="WindowSize">ウィンドウサイズ</ui>
+  <message id="STRING101">リプレイ獲得!</message>
+  <message id="STRING102">ボールがロックされた!</message>
+  <message id="STRING103">センター ポスト
+%ld</message>
+  <message id="STRING104">ボーナス
+%ld</message>
+  <message id="STRING105">ボーナス スタート!</message>
+  <message id="STRING106">武器をアップグレード!</message>
+  <message id="STRING107">エンジンをアップ
+グレード!</message>
+  <message id="STRING108">ボーナス アップ 1,000,000</message>
+  <message id="STRING109">エキストラ ボール
+ライト点灯 %ld</message>
+  <message id="STRING110">エクストラ ボール</message>
+  <message id="STRING111">リフレックス ショット %ld</message>
+  <message id="STRING112">最終バトル勝利!</message>
+  <message id="STRING113">ハイパースペース
+ボーナス %ld</message>
+  <message id="STRING114">ハイパースペース ボーナス</message>
+  <message id="STRING115">ジャックポット獲得!
+%ld</message>
+  <message id="STRING116">ジャック
+ポット スタート!</message>
+  <message id="STRING117">マルチボール</message>
+  <message id="STRING118">ランプ ボーナス獲得!</message>
+  <message id="STRING119">ライト追加</message>
+  <message id="STRING120">ランプ ボーナス オン</message>
+  <message id="STRING121">ライト リセット オフ</message>
+  <message id="STRING122">スキル ショット!
+%ld</message>
+  <message id="STRING123">一時停止
+%sスペース</message>
+  <message id="STRING124">プレー続行</message>
+  <message id="STRING125">スペースで新規ゲーム</message>
+  <message id="STRING126">注意...</message>
+  <message id="STRING127">プレーヤー 1</message>
+  <message id="STRING128">プレーヤー 2</message>
+  <message id="STRING129">プレーヤー 3</message>
+  <message id="STRING130">プレーヤー 4</message>
+  <message id="STRING131">デモ
+プレーヤー 1</message>
+  <message id="STRING132">デモ
+プレーヤー 2</message>
+  <message id="STRING133">デモ
+プレーヤー 3</message>
+  <message id="STRING134">デモ
+プレーヤー 4</message>
+  <message id="STRING135">ゲーム オーバー</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">Windows 3D ピンボール - Space Cadet</message>
+  <message id="STRING141">ハイスコアをクリアしますか?</message>
+  <message id="STRING142">確認</message>
+  <message id="STRING144">警告:</message>
+  <message id="STRING145">燃料補給完了!</message>
+  <message id="STRING146">グラビティ ウェル</message>
+  <message id="STRING147">未来へタイム ワープ!</message>
+  <message id="STRING148">過去へタイム ワープ!</message>
+  <message id="STRING149">メールストローム!</message>
+  <message id="STRING150">ワームホール!</message>
+  <message id="STRING151">発射準備 OK!</message>
+  <message id="STRING152">フラグをアップグレード!</message>
+  <message id="STRING153">ボーナス</message>
+  <message id="STRING154">レベル 1 叙勲</message>
+  <message id="STRING155">レベル 2 叙勲</message>
+  <message id="STRING156">レベル 3 叙勲</message>
+  <message id="STRING157">フィールド マルチプライヤ 2x</message>
+  <message id="STRING158">フィールド マルチプライヤ 3x</message>
+  <message id="STRING159">フィールド マルチプライヤ 5x</message>
+  <message id="STRING160">フィールド マルチプライヤ 10x</message>
+  <message id="STRING161">ターゲット訓練</message>
+  <message id="STRING162">発射訓練</message>
+  <message id="STRING163">再突入訓練</message>
+  <message id="STRING164">サイエンス</message>
+  <message id="STRING165">遊星</message>
+  <message id="STRING166">ブラック ホール!</message>
+  <message id="STRING167">宇宙放射線</message>
+  <message id="STRING168">バグ ハント</message>
+  <message id="STRING169">エイリアン襲来!</message>
+  <message id="STRING170">レスキュー</message>
+  <message id="STRING171">サテライト リトリーバル</message>
+  <message id="STRING172">偵察</message>
+  <message id="STRING173">ドゥームズデイ マシン</message>
+  <message id="STRING174">宇宙疫病</message>
+  <message id="STRING175">シークレット</message>
+  <message id="STRING176">タイム ワープ!</message>
+  <message id="STRING177">メールストローム</message>
+  <message id="STRING178">ミッション確定!
+%ld</message>
+  <message id="STRING179">ミッション完了!
+%ld</message>
+  <message id="STRING180">%s ミッション選択</message>
+  <message id="STRING181">ブラック ホール!
+%ld</message>
+  <message id="STRING182">グラビティ正常化
+%ld</message>
+  <message id="STRING183">グラビティ ウェル
+%ld</message>
+  <message id="STRING184">%s に昇格</message>
+  <message id="STRING185">士官候補生</message>
+  <message id="STRING186">少尉</message>
+  <message id="STRING187">中尉</message>
+  <message id="STRING188">大尉</message>
+  <message id="STRING189">少佐</message>
+  <message id="STRING190">中佐</message>
+  <message id="STRING191">准将</message>
+  <message id="STRING192">大将</message>
+  <message id="STRING193">元帥</message>
+  <message id="STRING194">ワームホールが開いた!</message>
+  <message id="STRING195">クラッシュ ボーナス
+%ld</message>
+  <message id="STRING196">リプレイ ボール</message>
+  <message id="STRING197">再発射</message>
+  <message id="STRING198">プレーヤー 1 再度発射してください</message>
+  <message id="STRING199">プレーヤー 2 再度発射してください</message>
+  <message id="STRING200">プレーヤー 3 再度発射してください</message>
+  <message id="STRING201">プレーヤー 4 再度発射してください</message>
+  <message id="STRING204">バージョン情報</message>
+  <message id="STRING205">ミッション ターゲットを狙ってミッションを選択せよ!</message>
+  <message id="STRING206">燃料を補給せよ!</message>
+  <message id="STRING207">発射ランプを狙って %s ミッションを確定せよ!</message>
+  <message id="STRING208">アタック バンパー
+ヒット
+残り: %d</message>
+  <message id="STRING209">ターゲット訓練修了!</message>
+  <message id="STRING210">ミッション中止</message>
+  <message id="STRING211">発射ランプ
+残り: %d</message>
+  <message id="STRING212">発射訓練修了!</message>
+  <message id="STRING213">再突入
+残り: %d</message>
+  <message id="STRING214">再突入訓練修了!</message>
+  <message id="STRING215">ドロップ ターゲット
+残り: %d</message>
+  <message id="STRING216">サイエンス ミッション完了!</message>
+  <message id="STRING217">警告 -- 燃料が残りわずか!</message>
+  <message id="STRING218">右ハザード バンクを点灯させよ!</message>
+  <message id="STRING219">ハイパースペースを狙え!</message>
+  <message id="STRING220">遊星を粉砕!</message>
+  <message id="STRING221">ワームホールへ突入!</message>
+  <message id="STRING222">放射線消滅!</message>
+  <message id="STRING223">エンジンをアップ
+グレードせよ!</message>
+  <message id="STRING224">ブラック ホールへ突入!</message>
+  <message id="STRING225">ブラック ホール消滅!</message>
+  <message id="STRING226">ターゲット
+残り: %d</message>
+  <message id="STRING227">Xenomorphs を全滅!</message>
+  <message id="STRING228">フラグをアップグレードせよ!</message>
+  <message id="STRING229">ハイパースペースを狙え!</message>
+  <message id="STRING230">生存者を救出!</message>
+  <message id="STRING231">エイリアンを撃退!</message>
+  <message id="STRING232">燃料ターゲットを狙え!</message>
+  <message id="STRING233">リモート アタック バンパー ヒット
+残り: %d</message>
+  <message id="STRING234">サテライトを修復!</message>
+  <message id="STRING235">レーン通過
+残り: %d</message>
+  <message id="STRING236">燃料シュートを狙え!</message>
+  <message id="STRING237">調査完了!</message>
+  <message id="STRING238">アウト レーン通過
+残り: %d</message>
+  <message id="STRING239">ドゥームズデイ マシンを破壊!</message>
+  <message id="STRING240">ロール フラグ数: %d</message>
+  <message id="STRING241">スペース ワープ ロールオーバーを狙え!</message>
+  <message id="STRING242">疫病は撲滅!</message>
+  <message id="STRING243">イエロー ワームホールを狙え!</message>
+  <message id="STRING244">レッド ワームホールを狙て!</message>
+  <message id="STRING245">グリーン ワームホールを狙て!</message>
+  <message id="STRING246">計画書奪回!</message>
+  <message id="STRING247">リバウンド ヒット
+残り: %d</message>
+  <message id="STRING248">ハイパースペース シュートか発射ランプを狙え!</message>
+  <message id="STRING249">ドロップ ターゲット ヒット
+残り: %d</message>
+  <message id="STRING250">スポット ターゲット ヒット
+残り: %d</message>
+  <message id="STRING251">レーン通過
+残り: %d</message>
+  <message id="STRING252">燃料シュートを狙え!</message>
+  <message id="STRING253">発射ランプを狙え!</message>
+  <message id="STRING254">フラグを狙え!</message>
+  <message id="STRING255">ワームホールを狙え!</message>
+  <message id="STRING256">メールストロームを消滅させるにはハイパー スペース シュートを狙え!</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">エラー:</message>
+  <message id="STRING271">ほかのテーブルが見つかりません。</message>
+  <message id="STRING272">3D ピンボール
+Space Cadet</message>
+  <message id="STRING273">%s に昇格</message>
+  <message id="STRING274">%s に降格</message>
+  <message id="STRING275">武器をアップグレードせよ!</message>
+  <message id="STRING276">左ハザード バンクを点灯させよ!</message>
+  <message id="STRING277">ハイスコア</message>
+  <message id="STRING279">メモリ不足のため 3D ピンボールを起動できません</message>
+  <message id="STRING280">プレーヤー 1 のスコア
+%ld</message>
+  <message id="STRING281">プレーヤー 2 のスコア
+%ld</message>
+  <message id="STRING282">プレーヤー 3 のスコア
+%ld</message>
+  <message id="STRING283">プレーヤー 4 のスコア
+%ld</message>
+  <message id="STRING284">ハイスコア 1
+%ld</message>
+  <message id="STRING285">ハイスコア 2
+%ld</message>
+  <message id="STRING286">ハイスコア 3
+%ld</message>
+  <message id="STRING287">ハイスコア 4
+%ld</message>
+  <message id="STRING288">ハイスコア 5
+%ld</message>
+  <message id="TextBoxColor">148 204 244   (R G B 既定フォント カラー)</message>
+  <message id="HIGHSCORES_Caption">ハイスコア</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">キャンセル</message>
+  <message id="HIGHSCORES_Clear">クリア</message>
+  <message id="HIGHSCORES_Name">名前</message>
+  <message id="HIGHSCORES_Score">スコア</message>
+  <message id="HIGHSCORES_Rank">順位</message>
+  <message id="KEYMAPPER_Caption">3D ピンボール: コントロールの設定</message>
+  <message id="KEYMAPPER_FlipperL">左フリッパー</message>
+  <message id="KEYMAPPER_FlipperR">右フリッパー</message>
+  <message id="KEYMAPPER_Plunger">プランジャー</message>
+  <message id="KEYMAPPER_BumpLeft">左テーブル バンプ</message>
+  <message id="KEYMAPPER_BumpRight">右テーブル バンプ</message>
+  <message id="KEYMAPPER_BumpBottom">ボトムテーブル バンプ</message>
+  <message id="KEYMAPPER_Default">既定</message>
+  <message id="KEYMAPPER_Help1">ゲームのコントロールを変更するには、変更したいコントロール オプションを選び、リスト ボックスの矢印ボタンをクリックして希望のキーに変えて、[OK] をクリックしてください。</message>
+  <message id="KEYMAPPER_Help2">3D ピンボールを元の設定に戻すには、[既定]、[OK] の順にクリックしてください。テンキー上の方向キーを使う場合は、NumLock キーがオフになっていることを確かめてください。</message>
+  <message id="KEYMAPPER_Groupbox1">コントロール オプション</message>
+  <message id="KEYMAPPER_Groupbox2">説明</message>
+  <message id="Menu1_New_Game">スタート</message>
+  <message id="Menu1_About_Pinball">バージョン情報</message>
+  <message id="Menu1_High_Scores">ハイスコア...</message>
+  <message id="Menu1_Exit">3D ピンボールの終了</message>
+  <message id="Menu1_Sounds">サウンド</message>
+  <message id="Menu1_Music">音楽</message>
+  <message id="Menu1_Help_Topics">トピックの検索</message>
+  <message id="Menu1_Launch_Ball">ボール発射</message>
+  <message id="Menu1_Pause_Resume_Game">一時停止/ゲーム再開</message>
+  <message id="Menu1_Full_Screen">全画面表示</message>
+  <message id="Menu1_Demo">デモンストレーション</message>
+  <message id="Menu1_Select_Table">テーブルの選択</message>
+  <message id="Menu1_Player_Controls">コントロールの設定...</message>
+  <message id="Menu1_1Player">1 人</message>
+  <message id="Menu1_2Players">2 人</message>
+  <message id="Menu1_3Players">3 人</message>
+  <message id="Menu1_4Players">4 人</message>
+  <message id="Menu1_Game">ゲーム</message>
+  <message id="Menu1_Options">オプション</message>
+  <message id="Menu1_Select_Players">プレーヤーの選択</message>
+  <message id="Menu1_Help">ヘルプ</message>
+  <message id="ControlJackpotDoubled">ジャックポットが2倍</message>
+</language>

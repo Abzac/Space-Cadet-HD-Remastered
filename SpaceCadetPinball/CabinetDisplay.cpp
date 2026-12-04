@@ -348,9 +348,14 @@ namespace
                         else if (soft > start) { end = soft; insertHyphen = true; }
                         else if (word.size()-end == 1 && end-start >= 3) --end;
                     }
-                    if (cabinetLocale::denseMatrix() && end>start+1 && end<word.size() &&
-                        std::u32string(U"，。！？、：；）》」』").find(word[end].code)!=std::u32string::npos)
-                        --end;
+                    if (cabinetLocale::denseMatrix() && end<word.size())
+                    {
+                        static const std::u32string closing=U"，。！？、：；）》」』】〉）”";
+                        static const std::u32string opening=U"（《「『【〈“";
+                        while (end>start+1 && (closing.find(word[end].code)!=std::u32string::npos ||
+                                               opening.find(word[end-1].code)!=std::u32string::npos))
+                            --end;
+                    }
                     for (; start < end; ++start)
                     {
                         lines.back().push_back({&word[start], cursor});
@@ -605,6 +610,34 @@ void CabinetDisplay::DrawNumber(const std::string& digits, float right, float ce
 CabinetDisplay::~CabinetDisplay()
 {
     if (texture) SDL_DestroyTexture(texture);
+}
+
+bool CabinetDisplay::CheckMessageLayout(const char* text,int nativeWidth,int nativeHeight)
+{
+    const bool international=cabinetLocale::international();
+    const bool russian=translations::GetCurrentLanguage()->Language==Lang::Russian;
+    const int width=international ? nativeWidth*3/4 : nativeWidth;
+    const int height=international ? nativeHeight*3/4 : nativeHeight;
+    const int leading=international ? 16 : 22;
+    const int rows=std::max(1,height/leading);
+    MatrixLetter hyphen;
+    const auto paragraphs=readWords(text,russian,hyphen);
+    const auto lines=wrap(paragraphs,width-4,russian,hyphen);
+    std::vector<const MatrixLetter*> expected, displayed;
+    for (const auto& paragraph : paragraphs)
+        for (const auto& word : paragraph)
+            for (const auto& ch : word) expected.push_back(&ch);
+    for (size_t i=0;i<lines.size();++i)
+        for (const auto& at : lines[i])
+        {
+            if (at.letter!=&hyphen) displayed.push_back(at.letter);
+            for (const auto& point : at.letter->sites)
+            {
+                const int x=2+at.x+point.x, y=1+(int(i)%rows)*leading+point.y;
+                if (x<0 || y<0 || x>=width || y>=height) return false;
+            }
+        }
+    return !expected.empty() && displayed==expected;
 }
 
 void CabinetDisplay::BeginMessage(int ticks)

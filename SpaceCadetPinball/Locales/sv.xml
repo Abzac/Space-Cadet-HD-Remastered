@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="sv">
+  <ui id="Action">Åtgärd</ui>
+  <ui id="Back">Tillbaka</ui>
+  <ui id="Circle">Cirkel</ui>
+  <ui id="Classic">Klassiskt</ui>
+  <ui id="ClearBoard">Rensa listan</ui>
+  <ui id="ClearClassic">Radera de fem klassiska rekorden?</ui>
+  <ui id="ClearMeditative">Radera de fem meditativa rekorden?</ui>
+  <ui id="ClearQuestion">Rensa listan?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR på kompatibla skärmar</ui>
+  <ui id="Configure">Anpassa kontroller</ui>
+  <ui id="ConfirmQuit">Avsluta spelet</ui>
+  <ui id="Controls">Kontroller</ui>
+  <ui id="Cross">Kryss</ui>
+  <ui id="CycleSize">Byt fönsterstorlek</ui>
+  <ui id="Dpad">Styrkors</ui>
+  <ui id="EraseScores">Radera rekord</ui>
+  <ui id="FairHelp">Sidoräddningar som laddas om, full tank och en sista chans längst ut på flippern.</ui>
+  <ui id="FirstScore">Spela klart en omgång för att sätta det första rekordet.</ui>
+  <ui id="Fullscreen">Helskärm</ui>
+  <ui id="FullscreenHelp"> · Helskärm     </ui>
+  <ui id="GameMenu">Spelmeny</ui>
+  <ui id="Gamepad">Handkontroll</ui>
+  <ui id="Go">KÖR!</ui>
+  <ui id="HDGraphics">HD-grafik och ljus</ui>
+  <ui id="Help">Hjälp</ui>
+  <ui id="High">3 · Hög</ui>
+  <ui id="HintBoth">M/S Musik/Ljud</ui>
+  <ui id="HintDisplay">F4/F7 Skärm</ui>
+  <ui id="HintHelp">F1 Hjälp</ui>
+  <ui id="HintMenu">Esc Meny</ui>
+  <ui id="HintMusic">M Musik</ui>
+  <ui id="HintSound">S Ljud</ui>
+  <ui id="HowToPlay">Så spelar du</ui>
+  <ui id="Impacts">Kulträffar</ui>
+  <ui id="InputPrompt">Tryck på en tangent eller knapp. Esc avbryter.</ui>
+  <ui id="KeyBinding">Tangentbindning</ui>
+  <ui id="Keyboard">Tangentbord</ui>
+  <ui id="LampWear">Lampslitage</ui>
+  <ui id="Language">Språk</ui>
+  <ui id="Launch">Skjut kulan</ui>
+  <ui id="LaunchHelp">Håll nere avfyrningsknappen och släpp. Håll kulan i spel med flipprarna.</ui>
+  <ui id="LaunchStickHelp">Dra höger spak nedåt och släpp för att skjuta.</ui>
+  <ui id="Left">Vänster</ui>
+  <ui id="LeftCtrl">Vänster Ctrl</ui>
+  <ui id="LeftFlipper">Vänster flipper</ui>
+  <ui id="LeftShift">Vänster Skift</ui>
+  <ui id="Low">1 · Låg</ui>
+  <ui id="Meditative">Meditativt</ui>
+  <ui id="Medium">2 · Medel</ui>
+  <ui id="Middle">Mitten</ui>
+  <ui id="MissionHelp">Träffa ett uppdragsmål och skjut sedan uppför startrampen. Följ pilarna och displayen för att få poäng och stiga i grad.</ui>
+  <ui id="Missions">Uppdrag</ui>
+  <ui id="ModeChange">Ett lägesbyte startar en ny omgång.</ui>
+  <ui id="Mouse">Mus</ui>
+  <ui id="MovedFrom">  (flyttad från «</ui>
+  <ui id="Music">Musik</ui>
+  <ui id="NewGame">Mellanslag – nytt spel</ui>
+  <ui id="NewScore">Nytt rekord</ui>
+  <ui id="NextWindowSize">Nästa storlek</ui>
+  <ui id="Nudge">Knuff</ui>
+  <ui id="NudgeHelp">Vicka åt vänster, höger eller uppåt. Återgå till mitten före nästa knuff.</ui>
+  <ui id="NudgeStickHelp">Vicka på vänster spak för att knuffa bordet.</ui>
+  <ui id="OriginalMIDI">Ursprunglig MIDI</ui>
+  <ui id="OutputHDR">Utsignal: HDR · scRGB</ui>
+  <ui id="OutputSDR">Utsignal: SDR</ui>
+  <ui id="PadCircle">B / Cirkel</ui>
+  <ui id="PadCross">A / Kryss</ui>
+  <ui id="PadSquare">X / Fyrkant</ui>
+  <ui id="PadTriangle">Y / Triangel</ui>
+  <ui id="PauseHelp"> · Paus, Mellanslag · Fortsätt.
+</ui>
+  <ui id="PauseMessage">Paus
+%sMellanslag</ui>
+  <ui id="Pilot">Pilotnamn</ui>
+  <ui id="Play">Spela</ui>
+  <ui id="PullStrength">Dra nedåt och släpp. Avståndet bestämmer kraften.</ui>
+  <ui id="Quit">Avsluta</ui>
+  <ui id="QuitGame">Avsluta spelet</ui>
+  <ui id="QuitQuestion">Avsluta den pågående omgången och stäng?</ui>
+  <ui id="Rank">Plats</ui>
+  <ui id="ReservedF1">F1 öppnar hjälpen. Välj en annan tangent.</ui>
+  <ui id="ReservedStart">Start / Options öppnar menyn. Välj en annan knapp.</ui>
+  <ui id="ResetKeys">Återställ kontroller</ui>
+  <ui id="Resume">Fortsätt</ui>
+  <ui id="ResumeCountdown">Nedräkning efter paus</ui>
+  <ui id="Reverb">Efterklang</ui>
+  <ui id="Right">Höger</ui>
+  <ui id="RightCtrl">Höger Ctrl</ui>
+  <ui id="RightFlipper">Höger flipper</ui>
+  <ui id="RightShift">Höger Skift</ui>
+  <ui id="Saturation">Färgmättnad</ui>
+  <ui id="SaveName">Spara namn</ui>
+  <ui id="Scores">Rekord</ui>
+  <ui id="SelectAction">Välj en åtgärd och tryck på en tangent, musknapp eller handkontrollknapp.</ui>
+  <ui id="Settings">Inställningar</ui>
+  <ui id="SmoothEdges">Jämna ut kanter</ui>
+  <ui id="SoundBank">Ljudbank</ui>
+  <ui id="Space">Mellanslag</ui>
+  <ui id="Square">Fyrkant</ui>
+  <ui id="Stereo">Positionsstereo</ui>
+  <ui id="StickLaunch">Avfyrning med höger spak</ui>
+  <ui id="StickNudge">Knuff med vänster spak</ui>
+  <ui id="SwitchTab">Byt flik</ui>
+  <ui id="TableSounds">Bordsljud</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klassiskt</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditativt</ui>
+  <ui id="Triangle">Triangel</ui>
+  <ui id="Up">Upp</ui>
+  <ui id="WindowHelp"> · Fönsterstorlek</ui>
+  <ui id="WindowSize">Fönsterstorlek</ui>
+  <message id="STRING101">Fortsätt spela om kulan rinner</message>
+  <message id="STRING102">Kulan låst</message>
+  <message id="STRING103">Mittstolpe
+%ld</message>
+  <message id="STRING104">Bonus
+%ld</message>
+  <message id="STRING105">Bonus på</message>
+  <message id="STRING106">Vapen uppgraderas</message>
+  <message id="STRING107">Motorn uppgraderas</message>
+  <message id="STRING108">1 miljon högre bonus</message>
+  <message id="STRING109">Möjlighet till extraboll
+%ld</message>
+  <message id="STRING110">Extraboll</message>
+  <message id="STRING111">Bonus för reflexskott
+%ld</message>
+  <message id="STRING112">Slutstriden vunnen</message>
+  <message id="STRING113">Hyperspace-bonus
+%ld</message>
+  <message id="STRING114">Möjlighet till hyperspace-bonus</message>
+  <message id="STRING115">Jackpot
+%ld</message>
+  <message id="STRING116">Jackpot på</message>
+  <message id="STRING117">Multiball</message>
+  <message id="STRING118">Rampbonus</message>
+  <message id="STRING119">Extra lampa</message>
+  <message id="STRING120">Rampbonus på</message>
+  <message id="STRING121">Lampor återställs ej</message>
+  <message id="STRING122">Bonus för skickligt skott
+%ld</message>
+  <message id="STRING123">Paus
+%sMellanslag</message>
+  <message id="STRING124">Fortsätt</message>
+  <message id="STRING125">Mellanslag – nytt spel</message>
+  <message id="STRING126">Försiktigt...</message>
+  <message id="STRING127">Spelare 1</message>
+  <message id="STRING128">Spelare 2</message>
+  <message id="STRING129">Spelare 3</message>
+  <message id="STRING130">Spelare 4</message>
+  <message id="STRING131">Demo
+Spelare 1</message>
+  <message id="STRING132">Demo
+Spelare 2</message>
+  <message id="STRING133">Demo
+Spelare 3</message>
+  <message id="STRING134">Demo
+Spelare 4</message>
+  <message id="STRING135">Spelet är slut</message>
+  <message id="STRING136">Lutning</message>
+  <message id="STRING139">3D Pinball för Windows - Space Cadet</message>
+  <message id="STRING141">Vill du ta bort poängrekorden?</message>
+  <message id="STRING142">Bekräfta</message>
+  <message id="STRING144">Varning:</message>
+  <message id="STRING145">Skeppet har tankats om</message>
+  <message id="STRING146">Gravitationshål</message>
+  <message id="STRING147">Tidsresa till framtiden</message>
+  <message id="STRING148">Tidsresa till forntiden</message>
+  <message id="STRING149">Maelstrom!</message>
+  <message id="STRING150">Maskhål</message>
+  <message id="STRING151">Skjut iväg kulan!</message>
+  <message id="STRING152">Spinners uppgraderas</message>
+  <message id="STRING153">Bonus sparas</message>
+  <message id="STRING154">Befordran till nivå 1</message>
+  <message id="STRING155">Befordran till nivå 2</message>
+  <message id="STRING156">Befordran till nivå 3</message>
+  <message id="STRING157">Poängen dubbleras</message>
+  <message id="STRING158">Poängen multipliceras
+med tre</message>
+  <message id="STRING159">Poängen multipliceras
+med fem</message>
+  <message id="STRING160">Poängen multipliceras
+med tio</message>
+  <message id="STRING161">Bumper-träning</message>
+  <message id="STRING162">Rampträning</message>
+  <message id="STRING163">Höghöjdsträning</message>
+  <message id="STRING164">Vetenskap</message>
+  <message id="STRING165">Kometsvärm</message>
+  <message id="STRING166">Svart hål</message>
+  <message id="STRING167">Rymdstrålning</message>
+  <message id="STRING168">Insekter</message>
+  <message id="STRING169">Pigs in Space</message>
+  <message id="STRING170">Räddningsaktion</message>
+  <message id="STRING171">Hämta satellit</message>
+  <message id="STRING172">Spaningsuppdrag</message>
+  <message id="STRING173">Domedagsmaskin</message>
+  <message id="STRING174">Kosmisk pest</message>
+  <message id="STRING175">Hemlighet</message>
+  <message id="STRING176">Tidsresa</message>
+  <message id="STRING177">Maelstrom</message>
+  <message id="STRING178">Uppdraget accepterat
+%ld</message>
+  <message id="STRING179">Uppdraget genomfört
+%ld</message>
+  <message id="STRING180">Uppdrag %s har valts</message>
+  <message id="STRING181">Svart hål
+%ld</message>
+  <message id="STRING182">Normal gravitation
+%ld</message>
+  <message id="STRING183">Gravitationshål
+%ld</message>
+  <message id="STRING184">Befordran till %s</message>
+  <message id="STRING185">Space Cadet</message>
+  <message id="STRING186">Furir</message>
+  <message id="STRING187">Sergeant</message>
+  <message id="STRING188">Fänrik</message>
+  <message id="STRING189">Löjtnant</message>
+  <message id="STRING190">Kapten</message>
+  <message id="STRING191">Major</message>
+  <message id="STRING192">Överste</message>
+  <message id="STRING193">General</message>
+  <message id="STRING194">Maskhålet är öppet</message>
+  <message id="STRING195">Slutbonus
+%ld</message>
+  <message id="STRING196">Fortsätt spela...</message>
+  <message id="STRING197">Omdistribuera</message>
+  <message id="STRING198">Spelare 1 - extraboll</message>
+  <message id="STRING199">Spelare 2 - extraboll</message>
+  <message id="STRING200">Spelare 3 - extraboll</message>
+  <message id="STRING201">Spelare 4 - extraboll</message>
+  <message id="STRING204">Om 3D Pinball</message>
+  <message id="STRING205">Välj uppdrag genom att träffa uppdragstavlor</message>
+  <message id="STRING206">Tanka om skeppet</message>
+  <message id="STRING207">Acceptera uppdraget %s i rampen</message>
+  <message id="STRING208">Träffa höghöjds-bumpers
+%d träffar kvar</message>
+  <message id="STRING209">Bumper-träning genomförd</message>
+  <message id="STRING210">Uppdraget avbrutet</message>
+  <message id="STRING211">%d rampträffar kvar</message>
+  <message id="STRING212">Rampträning genomförd</message>
+  <message id="STRING213">Träffa höghöjdsgångar
+%d träffar kvar</message>
+  <message id="STRING214">Höghöjdsträning genomförd</message>
+  <message id="STRING215">Träffa multi-, medalj- eller bonustavlor
+%d träffar kvar</message>
+  <message id="STRING216">Forskningsuppdrag genomfört</message>
+  <message id="STRING217">Varning - lite bränsle</message>
+  <message id="STRING218">Träffa returtavlor till höger</message>
+  <message id="STRING219">Skjut upp kulan i hyperspace-hålan</message>
+  <message id="STRING220">Kometen oskadliggjord</message>
+  <message id="STRING221">Skjut in kulan i maskhål</message>
+  <message id="STRING222">Räddade från strålning</message>
+  <message id="STRING223">Uppgradera ramp-bumpers</message>
+  <message id="STRING224">Skjut in kulan i det svarta hålet</message>
+  <message id="STRING225">Räddade från svart hål</message>
+  <message id="STRING226">Träffa tavlor
+%d träffar kvar</message>
+  <message id="STRING227">Fredagstomtarna nedskjutna</message>
+  <message id="STRING228">Uppgradera spinners</message>
+  <message id="STRING229">Skjut upp kulan i hyperspace-hålan</message>
+  <message id="STRING230">Överlevande räddade</message>
+  <message id="STRING231">No more pigs...</message>
+  <message id="STRING232">Träffa bränsletavlor</message>
+  <message id="STRING233">Träffa höghöjds-bumpers
+%d träffar kvar</message>
+  <message id="STRING234">Satelliten reparerad</message>
+  <message id="STRING235">Träffa gångar
+%d träffar kvar</message>
+  <message id="STRING236">Skjut upp kulan i bränsledepån</message>
+  <message id="STRING237">Forskningsuppdraget genomfört</message>
+  <message id="STRING238">Utgångar
+%d kvar</message>
+  <message id="STRING239">Domedagsmaskinen nedskjuten</message>
+  <message id="STRING240">Träffa spinners
+%d varv kvar</message>
+  <message id="STRING241">Träffa rymdsensor</message>
+  <message id="STRING242">Räddade från pesten</message>
+  <message id="STRING243">Skjut in kulan i gult maskhål</message>
+  <message id="STRING244">Skjut in kulan i rött maskhål</message>
+  <message id="STRING245">Skjut in kulan i grönt maskhål</message>
+  <message id="STRING246">Ritningarna räddade</message>
+  <message id="STRING247">Träffa rebounds
+%d träffar kvar</message>
+  <message id="STRING248">Skjut upp kulan i hyperspace-hålan eller i rampen</message>
+  <message id="STRING249">Träffa multi-, medalj-, bonus- eller uppdragstavlor
+%d träffar kvar</message>
+  <message id="STRING250">Träffa returtavlor
+%d träffar kvar</message>
+  <message id="STRING251">Träffa gångar
+%d träffar kvar</message>
+  <message id="STRING252">Skjut upp kulan i bränsledepån</message>
+  <message id="STRING253">Skjut upp kulan i rampen</message>
+  <message id="STRING254">Träffa spinners</message>
+  <message id="STRING255">Skjut in kulan i ett maskhål</message>
+  <message id="STRING256">Avsluta uppdraget Maelstrom genom att skjuta upp kulan i hyperspace-hålan</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Fel:</message>
+  <message id="STRING271">Det går inte att hitta fler spelplaner.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Befordran till %s</message>
+  <message id="STRING274">Degradering till %s</message>
+  <message id="STRING275">Uppgradera höghöjds-bumpers</message>
+  <message id="STRING276">Träffa returtavlor till vänster</message>
+  <message id="STRING277">POÄNGREKORD</message>
+  <message id="STRING279">Det finns inte tillräckligt med minne för att köra 3D Pinball.</message>
+  <message id="STRING280">Spelare 1 - resultat
+%ld</message>
+  <message id="STRING281">Spelare 2 - resultat
+%ld</message>
+  <message id="STRING282">Spelare 3 - resultat
+%ld</message>
+  <message id="STRING283">Spelare 4 - resultat
+%ld</message>
+  <message id="STRING284">Poängrekord 1
+%ld</message>
+  <message id="STRING285">Poängrekord 2
+%ld</message>
+  <message id="STRING286">Poängrekord 3
+%ld</message>
+  <message id="STRING287">Poängrekord 4
+%ld</message>
+  <message id="STRING288">Poängrekord 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B default font color)</message>
+  <message id="HIGHSCORES_Caption">Poängrekord</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Avbryt</message>
+  <message id="HIGHSCORES_Clear">Radera</message>
+  <message id="HIGHSCORES_Name">Namn</message>
+  <message id="HIGHSCORES_Score">Poäng</message>
+  <message id="HIGHSCORES_Rank">Rang</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: Spelkontroller</message>
+  <message id="KEYMAPPER_FlipperL">Vänster flipper</message>
+  <message id="KEYMAPPER_FlipperR">Höger flipper</message>
+  <message id="KEYMAPPER_Plunger">Avfyrning</message>
+  <message id="KEYMAPPER_BumpLeft">Vänsterstöt</message>
+  <message id="KEYMAPPER_BumpRight">Högerstöt</message>
+  <message id="KEYMAPPER_BumpBottom">Uppåtstöt</message>
+  <message id="KEYMAPPER_Default">Standard</message>
+  <message id="KEYMAPPER_Help1">Välj önskat kontrollalternativ och ange sedan tangent genom att klicka på pilknapparna. När du är klar väljer du OK.</message>
+  <message id="KEYMAPPER_Help2">Om du vill återställa de ursprungliga inställningarna för 3D Pinball väljer du Standard och sedan OK. Om du vill använda piltangenterna på det numeriska tangentbordet måste NUMLOCK vara av.</message>
+  <message id="KEYMAPPER_Groupbox1">Alternativ för kontroller</message>
+  <message id="KEYMAPPER_Groupbox2">Instruktioner</message>
+  <message id="Menu1_New_Game">Nytt spel</message>
+  <message id="Menu1_About_Pinball">Om Pinball</message>
+  <message id="Menu1_High_Scores">Poängrekord...</message>
+  <message id="Menu1_Exit">Avsluta</message>
+  <message id="Menu1_Sounds">Ljud</message>
+  <message id="Menu1_Music">Musik</message>
+  <message id="Menu1_Help_Topics">Hjälpavsnitt</message>
+  <message id="Menu1_Launch_Ball">Skjut iväg kulan</message>
+  <message id="Menu1_Pause_Resume_Game">Pausa/fortsätt</message>
+  <message id="Menu1_Full_Screen">Helskärm</message>
+  <message id="Menu1_Demo">Demo</message>
+  <message id="Menu1_Select_Table">Välj flipperspel</message>
+  <message id="Menu1_Player_Controls">Spelkontroller...</message>
+  <message id="Menu1_1Player">1 spelare</message>
+  <message id="Menu1_2Players">2 spelare</message>
+  <message id="Menu1_3Players">3 spelare</message>
+  <message id="Menu1_4Players">4 spelare</message>
+  <message id="Menu1_Game">Spel</message>
+  <message id="Menu1_Options">Alternativ</message>
+  <message id="Menu1_Select_Players">Antal spelare</message>
+  <message id="Menu1_Help">Hjälp</message>
+  <message id="ControlJackpotDoubled">Dubbel jackpott</message>
+</language>

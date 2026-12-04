@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="ko">
+  <ui id="Action">동작</ui>
+  <ui id="Back">뒤로</ui>
+  <ui id="Circle">동그라미</ui>
+  <ui id="Classic">클래식</ui>
+  <ui id="ClearBoard">기록 지우기</ui>
+  <ui id="ClearClassic">클래식 기록 다섯 개를 지울까요?</ui>
+  <ui id="ClearMeditative">명상 모드 기록 다섯 개를 지울까요?</ui>
+  <ui id="ClearQuestion">기록을 지울까요?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">지원 화면에서 HDR 사용</ui>
+  <ui id="Configure">조작 설정</ui>
+  <ui id="ConfirmQuit">게임 종료</ui>
+  <ui id="Controls">조작</ui>
+  <ui id="Cross">가위표</ui>
+  <ui id="CycleSize">창 크기 전환</ui>
+  <ui id="Dpad">방향 패드</ui>
+  <ui id="EraseScores">기록 삭제</ui>
+  <ui id="FairHelp">측면 킥백을 다시 쓰고 연료는 가득 유지되며 플리퍼 끝에서 한 번 더 칠 수 있습니다.</ui>
+  <ui id="FirstScore">한 판을 마치고 첫 기록을 남기세요.</ui>
+  <ui id="Fullscreen">전체 화면</ui>
+  <ui id="FullscreenHelp"> · 전체 화면     </ui>
+  <ui id="GameMenu">게임 메뉴</ui>
+  <ui id="Gamepad">게임패드</ui>
+  <ui id="Go">시작!</ui>
+  <ui id="HDGraphics">HD 그래픽 및 조명</ui>
+  <ui id="Help">도움말</ui>
+  <ui id="High">3 · 높음</ui>
+  <ui id="HintBoth">M/S 음악/소리</ui>
+  <ui id="HintDisplay">F4/F7 화면</ui>
+  <ui id="HintHelp">F1 도움말</ui>
+  <ui id="HintMenu">Esc 메뉴</ui>
+  <ui id="HintMusic">M 음악</ui>
+  <ui id="HintSound">S 소리</ui>
+  <ui id="HowToPlay">게임 방법</ui>
+  <ui id="Impacts">공 충돌음</ui>
+  <ui id="InputPrompt">키나 버튼을 누르세요. Esc로 취소합니다.</ui>
+  <ui id="KeyBinding">키 지정</ui>
+  <ui id="Keyboard">키보드</ui>
+  <ui id="LampWear">램프 노후 효과</ui>
+  <ui id="Language">언어</ui>
+  <ui id="Launch">공 발사</ui>
+  <ui id="LaunchHelp">발사 버튼을 눌렀다가 놓으세요. 플리퍼로 공을 받아치세요.</ui>
+  <ui id="LaunchStickHelp">오른쪽 스틱을 아래로 당겼다가 놓으면 발사합니다.</ui>
+  <ui id="Left">왼쪽</ui>
+  <ui id="LeftCtrl">왼쪽 Ctrl</ui>
+  <ui id="LeftFlipper">왼쪽 플리퍼</ui>
+  <ui id="LeftShift">왼쪽 Shift</ui>
+  <ui id="Low">1 · 낮음</ui>
+  <ui id="Meditative">명상 모드</ui>
+  <ui id="Medium">2 · 보통</ui>
+  <ui id="Middle">가운데</ui>
+  <ui id="MissionHelp">임무 표적을 맞힌 뒤 발사 경사로로 공을 보내세요. 화살표와 표시를 따라 점수를 얻고 승진하세요.</ui>
+  <ui id="Missions">임무</ui>
+  <ui id="ModeChange">모드를 바꾸면 새 게임이 시작됩니다.</ui>
+  <ui id="Mouse">마우스</ui>
+  <ui id="MovedFrom">  (이전 할당 «</ui>
+  <ui id="Music">음악</ui>
+  <ui id="NewGame">스페이스로 새 게임</ui>
+  <ui id="NewScore">최고 기록 갱신</ui>
+  <ui id="NextWindowSize">다음 창 크기</ui>
+  <ui id="Nudge">흔들기</ui>
+  <ui id="NudgeHelp">왼쪽, 오른쪽 또는 위로 튕기고 다음 동작 전에 중앙으로 돌리세요.</ui>
+  <ui id="NudgeStickHelp">왼쪽 스틱을 튕겨 테이블을 흔드세요.</ui>
+  <ui id="OriginalMIDI">기본 MIDI</ui>
+  <ui id="OutputHDR">출력: HDR · scRGB</ui>
+  <ui id="OutputSDR">출력: SDR</ui>
+  <ui id="PadCircle">B / 동그라미</ui>
+  <ui id="PadCross">A / 가위표</ui>
+  <ui id="PadSquare">X / 네모</ui>
+  <ui id="PadTriangle">Y / 세모</ui>
+  <ui id="PauseHelp"> · 일시 정지, 스페이스 · 계속.
+</ui>
+  <ui id="PauseMessage">일시 정지
+%s스페이스</ui>
+  <ui id="Pilot">조종사 이름</ui>
+  <ui id="Play">시작</ui>
+  <ui id="PullStrength">아래로 당겼다가 놓으세요. 당긴 거리가 발사 세기를 정합니다.</ui>
+  <ui id="Quit">종료</ui>
+  <ui id="QuitGame">게임 종료</ui>
+  <ui id="QuitQuestion">현재 게임을 끝내고 종료할까요?</ui>
+  <ui id="Rank">순위</ui>
+  <ui id="ReservedF1">F1은 도움말 키입니다. 다른 키를 누르세요.</ui>
+  <ui id="ReservedStart">Start / Options는 메뉴 버튼입니다. 다른 버튼을 누르세요.</ui>
+  <ui id="ResetKeys">기본 조작 복원</ui>
+  <ui id="Resume">계속</ui>
+  <ui id="ResumeCountdown">재개 시 카운트다운</ui>
+  <ui id="Reverb">테이블 잔향</ui>
+  <ui id="Right">오른쪽</ui>
+  <ui id="RightCtrl">오른쪽 Ctrl</ui>
+  <ui id="RightFlipper">오른쪽 플리퍼</ui>
+  <ui id="RightShift">오른쪽 Shift</ui>
+  <ui id="Saturation">테이블 채도</ui>
+  <ui id="SaveName">이름 저장</ui>
+  <ui id="Scores">최고 기록</ui>
+  <ui id="SelectAction">동작을 고르고 키보드 키, 마우스 버튼 또는 게임패드 버튼을 누르세요.</ui>
+  <ui id="Settings">설정</ui>
+  <ui id="SmoothEdges">윤곽선 다듬기</ui>
+  <ui id="SoundBank">음색 뱅크</ui>
+  <ui id="Space">스페이스</ui>
+  <ui id="Square">네모</ui>
+  <ui id="Stereo">위치별 스테레오</ui>
+  <ui id="StickLaunch">오른쪽 스틱으로 발사</ui>
+  <ui id="StickNudge">왼쪽 스틱으로 흔들기</ui>
+  <ui id="SwitchTab">탭 전환</ui>
+  <ui id="TableSounds">테이블 소리</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · 클래식</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · 명상 모드</ui>
+  <ui id="Triangle">세모</ui>
+  <ui id="Up">위</ui>
+  <ui id="WindowHelp"> · 창 크기</ui>
+  <ui id="WindowSize">창 크기</ui>
+  <message id="STRING101">보너스 게임</message>
+  <message id="STRING102">구슬이 갇힘</message>
+  <message id="STRING103">중앙 고지
+%ld</message>
+  <message id="STRING104">보너스!
+%ld</message>
+  <message id="STRING105">보너스 기회</message>
+  <message id="STRING106">무기 보강</message>
+  <message id="STRING107">엔진 강화</message>
+  <message id="STRING108">1백만점 보너스</message>
+  <message id="STRING109">남아 있는 보너스 구슬
+%ld</message>
+  <message id="STRING110">보너스 구슬</message>
+  <message id="STRING111">연속 맞히기 보너스
+%ld</message>
+  <message id="STRING112">최종 승리</message>
+  <message id="STRING113">하이퍼스페이스 보너스
+%ld</message>
+  <message id="STRING114">하이퍼스페이스 보너스 기회</message>
+  <message id="STRING115">잭팟
+%ld</message>
+  <message id="STRING116">잭팟 기회</message>
+  <message id="STRING117">둘 이상의 구슬</message>
+  <message id="STRING118">발사대 보너스</message>
+  <message id="STRING119">라이트 추가</message>
+  <message id="STRING120">발사대 보너스 설정</message>
+  <message id="STRING121">라이트 재설정 해제</message>
+  <message id="STRING122">쏘기 기술 점수
+%ld</message>
+  <message id="STRING123">일시 정지
+%s스페이스</message>
+  <message id="STRING124">게임 계속 진행</message>
+  <message id="STRING125">스페이스로 새 게임</message>
+  <message id="STRING126">조심하세요...</message>
+  <message id="STRING127">비행사 1</message>
+  <message id="STRING128">비행사 2</message>
+  <message id="STRING129">비행사 3</message>
+  <message id="STRING130">비행사 4</message>
+  <message id="STRING131">데모
+비행사 1</message>
+  <message id="STRING132">데모
+비행사 2</message>
+  <message id="STRING133">데모
+비행사 3</message>
+  <message id="STRING134">데모
+비행사 4</message>
+  <message id="STRING135">게임 끝</message>
+  <message id="STRING136">반칙!</message>
+  <message id="STRING139">Windows용 3D 핀볼</message>
+  <message id="STRING141">고득점을 지우시겠습니까?</message>
+  <message id="STRING142">확인</message>
+  <message id="STRING144">경고:</message>
+  <message id="STRING145">우주선에 연료 공급</message>
+  <message id="STRING146">중력의 중심</message>
+  <message id="STRING147">앞으로 시간 이동</message>
+  <message id="STRING148">뒤로 시간 이동</message>
+  <message id="STRING149">대혼란</message>
+  <message id="STRING150">웜홀</message>
+  <message id="STRING151">함대 배치 준비</message>
+  <message id="STRING152">깃발 업그레이드</message>
+  <message id="STRING153">추가 보너스 없음</message>
+  <message id="STRING154">1단계 보너스</message>
+  <message id="STRING155">2단계 보너스</message>
+  <message id="STRING156">3단계 보너스</message>
+  <message id="STRING157">공격 점수 2배</message>
+  <message id="STRING158">공격 점수 3배</message>
+  <message id="STRING159">공격 점수 5배</message>
+  <message id="STRING160">공격 점수 10배</message>
+  <message id="STRING161">사격 연습</message>
+  <message id="STRING162">발사 훈련</message>
+  <message id="STRING163">재돌입 훈련</message>
+  <message id="STRING164">과학</message>
+  <message id="STRING165">궤도 이탈 혜성</message>
+  <message id="STRING166">블랙홀</message>
+  <message id="STRING167">우주 방사선</message>
+  <message id="STRING168">우주 바이러스 퇴치</message>
+  <message id="STRING169">외계인 출현</message>
+  <message id="STRING170">구출</message>
+  <message id="STRING171">위성 되찾기</message>
+  <message id="STRING172">정찰</message>
+  <message id="STRING173">핵무기</message>
+  <message id="STRING174">우주 재앙</message>
+  <message id="STRING175">비밀</message>
+  <message id="STRING176">시간 이동</message>
+  <message id="STRING177">대혼란</message>
+  <message id="STRING178">임무 시작
+%ld</message>
+  <message id="STRING179">임무 완료
+%ld</message>
+  <message id="STRING180">%s 임무 선택</message>
+  <message id="STRING181">블랙홀
+%ld</message>
+  <message id="STRING182">중력 정상화
+%ld</message>
+  <message id="STRING183">중력의 중심
+%ld</message>
+  <message id="STRING184">%s(으)로 수준 올리기</message>
+  <message id="STRING185">후보생</message>
+  <message id="STRING186">소위</message>
+  <message id="STRING187">중위</message>
+  <message id="STRING188">대위</message>
+  <message id="STRING189">소령</message>
+  <message id="STRING190">중령</message>
+  <message id="STRING191">부함장</message>
+  <message id="STRING192">함장</message>
+  <message id="STRING193">제독</message>
+  <message id="STRING194">웜홀이 열림</message>
+  <message id="STRING195">추락 보너스
+%ld</message>
+  <message id="STRING196">다시 쏘기</message>
+  <message id="STRING197">재배치</message>
+  <message id="STRING198">비행사 1 - 다시 쏘기</message>
+  <message id="STRING199">비행사 2 - 다시 쏘기</message>
+  <message id="STRING200">비행사 3 - 다시 쏘기</message>
+  <message id="STRING201">비행사 4 - 다시 쏘기</message>
+  <message id="STRING204">3D 핀볼 정보</message>
+  <message id="STRING205">임무 표적을 맞혀 임무 선택</message>
+  <message id="STRING206">배에 연료 공급</message>
+  <message id="STRING207">발사대를 맞혀 %s 임무 시작</message>
+  <message id="STRING208">공격 범퍼 맞히기
+남은 횟수: %d</message>
+  <message id="STRING209">사격 훈련 통과</message>
+  <message id="STRING210">임무 취소</message>
+  <message id="STRING211">남은 발사 횟수: %d</message>
+  <message id="STRING212">발사 훈련 통과</message>
+  <message id="STRING213">남은 재돌입 횟수: %d</message>
+  <message id="STRING214">재돌입 훈련 통과</message>
+  <message id="STRING215">낙하 표적 수
+남은 개수: %d</message>
+  <message id="STRING216">과학 임무 완료</message>
+  <message id="STRING217">경고 - 연료가 거의 없음</message>
+  <message id="STRING218">오른쪽 위험물 뱅크 채우기</message>
+  <message id="STRING219">하이퍼스페이스 작동</message>
+  <message id="STRING220">혜성 파괴</message>
+  <message id="STRING221">웜홀에 들어감</message>
+  <message id="STRING222">방사선 제거</message>
+  <message id="STRING223">발사 범퍼 치기</message>
+  <message id="STRING224">블랙홀에 들어감</message>
+  <message id="STRING225">블랙홀 제거</message>
+  <message id="STRING226">표적
+남은 개수: %d</message>
+  <message id="STRING227">우주 괴물 격퇴</message>
+  <message id="STRING228">깃발 업그레이드</message>
+  <message id="STRING229">하이퍼스페이스 작동</message>
+  <message id="STRING230">구출된 생존자</message>
+  <message id="STRING231">외계인 격퇴</message>
+  <message id="STRING232">연료 표적 맞히기</message>
+  <message id="STRING233">원거리 공격 범퍼 맞히기
+남은 횟수: %d</message>
+  <message id="STRING234">위성 복구</message>
+  <message id="STRING235">레인 통과 수
+남은 횟수: %d</message>
+  <message id="STRING236">연료 슈트에 구슬 집어넣기</message>
+  <message id="STRING237">탐사 완료</message>
+  <message id="STRING238">외부 레인 통과
+남은 횟수: %d</message>
+  <message id="STRING239">핵무기 파괴</message>
+  <message id="STRING240">깃발 회전 수: %d</message>
+  <message id="STRING241">공간 이동 통로 맞히기</message>
+  <message id="STRING242">우주 재앙 격퇴</message>
+  <message id="STRING243">노란 웜홀 맞히기</message>
+  <message id="STRING244">빨간 웜홀 맞히기</message>
+  <message id="STRING245">녹색 웜홀 맞히기</message>
+  <message id="STRING246">설계도 복구</message>
+  <message id="STRING247">리바운드 맞히기
+남은 횟수: %d</message>
+  <message id="STRING248">하이퍼스페이스 슈트 또는 발사대 맞히기</message>
+  <message id="STRING249">낙하 표적 맞히기
+남은 횟수: %d</message>
+  <message id="STRING250">지정한 표적 맞히기
+남은 횟수: %d</message>
+  <message id="STRING251">레인 통과 수
+남은 개수: %d</message>
+  <message id="STRING252">연료 슈트에 구슬 집어넣기</message>
+  <message id="STRING253">발사대 맞히기</message>
+  <message id="STRING254">깃발 맞히기</message>
+  <message id="STRING255">웜홀 맞히기</message>
+  <message id="STRING256">하이퍼스페이스 슈트를 맞혀 소용돌이 제거</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">오류:</message>
+  <message id="STRING271">다른 테이블을 찾을 수 없습니다.</message>
+  <message id="STRING272">3D 핀볼
+우주 비행 훈련</message>
+  <message id="STRING273">%s(으)로 수준 올리기</message>
+  <message id="STRING274">%s로 강등</message>
+  <message id="STRING275">공격 범퍼 치기</message>
+  <message id="STRING276">왼쪽 위험물 뱅크 채우기</message>
+  <message id="STRING277">고득점</message>
+  <message id="STRING279">메모리가 부족하여 3D 핀볼을 실행할 수 없습니다.</message>
+  <message id="STRING280">비행사 1의 점수
+%ld</message>
+  <message id="STRING281">비행사 2의 점수
+%ld</message>
+  <message id="STRING282">비행사 3의 점수
+%ld</message>
+  <message id="STRING283">비행사 4의 점수
+%ld</message>
+  <message id="STRING284">고득점 1
+%ld</message>
+  <message id="STRING285">고득점 2
+%ld</message>
+  <message id="STRING286">고득점 3
+%ld</message>
+  <message id="STRING287">고득점 4
+%ld</message>
+  <message id="STRING288">고득점 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B 기본 글꼴 색)</message>
+  <message id="HIGHSCORES_Caption">고득점</message>
+  <message id="GenericOk">확인</message>
+  <message id="GenericCancel">취소</message>
+  <message id="HIGHSCORES_Clear">지우기</message>
+  <message id="HIGHSCORES_Name">이름</message>
+  <message id="HIGHSCORES_Score">점수</message>
+  <message id="HIGHSCORES_Rank">순위</message>
+  <message id="KEYMAPPER_Caption">3D 핀볼: 게임 진행키 설정</message>
+  <message id="KEYMAPPER_FlipperL">왼쪽 공격막대</message>
+  <message id="KEYMAPPER_FlipperR">오른쪽 공격막대</message>
+  <message id="KEYMAPPER_Plunger">구슬 쏘기</message>
+  <message id="KEYMAPPER_BumpLeft">테이블 왼쪽 흔들기</message>
+  <message id="KEYMAPPER_BumpRight">테이블 오른쪽 흔들기</message>
+  <message id="KEYMAPPER_BumpBottom">테이블 아래쪽 흔들기</message>
+  <message id="KEYMAPPER_Default">기본값</message>
+  <message id="KEYMAPPER_Help1">게임 진행키 설정을 변경하려면 원하는 키 설정을 선택하고 화살표 단추를 클릭하여 특정 키를 변경한 다음 [확인]을 클릭하십시오.</message>
+  <message id="KEYMAPPER_Help2">3D 핀볼의 원래 설정을 복원하려면 [기본값]을 선택한 다음 [확인]을 클릭하십시오. 숫자 키패드에서 화살표를 사용하려면 &lt;Num Lock&gt; 키가 꺼져 있는지 확인하십시오.</message>
+  <message id="KEYMAPPER_Groupbox1">키 설정</message>
+  <message id="KEYMAPPER_Groupbox2">설명</message>
+  <message id="Menu1_New_Game">새 게임</message>
+  <message id="Menu1_About_Pinball">핀볼 정보</message>
+  <message id="Menu1_High_Scores">고득점...</message>
+  <message id="Menu1_Exit">끝내기</message>
+  <message id="Menu1_Sounds">소리</message>
+  <message id="Menu1_Music">음악</message>
+  <message id="Menu1_Help_Topics">도움말 항목</message>
+  <message id="Menu1_Launch_Ball">구슬 쏘기</message>
+  <message id="Menu1_Pause_Resume_Game">게임 일시 중지/계속</message>
+  <message id="Menu1_Full_Screen">전체 화면</message>
+  <message id="Menu1_Demo">데모</message>
+  <message id="Menu1_Select_Table">테이블 선택</message>
+  <message id="Menu1_Player_Controls">게임 진행키 설정...</message>
+  <message id="Menu1_1Player">1명</message>
+  <message id="Menu1_2Players">2명</message>
+  <message id="Menu1_3Players">3명</message>
+  <message id="Menu1_4Players">4명</message>
+  <message id="Menu1_Game">게임</message>
+  <message id="Menu1_Options">옵션</message>
+  <message id="Menu1_Select_Players">게임 인원 선택</message>
+  <message id="Menu1_Help">도움말</message>
+  <message id="ControlJackpotDoubled">잭팟 2배</message>
+</language>

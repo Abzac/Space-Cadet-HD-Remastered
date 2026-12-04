@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="fi">
+  <ui id="Action">Toiminto</ui>
+  <ui id="Back">Takaisin</ui>
+  <ui id="Circle">Ympyrä</ui>
+  <ui id="Classic">Klassinen</ui>
+  <ui id="ClearBoard">Tyhjennä lista</ui>
+  <ui id="ClearClassic">Poistetaanko viisi klassisen tilan ennätystä?</ui>
+  <ui id="ClearMeditative">Poistetaanko viisi rauhallisen tilan ennätystä?</ui>
+  <ui id="ClearQuestion">Tyhjennetäänkö lista?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR tuetuilla näytöillä</ui>
+  <ui id="Configure">Määritä ohjaimet</ui>
+  <ui id="ConfirmQuit">Lopeta peli</ui>
+  <ui id="Controls">Ohjaimet</ui>
+  <ui id="Cross">Risti</ui>
+  <ui id="CycleSize">Vaihda ikkunakokoa</ui>
+  <ui id="Dpad">Ristiohjain</ui>
+  <ui id="EraseScores">Poista ennätykset</ui>
+  <ui id="FairHelp">Sivupalautukset latautuvat uudelleen, tankki pysyy täynnä ja mailan kärki antaa viimeisen mahdollisuuden.</ui>
+  <ui id="FirstScore">Pelaa peli loppuun ja tee ensimmäinen ennätys.</ui>
+  <ui id="Fullscreen">Koko näyttö</ui>
+  <ui id="FullscreenHelp"> · Koko näyttö     </ui>
+  <ui id="GameMenu">Pelivalikko</ui>
+  <ui id="Gamepad">Peliohjain</ui>
+  <ui id="Go">NYT!</ui>
+  <ui id="HDGraphics">HD-grafiikka ja valaistus</ui>
+  <ui id="Help">Ohje</ui>
+  <ui id="High">3 · Korkea</ui>
+  <ui id="HintBoth">M/S Musiikki/Ääni</ui>
+  <ui id="HintDisplay">F4/F7 Näyttö</ui>
+  <ui id="HintHelp">F1 Ohje</ui>
+  <ui id="HintMenu">Esc Valikko</ui>
+  <ui id="HintMusic">M Musiikki</ui>
+  <ui id="HintSound">S Ääni</ui>
+  <ui id="HowToPlay">Peliohje</ui>
+  <ui id="Impacts">Kuulan iskut</ui>
+  <ui id="InputPrompt">Paina näppäintä tai painiketta. Esc peruu.</ui>
+  <ui id="KeyBinding">Näppäinsidonta</ui>
+  <ui id="Keyboard">Näppäimet</ui>
+  <ui id="LampWear">Lamppujen kuluminen</ui>
+  <ui id="Language">Kieli</ui>
+  <ui id="Launch">Laukaisu</ui>
+  <ui id="LaunchHelp">Pidä laukaisupainiketta pohjassa ja vapauta se. Pidä kuula pelissä mailoilla.</ui>
+  <ui id="LaunchStickHelp">Vedä oikeaa sauvaa alas ja vapauta se.</ui>
+  <ui id="Left">Vasen</ui>
+  <ui id="LeftCtrl">Vasen Ctrl</ui>
+  <ui id="LeftFlipper">Vasen maila</ui>
+  <ui id="LeftShift">Vasen Shift</ui>
+  <ui id="Low">1 · Matala</ui>
+  <ui id="Meditative">Rauhallinen</ui>
+  <ui id="Medium">2 · Keskitaso</ui>
+  <ui id="Middle">Keski</ui>
+  <ui id="MissionHelp">Osu tehtävätauluun ja ammu laukaisurampille. Seuraa nuolia ja näyttöä, kerää pisteitä ja etene arvoasteikossa.</ui>
+  <ui id="Missions">Tehtävät</ui>
+  <ui id="ModeChange">Tilan vaihto aloittaa uuden pelin.</ui>
+  <ui id="Mouse">Hiiri</ui>
+  <ui id="MovedFrom">  (siirretty toiminnosta «</ui>
+  <ui id="Music">Musiikki</ui>
+  <ui id="NewGame">Välilyönti – uusi peli</ui>
+  <ui id="NewScore">Uusi ennätys</ui>
+  <ui id="NextWindowSize">Seuraava ikkunakoko</ui>
+  <ui id="Nudge">Tönäisy</ui>
+  <ui id="NudgeHelp">Heilauta vasemmalle, oikealle tai ylös. Palauta sauva keskelle.</ui>
+  <ui id="NudgeStickHelp">Tönäise pöytää vasemmalla sauvalla.</ui>
+  <ui id="OriginalMIDI">Alkuperäinen MIDI</ui>
+  <ui id="OutputHDR">Kuvatila: HDR · scRGB</ui>
+  <ui id="OutputSDR">Kuvatila: SDR</ui>
+  <ui id="PadCircle">B / Ympyrä</ui>
+  <ui id="PadCross">A / Risti</ui>
+  <ui id="PadSquare">X / Neliö</ui>
+  <ui id="PadTriangle">Y / Kolmio</ui>
+  <ui id="PauseHelp"> · Tauko, Välilyönti · Jatka.
+</ui>
+  <ui id="PauseMessage">Tauko
+%sVälilyönti</ui>
+  <ui id="Pilot">Lentäjän nimi</ui>
+  <ui id="Play">Pelaa</ui>
+  <ui id="PullStrength">Vedä alas ja vapauta. Vetomatka määrää voiman.</ui>
+  <ui id="Quit">Lopeta</ui>
+  <ui id="QuitGame">Lopeta peli</ui>
+  <ui id="QuitQuestion">Lopetetaanko meneillään oleva peli?</ui>
+  <ui id="Rank">Sija</ui>
+  <ui id="ReservedF1">F1 avaa ohjeen. Paina muuta näppäintä.</ui>
+  <ui id="ReservedStart">Start / Options avaa valikon. Paina muuta painiketta.</ui>
+  <ui id="ResetKeys">Palauta oletusohjaimet</ui>
+  <ui id="Resume">Jatka</ui>
+  <ui id="ResumeCountdown">Lähtölaskenta tauon jälkeen</ui>
+  <ui id="Reverb">Pöydän kaiku</ui>
+  <ui id="Right">Oikea</ui>
+  <ui id="RightCtrl">Oikea Ctrl</ui>
+  <ui id="RightFlipper">Oikea maila</ui>
+  <ui id="RightShift">Oikea Shift</ui>
+  <ui id="Saturation">Kentän värikylläisyys</ui>
+  <ui id="SaveName">Tallenna nimi</ui>
+  <ui id="Scores">Ennätykset</ui>
+  <ui id="SelectAction">Valitse toiminto ja paina näppäintä, hiiren painiketta tai ohjaimen painiketta.</ui>
+  <ui id="Settings">Asetukset</ui>
+  <ui id="SmoothEdges">Reunojen pehmennys</ui>
+  <ui id="SoundBank">Soitinpankki</ui>
+  <ui id="Space">Välilyönti</ui>
+  <ui id="Square">Neliö</ui>
+  <ui id="Stereo">Äänten stereosijainti</ui>
+  <ui id="StickLaunch">Laukaisu oikealla sauvalla</ui>
+  <ui id="StickNudge">Tönäisy vasemmalla sauvalla</ui>
+  <ui id="SwitchTab">Vaihda välilehteä</ui>
+  <ui id="TableSounds">Pöydän äänet</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klassinen</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Rauhallinen</ui>
+  <ui id="Triangle">Kolmio</ui>
+  <ui id="Up">Ylös</ui>
+  <ui id="WindowHelp"> · Ikkunan koko</ui>
+  <ui id="WindowSize">Ikkunan koko</ui>
+  <message id="STRING101">Uusinta myönnetty</message>
+  <message id="STRING102">Pallo lukittu</message>
+  <message id="STRING103">Keskitolppa
+%ld</message>
+  <message id="STRING104">Bonus
+%ld</message>
+  <message id="STRING105">Bonus aktivoitu</message>
+  <message id="STRING106">Aseistus uusittu</message>
+  <message id="STRING107">Moottori uusittu</message>
+  <message id="STRING108">Lisäbonus: 1 000 000</message>
+  <message id="STRING109">Lisäpallo saatavana
+%ld</message>
+  <message id="STRING110">Lisäpallo</message>
+  <message id="STRING111">Refleksilyönti
+%ld</message>
+  <message id="STRING112">Ratkaiseva taistelu voitettu</message>
+  <message id="STRING113">Hyperavaruusbonus
+%ld</message>
+  <message id="STRING114">Hyperavaruusbonus saatavana</message>
+  <message id="STRING115">Jackpot
+%ld</message>
+  <message id="STRING116">Jackpot aktivoitu</message>
+  <message id="STRING117">Monipallo</message>
+  <message id="STRING118">Ramppibonus saatu</message>
+  <message id="STRING119">Valot kytketty</message>
+  <message id="STRING120">Ramppibonus saatavana</message>
+  <message id="STRING121">Valot kytketty pois</message>
+  <message id="STRING122">Taitolyönti
+%ld</message>
+  <message id="STRING123">Tauko
+%sVälilyönti</message>
+  <message id="STRING124">Jatka pelaamista</message>
+  <message id="STRING125">Välilyönti – uusi peli</message>
+  <message id="STRING126">Ole varovainen...</message>
+  <message id="STRING127">Pelaaja 1</message>
+  <message id="STRING128">Pelaaja 2</message>
+  <message id="STRING129">Pelaaja 3</message>
+  <message id="STRING130">Pelaaja 4</message>
+  <message id="STRING131">Demo
+Pelaaja 1</message>
+  <message id="STRING132">Demo
+Pelaaja 2</message>
+  <message id="STRING133">Demo
+Pelaaja 3</message>
+  <message id="STRING134">Demo
+Pelaaja 4</message>
+  <message id="STRING135">Peli ohi</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">Windows 3D Pinball - Space Cadet</message>
+  <message id="STRING141">Tyhjennetäänkö parhaat tulokset?</message>
+  <message id="STRING142">Vahvista</message>
+  <message id="STRING144">Varoitus:</message>
+  <message id="STRING145">Alus tankattu</message>
+  <message id="STRING146">Gravitaatiokuoppa</message>
+  <message id="STRING147">Aikahyppy tulevaan</message>
+  <message id="STRING148">Aikahyppy menneeseen</message>
+  <message id="STRING149">Maelstrom!</message>
+  <message id="STRING150">Madonreikä</message>
+  <message id="STRING151">Odotetaan laukaisua</message>
+  <message id="STRING152">Liput uusittu</message>
+  <message id="STRING153">Bonuksen pito</message>
+  <message id="STRING154">Ensimmäisen tason kunniamerkki</message>
+  <message id="STRING155">Toisen tason kunniamerkki</message>
+  <message id="STRING156">Kolmannen tason kunniamerkki</message>
+  <message id="STRING157">Kentän moninkertaistus 2x</message>
+  <message id="STRING158">Kentän moninkertaistus 3x</message>
+  <message id="STRING159">Kentän moninkertaistus 5x</message>
+  <message id="STRING160">Kentän moninkertaistus 10x</message>
+  <message id="STRING161">Maalitauluharjoitus</message>
+  <message id="STRING162">Lähtöharjoitus</message>
+  <message id="STRING163">Paluuharjoitus</message>
+  <message id="STRING164">Tutkimus</message>
+  <message id="STRING165">Komeetta</message>
+  <message id="STRING166">Musta aukko</message>
+  <message id="STRING167">Kosminen säteily</message>
+  <message id="STRING168">Ötökkäjahti</message>
+  <message id="STRING169">Ufojen isku</message>
+  <message id="STRING170">Pelastus</message>
+  <message id="STRING171">Satelliitin nouto</message>
+  <message id="STRING172">Tiedustelu</message>
+  <message id="STRING173">Helvetinkone</message>
+  <message id="STRING174">Kosminen rutto</message>
+  <message id="STRING175">Salainen</message>
+  <message id="STRING176">Aikahyppy</message>
+  <message id="STRING177">Maelstrom</message>
+  <message id="STRING178">Tehtävä hyväksytty
+%ld</message>
+  <message id="STRING179">Tehtävä suoritettu
+%ld</message>
+  <message id="STRING180">Tehtävä %s valittu</message>
+  <message id="STRING181">Musta aukko
+%ld</message>
+  <message id="STRING182">Gravitaatio normalisoitu
+%ld</message>
+  <message id="STRING183">Gravitaatiokuoppa
+%ld</message>
+  <message id="STRING184">Ylennetty arvo: %s</message>
+  <message id="STRING185">Kadetti</message>
+  <message id="STRING186">Aliluutnantti</message>
+  <message id="STRING187">Luutnantti</message>
+  <message id="STRING188">Kapteeni</message>
+  <message id="STRING189">Komentajakapteeni</message>
+  <message id="STRING190">Varakommodori</message>
+  <message id="STRING191">Kommodori</message>
+  <message id="STRING192">Vara-amiraali</message>
+  <message id="STRING193">Amiraali</message>
+  <message id="STRING194">Madonreikä avattu</message>
+  <message id="STRING195">Törmäysbonus
+%ld</message>
+  <message id="STRING196">Pelaa pallo uudelleen</message>
+  <message id="STRING197">Laukaise uudelleen</message>
+  <message id="STRING198">Pelaaja 1, laukaise uudelleen</message>
+  <message id="STRING199">Pelaaja 2, laukaise uudelleen</message>
+  <message id="STRING200">Pelaaja 3, laukaise uudelleen</message>
+  <message id="STRING201">Pelaaja 4, laukaise uudelleen</message>
+  <message id="STRING204">Tietoja 3D Pinballista</message>
+  <message id="STRING205">Valitse tehtävä osumalla tehtävätauluihin</message>
+  <message id="STRING206">Tankkaa alus</message>
+  <message id="STRING207">Hyväksy tehtävä %s osumalla ramppiin</message>
+  <message id="STRING208">Osumia hyökkäyspuskureihin
+jäljellä: %d</message>
+  <message id="STRING209">Maalitauluharjoitus suoritettu</message>
+  <message id="STRING210">Tehtävä keskeytetty</message>
+  <message id="STRING211">Lähtöjä jäljellä: %d</message>
+  <message id="STRING212">Lähtöharjoitus suoritettu</message>
+  <message id="STRING213">Paluukertoja jäljellä: %d</message>
+  <message id="STRING214">Paluuharjoitus suoritettu</message>
+  <message id="STRING215">Maalitauluja
+jäljellä: %d</message>
+  <message id="STRING216">Tutkimustehtävä suoritettu</message>
+  <message id="STRING217">Varoitus - polttoaine vähissä</message>
+  <message id="STRING218">Täytä oikeanpuoleiset vaararivit</message>
+  <message id="STRING219">Laukaisu hyperavaruuteen</message>
+  <message id="STRING220">Komeetta tuhottu</message>
+  <message id="STRING221">Laukaise madonreikään</message>
+  <message id="STRING222">Säteily torjuttu</message>
+  <message id="STRING223">Uusi lähtöpuskurit</message>
+  <message id="STRING224">Siirry mustaan aukkoon</message>
+  <message id="STRING225">Musta aukko eliminoitu</message>
+  <message id="STRING226">Maalitauluja
+jäljellä: %d</message>
+  <message id="STRING227">Xenomorphit tuhottu</message>
+  <message id="STRING228">Päivitä liput</message>
+  <message id="STRING229">Laukaisu hyperavaruuteen</message>
+  <message id="STRING230">Henkiinjääneet pelastettu</message>
+  <message id="STRING231">Ufot torjuttu</message>
+  <message id="STRING232">Osu polttoainekohteisiin</message>
+  <message id="STRING233">Osumia etähyökkäyspuskureihin
+jäljellä: %d</message>
+  <message id="STRING234">Satelliitti korjattu</message>
+  <message id="STRING235">Osumia kaistoihin
+jäljellä: %d</message>
+  <message id="STRING236">Laukaise pallo polttoainekanavaan</message>
+  <message id="STRING237">Tutkimus on valmis</message>
+  <message id="STRING238">Osumia ulkokaistoihin
+jäljellä: %d</message>
+  <message id="STRING239">Helvetinkone tuhottu</message>
+  <message id="STRING240">Silmukan liput: %d</message>
+  <message id="STRING241">Osu avaruushyppykytkimeen</message>
+  <message id="STRING242">Rutto hävitetty</message>
+  <message id="STRING243">Osu keltaiseen madonreikään</message>
+  <message id="STRING244">Osu punaiseen madonreikään</message>
+  <message id="STRING245">Osu vihreään madonreikään</message>
+  <message id="STRING246">Suunnitelmat saatu takaisin</message>
+  <message id="STRING247">Palautuslyöntejä
+jäljellä: %d</message>
+  <message id="STRING248">Osu hyperavaruuteen tai laukaisurampille</message>
+  <message id="STRING249">Osumia pudotusmaaleihin
+jäljellä: %d</message>
+  <message id="STRING250">Osumia täplämaaleihin
+jäljellä: %d</message>
+  <message id="STRING251">Osumia kaistoihin
+jäljellä: %d</message>
+  <message id="STRING252">Laukaise pallo polttoainekanavaan</message>
+  <message id="STRING253">Osu laukaisuramppiin</message>
+  <message id="STRING254">Osu lippuihin</message>
+  <message id="STRING255">Osu madonreikään</message>
+  <message id="STRING256">Lopeta Maelstrom osumalla hyperavaruusreittiin</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Virhe:</message>
+  <message id="STRING271">Muita pöytiä ei löytynyt.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Ylennetty arvo: %s</message>
+  <message id="STRING274">Alennettu arvo: %s</message>
+  <message id="STRING275">Päivitä hyökkäyspuskurit</message>
+  <message id="STRING276">Täytä vasemmanpuoleiset vaararivit</message>
+  <message id="STRING277">HYVÄ TULOS</message>
+  <message id="STRING279">Liian vähän muistia 3D Pinballin suorittamiseen.</message>
+  <message id="STRING280">Pelaaja 1
+%ld</message>
+  <message id="STRING281">Pelaaja 2
+%ld</message>
+  <message id="STRING282">Pelaaja 3
+%ld</message>
+  <message id="STRING283">Pelaaja 4
+%ld</message>
+  <message id="STRING284">1. sija
+%ld</message>
+  <message id="STRING285">2. sija
+%ld</message>
+  <message id="STRING286">3. sija
+%ld</message>
+  <message id="STRING287">4. sija
+%ld</message>
+  <message id="STRING288">5. sija
+%ld</message>
+  <message id="TextBoxColor">126 153 231   (R G B oletusfonttiväri)</message>
+  <message id="HIGHSCORES_Caption">Parhaat tulokset</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Peruuta</message>
+  <message id="HIGHSCORES_Clear">Tyhjennä</message>
+  <message id="HIGHSCORES_Name">Nimi</message>
+  <message id="HIGHSCORES_Score">Tulos</message>
+  <message id="HIGHSCORES_Rank">Järjestys</message>
+  <message id="KEYMAPPER_Caption">3D Pinball: pelin ohjaimet</message>
+  <message id="KEYMAPPER_FlipperL">Vasen siipi</message>
+  <message id="KEYMAPPER_FlipperR">Oikea siipi</message>
+  <message id="KEYMAPPER_Plunger">Vetojousi</message>
+  <message id="KEYMAPPER_BumpLeft">Vasemman reunan tönäisy</message>
+  <message id="KEYMAPPER_BumpRight">Oikean reunan tönäisy</message>
+  <message id="KEYMAPPER_BumpBottom">Alareunan tönäisy</message>
+  <message id="KEYMAPPER_Default">Oletus</message>
+  <message id="KEYMAPPER_Help1">Muuta pelin ohjaimia valitsemalla haluamasi ohjainasetukset. Muuta näppäimistömäärityksiä nuolinäppäimillä ja valitse sitten OK.</message>
+  <message id="KEYMAPPER_Help2">Palauta 3D Pinballin alkuperäiset asetukset valitsemalla Oletus ja sitten OK. Käytä numeronäppäimistön nuolinäppäimiä ja varmista, että NUM LOCK ei ole käytössä.</message>
+  <message id="KEYMAPPER_Groupbox1">Ohjaimien asetukset</message>
+  <message id="KEYMAPPER_Groupbox2">Ohjeet</message>
+  <message id="Menu1_New_Game">Uusi peli</message>
+  <message id="Menu1_About_Pinball">Tietoja Pinballista</message>
+  <message id="Menu1_High_Scores">Parhaat tulokset...</message>
+  <message id="Menu1_Exit">Lopeta</message>
+  <message id="Menu1_Sounds">Äänet</message>
+  <message id="Menu1_Music">Musiikki</message>
+  <message id="Menu1_Help_Topics">Ohjeen aiheet</message>
+  <message id="Menu1_Launch_Ball">Laukaise pallo</message>
+  <message id="Menu1_Pause_Resume_Game">Pysäytä/jatka peliä</message>
+  <message id="Menu1_Full_Screen">Koko näyttö</message>
+  <message id="Menu1_Demo">Esittely</message>
+  <message id="Menu1_Select_Table">Valitse kenttä</message>
+  <message id="Menu1_Player_Controls">Pelin ohjaimet...</message>
+  <message id="Menu1_1Player">1 pelaaja</message>
+  <message id="Menu1_2Players">2 pelaajaa</message>
+  <message id="Menu1_3Players">3 pelaajaa</message>
+  <message id="Menu1_4Players">4 pelaajaa</message>
+  <message id="Menu1_Game">Peli</message>
+  <message id="Menu1_Options">Asetukset</message>
+  <message id="Menu1_Select_Players">Valitse pelaajat</message>
+  <message id="Menu1_Help">Ohje</message>
+  <message id="ControlJackpotDoubled">Tuplajättipotti</message>
+</language>

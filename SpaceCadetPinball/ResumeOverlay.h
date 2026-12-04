@@ -35,7 +35,7 @@ inline void Draw(int stage, float progress, bool russian)
 	int columns = -1, rows = 0;
 	if (!stage && cabinetLocale::international())
 	{
-		const char* p=cabinetLocale::text("ВПЕРЁД!","GO!");
+		const char* p=cabinetLocale::label(Ui::Go);
 		while (*p)
 		{
 			unsigned code;

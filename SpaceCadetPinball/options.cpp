@@ -422,18 +422,14 @@ struct HeldInput
 std::vector<HeldInput> heldInputs;
 std::vector<HeldInput> menuKeys;
 
-const char* textForLanguage(const char* ru, const char* en)
-{
-	return cabinetLocale::text(ru,en);
-}
 
 const char* actionName(GameBindings binding)
 {
 	switch (binding)
 	{
-	case GameBindings::ToggleMenuDisplay: return textForLanguage("Меню игры", "Game menu");
-	case GameBindings::CycleWindowSize: return textForLanguage("Следующий размер окна", "Cycle window size");
-	case GameBindings::ShowControlDialog: return textForLanguage("Настроить управление", "Configure controls");
+	case GameBindings::ToggleMenuDisplay: return cabinetLocale::label(Ui::GameMenu);
+	case GameBindings::CycleWindowSize: return cabinetLocale::label(Ui::CycleSize);
+	case GameBindings::ShowControlDialog: return cabinetLocale::label(Ui::Configure);
 	default: return pb::get_rc_string(options::Options.Key[~binding].Description);
 	}
 }
@@ -635,14 +631,12 @@ void options::InputDown(GameInput input)
 	}
 	if (input == GameInput(InputTypes::Keyboard, SDLK_F1))
 	{
-		bindingFeedback = textForLanguage("F1 открывает помощь. Нажмите другую клавишу.",
-		                                  "F1 opens Help. Press another key.");
+		bindingFeedback = cabinetLocale::label(Ui::ReservedF1);
 		return;
 	}
 	if (input == GameInput(InputTypes::GameController, SDL_CONTROLLER_BUTTON_START) && capture != GameBindings::ToggleMenuDisplay)
 	{
-		bindingFeedback = textForLanguage("Start / Options открывает меню. Нажмите другую кнопку.",
-		                                  "Start / Options opens the menu. Press another button.");
+		bindingFeedback = cabinetLocale::label(Ui::ReservedStart);
 		return;
 	}
 	int slot = -1;
@@ -667,19 +661,17 @@ void options::InputDown(GameInput input)
 	CancelBinding();
 	bindingFeedback = std::string(actionName(applied)) + "  ·  " + input.GetShortInputDescription();
 	if (previous != GameBindings::Max)
-		bindingFeedback += std::string(textForLanguage("  (перенесено с «", "  (moved from “")) +
-		                   actionName(previous) + textForLanguage("»)", "”)");
+		bindingFeedback += std::string(cabinetLocale::label(Ui::MovedFrom)) +
+		                   actionName(previous) + cabinetLocale::label(Ui::CloseQuote);
 	saveControls();
 }
 
 void options::DrawControlBindings()
 {
 	if (WaitingForInput())
-		ImGui::TextWrapped("%s  ·  %s", actionName(capture), textForLanguage("Нажмите клавишу или кнопку. Esc — отмена.",
-		                                                                     "Press a key or button. Esc cancels."));
+		ImGui::TextWrapped("%s  ·  %s", actionName(capture), cabinetLocale::label(Ui::InputPrompt));
 	else
-		ImGui::TextWrapped("%s", textForLanguage("Выберите действие и нажмите нужную клавишу, кнопку мыши или геймпада.",
-		                                         "Select an action and press a key, mouse button or gamepad control."));
+		ImGui::TextWrapped("%s", cabinetLocale::label(Ui::SelectAction));
 	if (!bindingFeedback.empty()) ImGui::TextWrapped("%s", bindingFeedback.c_str());
 	if (!controllers.empty())
 	{
@@ -688,18 +680,16 @@ void options::DrawControlBindings()
 			ImGui::TextDisabled("%s", SDL_GameControllerName(it->second));
 	}
 	ImGui::Spacing();
-	ImGui::Checkbox(textForLanguage("Правый стик — пружина запуска", "Right stick pulls the plunger"), &Options.StickPlunger.V);
+	ImGui::Checkbox(cabinetLocale::label(Ui::StickLaunch), &Options.StickPlunger.V);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("%s", textForLanguage("Потяните вниз и отпустите в центр. Сила зависит от глубины хода.",
-		                                       "Pull down and release to center. The pull distance sets the launch strength."));
-	ImGui::Checkbox(textForLanguage("Левый стик — толчок стола", "Left stick nudges the table"), &Options.StickNudge.V);
+		cabinetLocale::tooltip(Ui::PullStrength);
+	ImGui::Checkbox(cabinetLocale::label(Ui::StickNudge), &Options.StickNudge.V);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("%s", textForLanguage("Отклоните влево, вправо или вверх. Для следующего толчка верните стик в центр.",
-		                                       "Flick left, right or up. Return to center before the next nudge."));
+		cabinetLocale::tooltip(Ui::NudgeHelp);
 	ImGui::Spacing();
 	static int keyboardColumn = 0;
 	constexpr int keyboardSlots[] = {0, 3, 4};
-	ImGui::TextUnformatted(textForLanguage("Назначение клавиши", "Keyboard binding"));
+	ImGui::TextUnformatted(cabinetLocale::label(Ui::KeyBinding));
 	for (int i = 0; i < 3; ++i)
 	{
 		ImGui::SameLine();
@@ -708,10 +698,10 @@ void options::DrawControlBindings()
 	}
 	if (ImGui::BeginTable("##bindings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
 	{
-		ImGui::TableSetupColumn(textForLanguage("Действие", "Action"), ImGuiTableColumnFlags_WidthStretch, 2.0f);
-		ImGui::TableSetupColumn(textForLanguage("Клавиши", "Keyboard"), ImGuiTableColumnFlags_WidthStretch, 1.15f);
-		ImGui::TableSetupColumn(textForLanguage("Мышь", "Mouse"), ImGuiTableColumnFlags_WidthStretch, 1.f);
-		ImGui::TableSetupColumn(textForLanguage("Геймпад", "Gamepad"), ImGuiTableColumnFlags_WidthStretch, 1.1f);
+		ImGui::TableSetupColumn(cabinetLocale::label(Ui::Action), ImGuiTableColumnFlags_WidthStretch, 2.0f);
+		ImGui::TableSetupColumn(cabinetLocale::label(Ui::Keyboard), ImGuiTableColumnFlags_WidthStretch, 1.15f);
+		ImGui::TableSetupColumn(cabinetLocale::label(Ui::Mouse), ImGuiTableColumnFlags_WidthStretch, 1.f);
+		ImGui::TableSetupColumn(cabinetLocale::label(Ui::Gamepad), ImGuiTableColumnFlags_WidthStretch, 1.1f);
 		ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
 		for (int col = 0; col < 4; ++col)
 		{
@@ -740,7 +730,7 @@ void options::DrawControlBindings()
 		ImGui::EndTable();
 	}
 	ImGui::Spacing();
-	if (ImGui::Button(textForLanguage("Вернуть стандартные кнопки", "Restore default bindings")))
+	if (ImGui::Button(cabinetLocale::label(Ui::ResetKeys)))
 	{
 		for (auto& control : Options.Key) control.Reset();
 		CancelBinding();
@@ -900,7 +890,7 @@ std::string GameInput::GetShortInputDescription() const
 	case InputTypes::Keyboard:
 		if (cabinetLocale::international()) {
 			switch (Value) {
-			case SDLK_SPACE: return textForLanguage("Пробел","Space");
+			case SDLK_SPACE: return cabinetLocale::label(Ui::Space);
 			case SDLK_LEFT: return "←";
 			case SDLK_RIGHT: return "→";
 			case SDLK_UP: return "↑";
@@ -909,17 +899,17 @@ std::string GameInput::GetShortInputDescription() const
 		}
 		switch (Value)
 		{
-		case SDLK_LSHIFT: return textForLanguage("Левый Shift", "Left Shift");
-		case SDLK_RSHIFT: return textForLanguage("Правый Shift", "Right Shift");
-		case SDLK_LCTRL: return textForLanguage("Левый Ctrl", "Left Ctrl");
-		case SDLK_RCTRL: return textForLanguage("Правый Ctrl", "Right Ctrl");
+		case SDLK_LSHIFT: return cabinetLocale::label(Ui::LeftShift);
+		case SDLK_RSHIFT: return cabinetLocale::label(Ui::RightShift);
+		case SDLK_LCTRL: return cabinetLocale::label(Ui::LeftCtrl);
+		case SDLK_RCTRL: return cabinetLocale::label(Ui::RightCtrl);
 		default: keyName = SDL_GetKeyName(Value); break;
 		}
 		break;
 	case InputTypes::Mouse:
-		if (Value == SDL_BUTTON_LEFT) keyName = textForLanguage("Левая", "Left");
-		else if (Value == SDL_BUTTON_MIDDLE) keyName = textForLanguage("Средняя", "Middle");
-		else if (Value == SDL_BUTTON_RIGHT) keyName = textForLanguage("Правая", "Right");
+		if (Value == SDL_BUTTON_LEFT) keyName = cabinetLocale::label(Ui::Left);
+		else if (Value == SDL_BUTTON_MIDDLE) keyName = cabinetLocale::label(Ui::Middle);
+		else if (Value == SDL_BUTTON_RIGHT) keyName = cabinetLocale::label(Ui::Right);
 		else if (Value >= SDL_BUTTON_X1 && Value <= SDL_BUTTON_X2)
 			keyName = mouseButtons[Value];
 		else
@@ -928,7 +918,7 @@ std::string GameInput::GetShortInputDescription() const
 	case InputTypes::GameController:
 		if (cabinetLocale::international() && Value>=SDL_CONTROLLER_BUTTON_DPAD_UP && Value<=SDL_CONTROLLER_BUTTON_DPAD_RIGHT) {
 			const char* direction[]={"↑","↓","←","→"};
-			return std::string(textForLanguage("Крестовина","D-pad"))+" "+direction[Value-SDL_CONTROLLER_BUTTON_DPAD_UP];
+			return std::string(cabinetLocale::label(Ui::Dpad))+" "+direction[Value-SDL_CONTROLLER_BUTTON_DPAD_UP];
 		}
 		if (Value >= SDL_CONTROLLER_BUTTON_A && Value <= SDL_CONTROLLER_BUTTON_Y)
 		{
@@ -936,8 +926,8 @@ std::string GameInput::GetShortInputDescription() const
 			auto type = pad != controllers.end() ? SDL_GameControllerGetType(pad->second) : SDL_CONTROLLER_TYPE_UNKNOWN;
 			if (type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5 || type == SDL_CONTROLLER_TYPE_PS3)
 			{
-				const char* symbols[] = { textForLanguage("Крест", "Cross"), textForLanguage("Круг", "Circle"),
-				                          textForLanguage("Квадрат", "Square"), textForLanguage("Треугольник", "Triangle") };
+				const char* symbols[] = { cabinetLocale::label(Ui::Cross), cabinetLocale::label(Ui::Circle),
+				                          cabinetLocale::label(Ui::Square), cabinetLocale::label(Ui::Triangle) };
 				return symbols[Value];
 			}
 		}

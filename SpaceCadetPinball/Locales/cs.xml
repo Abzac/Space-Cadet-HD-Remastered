@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="cs">
+  <ui id="Action">Akce</ui>
+  <ui id="Back">Zpět</ui>
+  <ui id="Circle">Kruh</ui>
+  <ui id="Classic">Klasický</ui>
+  <ui id="ClearBoard">Vymazat tabulku</ui>
+  <ui id="ClearClassic">Smazat pět klasických rekordů?</ui>
+  <ui id="ClearMeditative">Smazat pět meditativních rekordů?</ui>
+  <ui id="ClearQuestion">Vymazat tabulku?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR na podporovaném displeji</ui>
+  <ui id="Configure">Nastavit ovládání</ui>
+  <ui id="ConfirmQuit">Ukončit hru</ui>
+  <ui id="Controls">Ovládání</ui>
+  <ui id="Cross">Křížek</ui>
+  <ui id="CycleSize">Změnit velikost okna</ui>
+  <ui id="Dpad">Směrový kříž</ui>
+  <ui id="EraseScores">Smazat rekordy</ui>
+  <ui id="FairHelp">Opakované boční návraty, plná nádrž a poslední šance na špičce pálky.</ui>
+  <ui id="FirstScore">Dohrajte hru a zapište první rekord.</ui>
+  <ui id="Fullscreen">Celá obrazovka</ui>
+  <ui id="FullscreenHelp"> · Celá obrazovka     </ui>
+  <ui id="GameMenu">Herní nabídka</ui>
+  <ui id="Gamepad">Gamepad</ui>
+  <ui id="Go">TEĎ!</ui>
+  <ui id="HDGraphics">HD grafika a osvětlení</ui>
+  <ui id="Help">Nápověda</ui>
+  <ui id="High">3 · Vysoká</ui>
+  <ui id="HintBoth">M/S Hudba/Zvuk</ui>
+  <ui id="HintDisplay">F4/F7 Obraz</ui>
+  <ui id="HintHelp">F1 Nápověda</ui>
+  <ui id="HintMenu">Esc Menu</ui>
+  <ui id="HintMusic">M Hudba</ui>
+  <ui id="HintSound">S Zvuk</ui>
+  <ui id="HowToPlay">Jak hrát</ui>
+  <ui id="Impacts">Nárazy kuličky</ui>
+  <ui id="InputPrompt">Stiskněte klávesu nebo tlačítko. Esc zruší volbu.</ui>
+  <ui id="KeyBinding">Přiřazení kláves</ui>
+  <ui id="Keyboard">Klávesnice</ui>
+  <ui id="LampWear">Opotřebení světel</ui>
+  <ui id="Language">Jazyk</ui>
+  <ui id="Launch">Odpal</ui>
+  <ui id="LaunchHelp">Podržte tlačítko odpalu a pusťte ho. Udržujte kuličku ve hře pálkami.</ui>
+  <ui id="LaunchStickHelp">Stáhněte pravou páčku dolů a pusťte ji.</ui>
+  <ui id="Left">Levé</ui>
+  <ui id="LeftCtrl">Levý Ctrl</ui>
+  <ui id="LeftFlipper">Levá pálka</ui>
+  <ui id="LeftShift">Levý Shift</ui>
+  <ui id="Low">1 · Nízká</ui>
+  <ui id="Meditative">Meditativní</ui>
+  <ui id="Medium">2 · Střední</ui>
+  <ui id="Middle">Střední</ui>
+  <ui id="MissionHelp">Zasáhněte cíl mise a pak vystřelte na startovací rampu. Sledujte šipky a displej, sbírejte body a hodnosti.</ui>
+  <ui id="Missions">Mise</ui>
+  <ui id="ModeChange">Změnou režimu začne nová hra.</ui>
+  <ui id="Mouse">Myš</ui>
+  <ui id="MovedFrom">  (převzato z «</ui>
+  <ui id="Music">Hudba</ui>
+  <ui id="NewGame">Mezerník – nová hra</ui>
+  <ui id="NewScore">Nový rekord</ui>
+  <ui id="NextWindowSize">Další velikost okna</ui>
+  <ui id="Nudge">Šťouchnutí</ui>
+  <ui id="NudgeHelp">Vychylte páčku vlevo, vpravo či nahoru a vraťte ji do středu.</ui>
+  <ui id="NudgeStickHelp">Vychýlením levé páčky šťouchnete do stolu.</ui>
+  <ui id="OriginalMIDI">Původní MIDI</ui>
+  <ui id="OutputHDR">Výstup: HDR · scRGB</ui>
+  <ui id="OutputSDR">Výstup: SDR</ui>
+  <ui id="PadCircle">B / Kruh</ui>
+  <ui id="PadCross">A / Křížek</ui>
+  <ui id="PadSquare">X / Čtverec</ui>
+  <ui id="PadTriangle">Y / Trojúhelník</ui>
+  <ui id="PauseHelp"> · Pauza, Mezerník · Pokračovat.
+</ui>
+  <ui id="PauseMessage">Pauza
+%sMezerník</ui>
+  <ui id="Pilot">Jméno pilota</ui>
+  <ui id="Play">Hrát</ui>
+  <ui id="PullStrength">Táhněte dolů a pusťte. Délka tahu určuje sílu.</ui>
+  <ui id="Quit">Ukončit</ui>
+  <ui id="QuitGame">Ukončit hru</ui>
+  <ui id="QuitQuestion">Ukončit rozehranou hru a odejít?</ui>
+  <ui id="Rank">Pořadí</ui>
+  <ui id="ReservedF1">F1 otevírá nápovědu. Zvolte jinou klávesu.</ui>
+  <ui id="ReservedStart">Start / Options otevírá nabídku. Zvolte jiné tlačítko.</ui>
+  <ui id="ResetKeys">Obnovit výchozí ovládání</ui>
+  <ui id="Resume">Pokračovat</ui>
+  <ui id="ResumeCountdown">Odpočet po pauze</ui>
+  <ui id="Reverb">Dozvuk stolu</ui>
+  <ui id="Right">Pravé</ui>
+  <ui id="RightCtrl">Pravý Ctrl</ui>
+  <ui id="RightFlipper">Pravá pálka</ui>
+  <ui id="RightShift">Pravý Shift</ui>
+  <ui id="Saturation">Sytost hrací plochy</ui>
+  <ui id="SaveName">Uložit jméno</ui>
+  <ui id="Scores">Rekordy</ui>
+  <ui id="SelectAction">Vyberte akci a stiskněte klávesu nebo tlačítko myši či ovladače.</ui>
+  <ui id="Settings">Nastavení</ui>
+  <ui id="SmoothEdges">Vyhlazení hran</ui>
+  <ui id="SoundBank">Zvuková banka</ui>
+  <ui id="Space">Mezerník</ui>
+  <ui id="Square">Čtverec</ui>
+  <ui id="Stereo">Prostorové stereo</ui>
+  <ui id="StickLaunch">Odpal pravou páčkou</ui>
+  <ui id="StickNudge">Šťouchnutí levou páčkou</ui>
+  <ui id="SwitchTab">Přepnout kartu</ui>
+  <ui id="TableSounds">Zvuky stolu</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klasický</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditativní</ui>
+  <ui id="Triangle">Trojúhelník</ui>
+  <ui id="Up">Nahoru</ui>
+  <ui id="WindowHelp"> · Velikost okna</ui>
+  <ui id="WindowSize">Velikost okna</ui>
+  <message id="STRING101">Ocenění novým míčkem</message>
+  <message id="STRING102">Míček uzamčen</message>
+  <message id="STRING103">Centrální místo
+%ld</message>
+  <message id="STRING104">Ocenění bonusem
+%ld</message>
+  <message id="STRING105">Bonus aktivován</message>
+  <message id="STRING106">Vylepšení zbraní</message>
+  <message id="STRING107">Vylepšení motoru</message>
+  <message id="STRING108">Bonus navršení do 1 miliónu</message>
+  <message id="STRING109">Možnost míčku navíc
+%ld</message>
+  <message id="STRING110">Míček navíc</message>
+  <message id="STRING111">Ocenění za rychlou trefu
+%ld</message>
+  <message id="STRING112">Závěrečná bitva vyhrána!</message>
+  <message id="STRING113">Hyperprostorový bonus
+%ld</message>
+  <message id="STRING114">Možnost hyperprostorového bonusu</message>
+  <message id="STRING115">Ocenění jackpotem
+%ld</message>
+  <message id="STRING116">Jackpot aktivován</message>
+  <message id="STRING117">Více míčků</message>
+  <message id="STRING118">Ocenění bonusem rampy</message>
+  <message id="STRING119">Odlehčení</message>
+  <message id="STRING120">Bonus rampy zapnut</message>
+  <message id="STRING121">Zrušení odlehčení vypnuto</message>
+  <message id="STRING122">Střela dovednosti
+%ld</message>
+  <message id="STRING123">Pauza
+%sMezerník</message>
+  <message id="STRING124">Pokračování hry</message>
+  <message id="STRING125">Mezerník – nová hra</message>
+  <message id="STRING126">Opatrně...</message>
+  <message id="STRING127">Hráč 1</message>
+  <message id="STRING128">Hráč 2</message>
+  <message id="STRING129">Hráč 3</message>
+  <message id="STRING130">Hráč 4</message>
+  <message id="STRING131">Demo
+Hráč 1</message>
+  <message id="STRING132">Demo
+Hráč 2</message>
+  <message id="STRING133">Demo
+Hráč 3</message>
+  <message id="STRING134">Demo
+Hráč 4</message>
+  <message id="STRING135">Konec hry</message>
+  <message id="STRING136">KŘACH!</message>
+  <message id="STRING139">3D Pinball pro Windows - Space Cadet</message>
+  <message id="STRING141">Chcete smazat nejlepší výsledky?</message>
+  <message id="STRING142">Potvrdit</message>
+  <message id="STRING144">Upozornění:</message>
+  <message id="STRING145">Doplnění paliva lodi</message>
+  <message id="STRING146">Zvýšená gravitace</message>
+  <message id="STRING147">Přesun v čase vpřed</message>
+  <message id="STRING148">Přesun v čase zpět</message>
+  <message id="STRING149">Hvězdný vír!</message>
+  <message id="STRING150">Červí díra</message>
+  <message id="STRING151">Čekání na odpálení</message>
+  <message id="STRING152">Vylepšení vlajky</message>
+  <message id="STRING153">Podržení bonusu</message>
+  <message id="STRING154">Uznání prvního stupně</message>
+  <message id="STRING155">Uznání druhého stupně</message>
+  <message id="STRING156">Uznání třetího stupně</message>
+  <message id="STRING157">Násobení polí (x2)</message>
+  <message id="STRING158">Násobení polí (x3)</message>
+  <message id="STRING159">Násobení polí (x5)</message>
+  <message id="STRING160">Násobení polí (x10)</message>
+  <message id="STRING161">Nácvik míření</message>
+  <message id="STRING162">Nácvik odpálení</message>
+  <message id="STRING163">Nácvik návratu</message>
+  <message id="STRING164">Vědecký úkol</message>
+  <message id="STRING165">Bludná kometa</message>
+  <message id="STRING166">Černá díra</message>
+  <message id="STRING167">Vesmírná radiace</message>
+  <message id="STRING168">Honba na vetřelce</message>
+  <message id="STRING169">Vetřelci útočí</message>
+  <message id="STRING170">Záchrana</message>
+  <message id="STRING171">Získání satelitu</message>
+  <message id="STRING172">Průzkum</message>
+  <message id="STRING173">Stroj zkázy</message>
+  <message id="STRING174">Vesmírná epidemie</message>
+  <message id="STRING175">Tajné</message>
+  <message id="STRING176">Přesun v čase</message>
+  <message id="STRING177">Hvězdný vír</message>
+  <message id="STRING178">Úkol přijat
+%ld</message>
+  <message id="STRING179">Úkol splněn
+%ld</message>
+  <message id="STRING180">Vybrán úkol %s</message>
+  <message id="STRING181">Černá díra
+%ld</message>
+  <message id="STRING182">Normální gravitace
+%ld</message>
+  <message id="STRING183">Zvýšená gravitace
+%ld</message>
+  <message id="STRING184">Povýšení na hodnost %s</message>
+  <message id="STRING185">Kadet</message>
+  <message id="STRING186">Podporučík</message>
+  <message id="STRING187">Poručík</message>
+  <message id="STRING188">Nadporučík</message>
+  <message id="STRING189">Kapitán</message>
+  <message id="STRING190">Major</message>
+  <message id="STRING191">Podplukovník</message>
+  <message id="STRING192">Plukovník</message>
+  <message id="STRING193">Generál</message>
+  <message id="STRING194">Červí díra otevřena</message>
+  <message id="STRING195">Bonus za havárii
+%ld</message>
+  <message id="STRING196">Opakování míče</message>
+  <message id="STRING197">Nový míč</message>
+  <message id="STRING198">Nový míč hráče 1</message>
+  <message id="STRING199">Nový míč hráče 2</message>
+  <message id="STRING200">Nový míč hráče 3</message>
+  <message id="STRING201">Nový míč hráče 4</message>
+  <message id="STRING204">Co je hra 3D Pinball</message>
+  <message id="STRING205">Úkol vyberete trefou do cíle úkolu</message>
+  <message id="STRING206">Doplnění paliva</message>
+  <message id="STRING207">Vystřelením rampy přijmete úkol %s</message>
+  <message id="STRING208">Trefa do útočných nárazníků
+Zbývá: %d</message>
+  <message id="STRING209">Nácvik míření dokončen</message>
+  <message id="STRING210">Úkol zrušen</message>
+  <message id="STRING211">Zbývá odpálení: %d</message>
+  <message id="STRING212">Nácvik odpálení dokončen</message>
+  <message id="STRING213">Zbývá návratů: %d</message>
+  <message id="STRING214">Nácvik návratu dokončen</message>
+  <message id="STRING215">Upuštění cílů
+Zbývá: %d</message>
+  <message id="STRING216">Vědecký úkol dokončen</message>
+  <message id="STRING217">Pozor, nízký stav paliva</message>
+  <message id="STRING218">Vyplňte pravé zásobníky stavu ohrožení</message>
+  <message id="STRING219">Odpálení do hyperprostoru</message>
+  <message id="STRING220">Kometa zničena</message>
+  <message id="STRING221">Vstupte do červí díry</message>
+  <message id="STRING222">Radiace omezena</message>
+  <message id="STRING223">Vylepšete odpalovací nárazníky</message>
+  <message id="STRING224">Vstupte do černé díry</message>
+  <message id="STRING225">Černá díra zničena</message>
+  <message id="STRING226">Cíle
+Zbývá: %d</message>
+  <message id="STRING227">Xenomorfové zničeni</message>
+  <message id="STRING228">Vylepšete vlajky</message>
+  <message id="STRING229">Odpálení do hyperprostoru</message>
+  <message id="STRING230">Trosečníci zachráněni</message>
+  <message id="STRING231">Vetřelci odpuzeni</message>
+  <message id="STRING232">Trefte palivové cíle</message>
+  <message id="STRING233">Trefa do vzdálených útočných nárazníků
+Zbývá: %d</message>
+  <message id="STRING234">Satelit opraven</message>
+  <message id="STRING235">Překročení pruhu
+Zbývá: %d</message>
+  <message id="STRING236">Trefte míčkem palivovou klouzačku</message>
+  <message id="STRING237">Průzkum dokončen</message>
+  <message id="STRING238">Vystoupení z pruhu
+Zbývá: %d</message>
+  <message id="STRING239">Stroj zkázy zničen</message>
+  <message id="STRING240">Spuštěné vlajky: %d</message>
+  <message id="STRING241">Trefte převrácení vesmírného přesunu</message>
+  <message id="STRING242">Epidemie potlačena</message>
+  <message id="STRING243">Trefte žlutou červí díru</message>
+  <message id="STRING244">Trefte červenou červí díru</message>
+  <message id="STRING245">Trefte zelenou červí díru</message>
+  <message id="STRING246">Plány zachráněny</message>
+  <message id="STRING247">Odražené trefy
+Zbývá: %d</message>
+  <message id="STRING248">Trefte hyperprostorovou klouzačku nebo odpalovací rampu</message>
+  <message id="STRING249">Trefa zničení cíle
+Zbývá: %d</message>
+  <message id="STRING250">Trefa zobrazeného cíle
+Zbývá: %d</message>
+  <message id="STRING251">Překročení pruhu
+Zbývá: %d</message>
+  <message id="STRING252">Trefte míčkem palivovou klouzačku</message>
+  <message id="STRING253">Trefte odpalovací rampu</message>
+  <message id="STRING254">Trefte vlajky</message>
+  <message id="STRING255">Trefte červí díru</message>
+  <message id="STRING256">Hyperprostorová klouzačka, ukončující hvězdný vír</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Chyba:</message>
+  <message id="STRING271">Nelze nalézt další stoly.</message>
+  <message id="STRING272">3D Pinball
+Space Cadet</message>
+  <message id="STRING273">Povýšení na hodnost %s</message>
+  <message id="STRING274">Degradování na hodnost %s</message>
+  <message id="STRING275">Vylepšení útočných nárazníků</message>
+  <message id="STRING276">Vyplňte levé zásobníky stavu ohrožení</message>
+  <message id="STRING277">HIGH SCORE</message>
+  <message id="STRING279">Ke spuštění hry 3D Pinball není dostatek paměti.</message>
+  <message id="STRING280">Skóre hráče 1
+%ld</message>
+  <message id="STRING281">Skóre hráče 2
+%ld</message>
+  <message id="STRING282">Skóre hráče 3
+%ld</message>
+  <message id="STRING283">Skóre hráče 4
+%ld</message>
+  <message id="STRING284">Nejlepší výsledek 1
+%ld</message>
+  <message id="STRING285">Nejlepší výsledek 2
+%ld</message>
+  <message id="STRING286">Nejlepší výsledek 3
+%ld</message>
+  <message id="STRING287">Nejlepší výsledek 4
+%ld</message>
+  <message id="STRING288">Nejlepší výsledek 5
+%ld</message>
+  <message id="TextBoxColor">128 128 255   (R G B default font color)</message>
+  <message id="HIGHSCORES_Caption">Nejlepší výsledky</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Storno</message>
+  <message id="HIGHSCORES_Clear">Vymazat</message>
+  <message id="HIGHSCORES_Name">Jméno</message>
+  <message id="HIGHSCORES_Score">Skóre</message>
+  <message id="HIGHSCORES_Rank">Pořadí</message>
+  <message id="KEYMAPPER_Caption">Ovládání hry 3D Pinball</message>
+  <message id="KEYMAPPER_FlipperL">Levá páka</message>
+  <message id="KEYMAPPER_FlipperR">Pravá páka</message>
+  <message id="KEYMAPPER_Plunger">Píst</message>
+  <message id="KEYMAPPER_BumpLeft">Levý nárazník</message>
+  <message id="KEYMAPPER_BumpRight">Pravý nárazník</message>
+  <message id="KEYMAPPER_BumpBottom">Dolní nárazník</message>
+  <message id="KEYMAPPER_Default">Výchozí</message>
+  <message id="KEYMAPPER_Help1">Ovládání hry změníte vybráním ovládacího prvku a klepnutím na tlačítka šipek, která mění ovládací klávesy. Pak klepněte na tlačítko OK.</message>
+  <message id="KEYMAPPER_Help2">Původní nastavení hry 3D Pinball obnovíte klepnutím na tlačítko Výchozí a poté OK. Pokud chcete používat šipkové klávesy na numerické klávesnici, musí být indikátor Num Lock vypnutý.</message>
+  <message id="KEYMAPPER_Groupbox1">Možnosti ovládání</message>
+  <message id="KEYMAPPER_Groupbox2">Návod</message>
+  <message id="Menu1_New_Game">Nová hra</message>
+  <message id="Menu1_About_Pinball">O hře Pinball</message>
+  <message id="Menu1_High_Scores">Nejlepší výsledky...</message>
+  <message id="Menu1_Exit">Konec</message>
+  <message id="Menu1_Sounds">Zvuky</message>
+  <message id="Menu1_Music">Hudba</message>
+  <message id="Menu1_Help_Topics">Témata nápovědy</message>
+  <message id="Menu1_Launch_Ball">Vystřelit kuličku</message>
+  <message id="Menu1_Pause_Resume_Game">Pozastavit či pokračovat ve hře</message>
+  <message id="Menu1_Full_Screen">Celá obrazovka</message>
+  <message id="Menu1_Demo">Ukázka</message>
+  <message id="Menu1_Select_Table">Vybrat stůl</message>
+  <message id="Menu1_Player_Controls">Ovládání hry...</message>
+  <message id="Menu1_1Player">1 hráč</message>
+  <message id="Menu1_2Players">2 hráči</message>
+  <message id="Menu1_3Players">3 hráči</message>
+  <message id="Menu1_4Players">4 hráči</message>
+  <message id="Menu1_Game">Hra</message>
+  <message id="Menu1_Options">Možnosti</message>
+  <message id="Menu1_Select_Players">Počet hráčů</message>
+  <message id="Menu1_Help">Nápověda</message>
+  <message id="ControlJackpotDoubled">Dvojnásobný jackpot</message>
+</language>

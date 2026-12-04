@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 
 
 HERE = Path(__file__).resolve().parent
@@ -12,16 +13,15 @@ SOURCE = HERE.parents[1] / "SpaceCadetPinball"
 
 
 def cabinet_strings():
-    source = (SOURCE / "translations.cpp").read_text(encoding="utf-8-sig")
-    blocks = re.split(r"\bMsg::(\w+),\s*\{\s*(?=\{\s*Lang::)", source)
+    catalog = {code: {x.attrib['id']: x.text for x in
+                      ET.parse(SOURCE / 'Locales' / (code+'.xml')).getroot().findall('message')}
+               for code in ('en', 'ru')}
     entries = []
-    for key, block in zip(blocks[1::2], blocks[2::2]):
+    for key in catalog['en']:
         number = int(key[6:]) if key.startswith("STRING") else 0
         if not (101 <= number <= 136 or 145 <= number <= 201 or 205 <= number <= 256
                 or 272 <= number <= 277 or 280 <= number <= 288 or key == "ControlJackpotDoubled"):
             continue
-        languages = {lang: json.loads(value) for lang, value in
-                     re.findall(r'Lang::(English|Russian),\s*("(?:[^"\\]|\\.)*")', block)}
         group = "table"
         if 123 <= number <= 136 or 196 <= number <= 201 or number in (151, 272):
             group = "game"
@@ -31,7 +31,7 @@ def cabinet_strings():
             group = "mission"
         elif number == 277 or 280 <= number <= 288:
             group = "score"
-        entries.append(dict(id=number or key, group=group, ru=languages["Russian"], en=languages["English"]))
+        entries.append(dict(id=number or key, group=group, ru=catalog["ru"][key], en=catalog["en"][key]))
     gameplay = "\n".join((SOURCE / n).read_text(encoding="utf-8-sig")
                          for n in ("control.cpp", "pb.cpp", "TPinballTable.cpp"))
     referenced = set(re.findall(r"Msg::(STRING\d+|ControlJackpotDoubled)\b", gameplay))

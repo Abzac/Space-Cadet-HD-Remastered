@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<language code="nb">
+  <ui id="Action">Handling</ui>
+  <ui id="Back">Tilbake</ui>
+  <ui id="Circle">Sirkel</ui>
+  <ui id="Classic">Klassisk</ui>
+  <ui id="ClearBoard">Tøm listen</ui>
+  <ui id="ClearClassic">Slette de fem klassiske rekordene?</ui>
+  <ui id="ClearMeditative">Slette de fem meditative rekordene?</ui>
+  <ui id="ClearQuestion">Tømme listen?</ui>
+  <ui id="CloseQuote">»)</ui>
+  <ui id="CompatibleHDR">HDR på støttede skjermer</ui>
+  <ui id="Configure">Tilpass kontroller</ui>
+  <ui id="ConfirmQuit">Avslutt spillet</ui>
+  <ui id="Controls">Kontroller</ui>
+  <ui id="Cross">Kryss</ui>
+  <ui id="CycleSize">Bytt vindusstørrelse</ui>
+  <ui id="Dpad">Styrekors</ui>
+  <ui id="EraseScores">Slett rekorder</ui>
+  <ui id="FairHelp">Gjenbrukbare sidereturer, full tank og en siste sjanse ytterst på flipperen.</ui>
+  <ui id="FirstScore">Fullfør et spill for å sette den første rekorden.</ui>
+  <ui id="Fullscreen">Fullskjerm</ui>
+  <ui id="FullscreenHelp"> · Fullskjerm     </ui>
+  <ui id="GameMenu">Spillmeny</ui>
+  <ui id="Gamepad">Håndkontroll</ui>
+  <ui id="Go">KJØR!</ui>
+  <ui id="HDGraphics">HD-grafikk og lys</ui>
+  <ui id="Help">Hjelp</ui>
+  <ui id="High">3 · Høy</ui>
+  <ui id="HintBoth">M/S Musikk/Lyd</ui>
+  <ui id="HintDisplay">F4/F7 Skjerm</ui>
+  <ui id="HintHelp">F1 Hjelp</ui>
+  <ui id="HintMenu">Esc Meny</ui>
+  <ui id="HintMusic">M Musikk</ui>
+  <ui id="HintSound">S Lyd</ui>
+  <ui id="HowToPlay">Slik spiller du</ui>
+  <ui id="Impacts">Kulestøt</ui>
+  <ui id="InputPrompt">Trykk på en tast eller knapp. Esc avbryter.</ui>
+  <ui id="KeyBinding">Tastetildeling</ui>
+  <ui id="Keyboard">Tastatur</ui>
+  <ui id="LampWear">Lampeslitasje</ui>
+  <ui id="Language">Språk</ui>
+  <ui id="Launch">Skyt ut kula</ui>
+  <ui id="LaunchHelp">Hold inne utskytingsknappen og slipp. Hold kula i spill med flipperne.</ui>
+  <ui id="LaunchStickHelp">Trekk høyre spak ned og slipp for å skyte.</ui>
+  <ui id="Left">Venstre</ui>
+  <ui id="LeftCtrl">Venstre Ctrl</ui>
+  <ui id="LeftFlipper">Venstre flipper</ui>
+  <ui id="LeftShift">Venstre Shift</ui>
+  <ui id="Low">1 · Lav</ui>
+  <ui id="Meditative">Meditativ</ui>
+  <ui id="Medium">2 · Middels</ui>
+  <ui id="Middle">Midtre</ui>
+  <ui id="MissionHelp">Treff et oppdragsmål og skyt deretter opp utskytingsrampen. Følg pilene og displayet for å samle poeng og stige i grad.</ui>
+  <ui id="Missions">Oppdrag</ui>
+  <ui id="ModeChange">Bytte av modus starter et nytt spill.</ui>
+  <ui id="Mouse">Mus</ui>
+  <ui id="MovedFrom">  (flyttet fra «</ui>
+  <ui id="Music">Musikk</ui>
+  <ui id="NewGame">Mellomrom – nytt spill</ui>
+  <ui id="NewScore">Ny rekord</ui>
+  <ui id="NextWindowSize">Neste størrelse</ui>
+  <ui id="Nudge">Dytt</ui>
+  <ui id="NudgeHelp">Vipp til venstre, høyre eller opp. Før spaken tilbake til midten.</ui>
+  <ui id="NudgeStickHelp">Vipp venstre spak for å dytte bordet.</ui>
+  <ui id="OriginalMIDI">Original MIDI</ui>
+  <ui id="OutputHDR">Visning: HDR · scRGB</ui>
+  <ui id="OutputSDR">Visning: SDR</ui>
+  <ui id="PadCircle">B / Sirkel</ui>
+  <ui id="PadCross">A / Kryss</ui>
+  <ui id="PadSquare">X / Firkant</ui>
+  <ui id="PadTriangle">Y / Trekant</ui>
+  <ui id="PauseHelp"> · Pause, Mellomrom · Fortsett.
+</ui>
+  <ui id="PauseMessage">Pause
+%sMellomrom</ui>
+  <ui id="Pilot">Pilotnavn</ui>
+  <ui id="Play">Spill</ui>
+  <ui id="PullStrength">Trekk ned og slipp. Avstanden bestemmer kraften.</ui>
+  <ui id="Quit">Avslutt</ui>
+  <ui id="QuitGame">Avslutt spillet</ui>
+  <ui id="QuitQuestion">Avslutte spillet og lukke vinduet?</ui>
+  <ui id="Rank">Plass</ui>
+  <ui id="ReservedF1">F1 åpner hjelpen. Velg en annen tast.</ui>
+  <ui id="ReservedStart">Start / Options åpner menyen. Velg en annen knapp.</ui>
+  <ui id="ResetKeys">Gjenopprett standardvalg</ui>
+  <ui id="Resume">Fortsett</ui>
+  <ui id="ResumeCountdown">Nedtelling etter pause</ui>
+  <ui id="Reverb">Romklang</ui>
+  <ui id="Right">Høyre</ui>
+  <ui id="RightCtrl">Høyre Ctrl</ui>
+  <ui id="RightFlipper">Høyre flipper</ui>
+  <ui id="RightShift">Høyre Shift</ui>
+  <ui id="Saturation">Fargemetning</ui>
+  <ui id="SaveName">Lagre navn</ui>
+  <ui id="Scores">Rekorder</ui>
+  <ui id="SelectAction">Velg en handling og trykk på en tast, museknapp eller kontrollerknapp.</ui>
+  <ui id="Settings">Innstillinger</ui>
+  <ui id="SmoothEdges">Glatt ut kanter</ui>
+  <ui id="SoundBank">Lydbank</ui>
+  <ui id="Space">Mellomrom</ui>
+  <ui id="Square">Firkant</ui>
+  <ui id="Stereo">Posisjonert stereo</ui>
+  <ui id="StickLaunch">Utskyting med høyre spak</ui>
+  <ui id="StickNudge">Dytt med venstre spak</ui>
+  <ui id="SwitchTab">Bytt fane</ui>
+  <ui id="TableSounds">Bordlyder</ui>
+  <ui id="TitleClassic">Space Cadet HD Remastered · Klassisk</ui>
+  <ui id="TitleMed">Space Cadet HD Remastered · Meditativ</ui>
+  <ui id="Triangle">Trekant</ui>
+  <ui id="Up">Opp</ui>
+  <ui id="WindowHelp"> · Vindusstørrelse</ui>
+  <ui id="WindowSize">Vindusstørrelse</ui>
+  <message id="STRING101">Vunnet nytt spill</message>
+  <message id="STRING102">Låst ball</message>
+  <message id="STRING103">Midtstolpe
+%ld</message>
+  <message id="STRING104">Vunnet bonus
+%ld</message>
+  <message id="STRING105">Bonus på</message>
+  <message id="STRING106">Våpen oppgradert</message>
+  <message id="STRING107">Motor oppgradert</message>
+  <message id="STRING108">Bonus opp 1 million</message>
+  <message id="STRING109">Ekstra ball tilgjengelig
+%ld</message>
+  <message id="STRING110">Ekstra ball</message>
+  <message id="STRING111">Pris for refleksskudd
+%ld</message>
+  <message id="STRING112">Vant siste slag</message>
+  <message id="STRING113">Hyperrombonus
+%ld</message>
+  <message id="STRING114">Hyperrombonus tilgjengelig</message>
+  <message id="STRING115">Jackpot
+%ld</message>
+  <message id="STRING116">Jackpot aktivert</message>
+  <message id="STRING117">Multiball</message>
+  <message id="STRING118">Rampebonus</message>
+  <message id="STRING119">Lagt til lys</message>
+  <message id="STRING120">Rampebonus på</message>
+  <message id="STRING121">Tilbakestillingslys av</message>
+  <message id="STRING122">Dyktighetsskudd
+%ld</message>
+  <message id="STRING123">Pause
+%sMellomrom</message>
+  <message id="STRING124">Fortsett spillet</message>
+  <message id="STRING125">Mellomrom – nytt spill</message>
+  <message id="STRING126">Forsiktig...</message>
+  <message id="STRING127">Spiller 1</message>
+  <message id="STRING128">Spiller 2</message>
+  <message id="STRING129">Spiller 3</message>
+  <message id="STRING130">Spiller 4</message>
+  <message id="STRING131">Demo
+Spiller 1</message>
+  <message id="STRING132">Demo
+Spiller 2</message>
+  <message id="STRING133">Demo
+Spiller 3</message>
+  <message id="STRING134">Demo
+Spiller 4</message>
+  <message id="STRING135">Spillet er slutt</message>
+  <message id="STRING136">TILT!</message>
+  <message id="STRING139">3D Pinball for Windows - Romkadett</message>
+  <message id="STRING141">Slette Beste resultater?</message>
+  <message id="STRING142">Bekreft</message>
+  <message id="STRING144">Advarsel!</message>
+  <message id="STRING145">Nybunkret skip</message>
+  <message id="STRING146">Tyngdekraftsbrønn</message>
+  <message id="STRING147">Tidssprang forover</message>
+  <message id="STRING148">Tidssprang bakover</message>
+  <message id="STRING149">Malstrøm!</message>
+  <message id="STRING150">Ormebol</message>
+  <message id="STRING151">Venter på utstasjonering</message>
+  <message id="STRING152">Flagg oppgradert</message>
+  <message id="STRING153">Behold bonus</message>
+  <message id="STRING154">Medalje for 1. nivå</message>
+  <message id="STRING155">Medalje for 2. nivå</message>
+  <message id="STRING156">Medalje for 3. nivå</message>
+  <message id="STRING157">Feltmultiplikator: 2</message>
+  <message id="STRING158">Feltmultiplikator: 3</message>
+  <message id="STRING159">Feltmultiplikator: 5</message>
+  <message id="STRING160">Feltmultiplikator: 10</message>
+  <message id="STRING161">Skyteøvelse</message>
+  <message id="STRING162">Utskytingstrening</message>
+  <message id="STRING163">Tilbakekomsttrening</message>
+  <message id="STRING164">Vitenskapelig</message>
+  <message id="STRING165">Komet ute av kurs</message>
+  <message id="STRING166">Svart hull</message>
+  <message id="STRING167">Romstråling</message>
+  <message id="STRING168">Gulljakt</message>
+  <message id="STRING169">Romtrussel</message>
+  <message id="STRING170">Redning</message>
+  <message id="STRING171">Satelittgjenvinning</message>
+  <message id="STRING172">Rekognosering</message>
+  <message id="STRING173">Helvetesmaskin</message>
+  <message id="STRING174">Kosmisk pest</message>
+  <message id="STRING175">Hemmelighet</message>
+  <message id="STRING176">Tidssprang</message>
+  <message id="STRING177">Malstrøm</message>
+  <message id="STRING178">Oppdrag godtatt
+%ld</message>
+  <message id="STRING179">Oppdrag fullført
+%ld</message>
+  <message id="STRING180">%s-oppdrag valgt</message>
+  <message id="STRING181">Svart hull
+%ld</message>
+  <message id="STRING182">Normalisert tyngdekraft
+%ld</message>
+  <message id="STRING183">Tyngdekraftsbrønn
+%ld</message>
+  <message id="STRING184">Forfremmelse til %s</message>
+  <message id="STRING185">Kadett</message>
+  <message id="STRING186">Fenrik</message>
+  <message id="STRING187">Løytnant</message>
+  <message id="STRING188">Kapteinløytnant</message>
+  <message id="STRING189">Orlogskaptein</message>
+  <message id="STRING190">Kommandørkaptein</message>
+  <message id="STRING191">Kommandør</message>
+  <message id="STRING192">Viseadmiral</message>
+  <message id="STRING193">Admiral</message>
+  <message id="STRING194">Åpnet ormebol</message>
+  <message id="STRING195">Krasjbonus
+%ld</message>
+  <message id="STRING196">Ekstraball</message>
+  <message id="STRING197">Utstasjoner på nytt</message>
+  <message id="STRING198">Spiller 1 Skyt igjen</message>
+  <message id="STRING199">Spiller 2 Skyt igjen</message>
+  <message id="STRING200">Spiller 3 Skyt igjen</message>
+  <message id="STRING201">Spiller 4 Skyt igjen</message>
+  <message id="STRING204">Om 3D Pinball</message>
+  <message id="STRING205">Treff mål for å velge oppdrag</message>
+  <message id="STRING206">Bunkre skip på nytt</message>
+  <message id="STRING207">Skyt ut for å godta %s-oppdrag</message>
+  <message id="STRING208">Gjenstående
+angrepsbumpertreff: %d</message>
+  <message id="STRING209">Skyteøvelse bestått</message>
+  <message id="STRING210">Oppdrag avbrutt</message>
+  <message id="STRING211">Gjenstående utskytinger: %d</message>
+  <message id="STRING212">Utskytingstrening bestått</message>
+  <message id="STRING213">Gjenstående tilbakekomster: %d</message>
+  <message id="STRING214">Tilbakekomsttrening bestått</message>
+  <message id="STRING215">Gjenstående
+bombemål: %d</message>
+  <message id="STRING216">Vitenskapelig oppdrag fullført</message>
+  <message id="STRING217">Advarsel!  Lite drivstoff.</message>
+  <message id="STRING218">Fyll høyre farebanker</message>
+  <message id="STRING219">Hyperrom-start</message>
+  <message id="STRING220">Komet ødelagt</message>
+  <message id="STRING221">Gå inn i ormebol</message>
+  <message id="STRING222">Eliminert stråling</message>
+  <message id="STRING223">Oppgrader angrepsbumpere</message>
+  <message id="STRING224">Gå inn i svart hull</message>
+  <message id="STRING225">Svart hull er eliminert</message>
+  <message id="STRING226">Gjenstående
+mål: %d</message>
+  <message id="STRING227">Ødelagte fremmedformer</message>
+  <message id="STRING228">Oppgraderte flagg</message>
+  <message id="STRING229">Hyperrom-start</message>
+  <message id="STRING230">Overlevende reddet</message>
+  <message id="STRING231">Romvesener slått tilbake</message>
+  <message id="STRING232">Traff drivstoffmål</message>
+  <message id="STRING233">Gjenstående fjernangreps-
+bumpertreff: %d</message>
+  <message id="STRING234">Satellitt reparert</message>
+  <message id="STRING235">Gjenstående
+banepasseringer: %d</message>
+  <message id="STRING236">Skyt ball opp drivstoffsjakt</message>
+  <message id="STRING237">Undersøkelsen fullført</message>
+  <message id="STRING238">Gjenstående utbane-
+passeringer: %d</message>
+  <message id="STRING239">Helvetesmaskinen ødelagt</message>
+  <message id="STRING240">Rulleflagg: %d</message>
+  <message id="STRING241">Traff rulle for Romsprang</message>
+  <message id="STRING242">Pesten eliminert</message>
+  <message id="STRING243">Traff gult ormebol</message>
+  <message id="STRING244">Traff rødt ormebol</message>
+  <message id="STRING245">Traff grønt ormebol</message>
+  <message id="STRING246">Fant planer</message>
+  <message id="STRING247">Trampoline-
+treff: %d</message>
+  <message id="STRING248">Traff Hyperromsjakt eller utskytingsrampe</message>
+  <message id="STRING249">Gjenstående trufne
+bombemål: %d</message>
+  <message id="STRING250">Gjenstående
+blinkmåltreff: %d</message>
+  <message id="STRING251">Gjenstående
+banepasseringer: %d</message>
+  <message id="STRING252">Skyt ball opp drivstoffsjakt</message>
+  <message id="STRING253">Truffet utskytingsrampe</message>
+  <message id="STRING254">Traff flagg</message>
+  <message id="STRING255">Traff ormebol</message>
+  <message id="STRING256">Hyperromsjakt for å avslutte malstrøm</message>
+  <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
+  <message id="STRING270">Feil:</message>
+  <message id="STRING271">Finner ikke andre bord.</message>
+  <message id="STRING272">3D Pinball
+Romkadett</message>
+  <message id="STRING273">Forfremmelse til %s</message>
+  <message id="STRING274">Degradering til %s</message>
+  <message id="STRING275">Oppgrader angrepsbumpere</message>
+  <message id="STRING276">Fyll venstre farebanker</message>
+  <message id="STRING277">BESTE RESULTATER</message>
+  <message id="STRING279">Ikke nok minne til å kjøre 3D Pinball.</message>
+  <message id="STRING280">Spiller 1s resultat
+%ld</message>
+  <message id="STRING281">Spiller 2s resultat
+%ld</message>
+  <message id="STRING282">Spiller 3s resultat
+%ld</message>
+  <message id="STRING283">Spiller 4s resultat
+%ld</message>
+  <message id="STRING284">Beste resultat 1
+%ld</message>
+  <message id="STRING285">Beste resultat 2
+%ld</message>
+  <message id="STRING286">Beste resultat 3
+%ld</message>
+  <message id="STRING287">Beste resultat 4
+%ld</message>
+  <message id="STRING288">Beste resultat 5
+%ld</message>
+  <message id="TextBoxColor">255 255 255   (R G B standard skriftfarge)</message>
+  <message id="HIGHSCORES_Caption">Beste resultater</message>
+  <message id="GenericOk">OK</message>
+  <message id="GenericCancel">Avbryt</message>
+  <message id="HIGHSCORES_Clear">Nullstill</message>
+  <message id="HIGHSCORES_Name">Navn</message>
+  <message id="HIGHSCORES_Score">Poeng</message>
+  <message id="HIGHSCORES_Rank">Plassering</message>
+  <message id="KEYMAPPER_Caption">3D Pinball - Spillkontroller</message>
+  <message id="KEYMAPPER_FlipperL">Venstre flipper</message>
+  <message id="KEYMAPPER_FlipperR">Høyre flipper</message>
+  <message id="KEYMAPPER_Plunger">Utskyter</message>
+  <message id="KEYMAPPER_BumpLeft">Dunk venstre bordkant</message>
+  <message id="KEYMAPPER_BumpRight">Dunk høyre bordkant</message>
+  <message id="KEYMAPPER_BumpBottom">Dunk nedre kant</message>
+  <message id="KEYMAPPER_Default">Standard</message>
+  <message id="KEYMAPPER_Help1">Hvis du vil endre spillkontrollene, velger du spillkontrollene du vil bruke og velger i rullegardinlisten hvilke taster som skal representere dem (du kan også bruke piltastene for å velge). Velg deretter OK.</message>
+  <message id="KEYMAPPER_Help2">Velg Standard hvis du vil tilbakestille 3D Pinball til originalinnstillingene. Deretter velger du OK. Hvis du vil bruke pilene på det numeriske tastaturet, må Num Lock være deaktivert.</message>
+  <message id="KEYMAPPER_Groupbox1">Kontrollalternativer</message>
+  <message id="KEYMAPPER_Groupbox2">Instruksjoner</message>
+  <message id="Menu1_New_Game">Nytt spill</message>
+  <message id="Menu1_About_Pinball">Om Pinball</message>
+  <message id="Menu1_High_Scores">Beste resultater...</message>
+  <message id="Menu1_Exit">Avslutt</message>
+  <message id="Menu1_Sounds">Lyder</message>
+  <message id="Menu1_Music">Musikk</message>
+  <message id="Menu1_Help_Topics">Emner i Hjelp</message>
+  <message id="Menu1_Launch_Ball">Skyt ut ball</message>
+  <message id="Menu1_Pause_Resume_Game">Pause/gjenoppta spill</message>
+  <message id="Menu1_Full_Screen">Full skjerm</message>
+  <message id="Menu1_Demo">Demonstrasjon</message>
+  <message id="Menu1_Select_Table">Velg bord</message>
+  <message id="Menu1_Player_Controls">Spillkontroller...</message>
+  <message id="Menu1_1Player">1 spiller</message>
+  <message id="Menu1_2Players">2 spillere</message>
+  <message id="Menu1_3Players">3 spillere</message>
+  <message id="Menu1_4Players">4 spillere</message>
+  <message id="Menu1_Game">Spill</message>
+  <message id="Menu1_Options">Alternativer</message>
+  <message id="Menu1_Select_Players">Velg spillere</message>
+  <message id="Menu1_Help">Hjelp</message>
+  <message id="ControlJackpotDoubled">Dobbel jackpot</message>
+</language>

@@ -48,10 +48,6 @@ namespace
 		options::ReleaseActiveInputs();
 	}
 
-	const char* wording(const char* russian, const char* english)
-	{
-		return cabinetLocale::text(russian,english);
-	}
 
 	SDL_Rect usableDisplay()
 	{
@@ -130,8 +126,8 @@ void winmain::SetWindowSize(int width, int height)
 
 void winmain::UpdateWindowTitle()
 {
-	SDL_SetWindowTitle(MainWindow, pb::FairMode ? wording("Space Cadet HD — Cabinet Study III · Медитативный режим","Space Cadet HD — Cabinet Study III · Meditative mode") :
-		wording("Space Cadet HD — Cabinet Study III · Классика","Space Cadet HD — Cabinet Study III · Classic"));
+	SDL_SetWindowTitle(MainWindow, pb::FairMode ? cabinetLocale::label(Ui::TitleMed) :
+		cabinetLocale::label(Ui::TitleClassic));
 }
 
 constexpr const char* winmain::Version;
@@ -244,7 +240,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 
-	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD-CabinetStudy3");
+	auto prefPath = verifyDir ? SDL_strdup(verifyDir) : SDL_GetPrefPath("", "SpaceCadetHD");
 	auto basePath = SDL_GetBasePath();
 	const std::string packagedData = std::string(basePath) + "Data" + PathSeparator;
 
@@ -674,11 +670,11 @@ void winmain::RenderUi()
 				return std::find(std::begin(slots),std::end(slots),GameInput{InputTypes::Keyboard,key})!=std::end(slots);
 			};
 			const bool m=bound(GameBindings::ToggleMusic,SDLK_m), s=bound(GameBindings::ToggleSounds,SDLK_s);
-			const char* hints[] = {wording("F1 Помощь", "F1 Help"), wording("Esc Меню", "Esc Menu"),
-			                       wording("F4/F7 Экран", "F4/F7 Display"), nullptr};
-			if (m && s) hints[3] = wording("M/S Музыка/Звук", "M/S Music/Sound");
-			else if (m) hints[3] = wording("M Музыка", "M Music");
-			else if (s) hints[3] = wording("S Звук", "S Sound");
+			const char* hints[] = {cabinetLocale::label(Ui::HintHelp), cabinetLocale::label(Ui::HintMenu),
+			                       cabinetLocale::label(Ui::HintDisplay), nullptr};
+			if (m && s) hints[3] = cabinetLocale::label(Ui::HintBoth);
+			else if (m) hints[3] = cabinetLocale::label(Ui::HintMusic);
+			else if (s) hints[3] = cabinetLocale::label(Ui::HintSound);
 			const int count = hints[3] ? 4 : 3;
 			float widths[4]{}, total = 0.f;
 			for (int i = 0; i < count; ++i)

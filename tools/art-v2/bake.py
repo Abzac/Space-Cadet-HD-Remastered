@@ -33,9 +33,10 @@ def finish(dat, base, out):
     counts = (sum(p.stem.isdigit() for p in out.glob("*.bmp")),
               len(list(out.glob("*-mask.bmp"))),
               len(list(out.glob("*-arc[12].bmp"))), len(list(out.glob("spinner-[0-9][0-9][0-9].bmp"))),
-              int((out / "poster-planet.bmp").is_file()))
-    if counts != (318, 306, 4, 2, 1):
-        raise ValueError(f"Unexpected numbers of textures, coverage maps, arc variants, spinners and planet maps: {counts}")
+              int((out / "poster-planet.bmp").is_file()),
+              sum((out / name).is_file() for name in ("107-muted-sdr.bmp", "107-muted.bmp", "107-release.bmp", "107-sdr.bmp")))
+    if counts != (318, 306, 4, 2, 1, 4):
+        raise ValueError(f"Unexpected numbers of textures, masks, arc variants, spinners, planet maps and playfield plates: {counts}")
     with (out / "plunger-motion.bin").open("rb") as spring:
         if spring.read(8) != b"SPR1\x71\x00\x04\x00":
             raise ValueError("Expected the HD spring atlas with 113 positions at 4x scale")

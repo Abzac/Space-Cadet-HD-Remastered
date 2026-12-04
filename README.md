@@ -6,19 +6,20 @@
 
 ## At a glance
 
-- **4× upscaled artwork** with HDR and SDR support.
+- **4× upscaled artwork** with HDR and SDR support and three playfield saturation settings.
 - **Dynamic lighting** with lamp reflections on the steel ball.
 - **Original scoring, missions and table geometry** in Classic mode.
 - **Refined physics** with more precise rebounds, flipper sweeps and ball spin.
 - **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
 - **4× as many sound-effect channels** (8 → 32), with all 60 original effects.
 - **Five music options** — Original MIDI and four selectable SoundFont recordings.
+- **22 languages** for menus, controls, help and the dot-matrix displays.
 - **Controller support** for Xbox, DualShock 4, DualSense and Steam Input.
 - **Optional Meditative mode** with unlimited fuel and rearming kickbacks.
 
 The artwork may feel unfamiliar on the first launch, especially if you know the Windows table by heart. Give it a ball or two. The old routes, sounds and lamp cues are good landmarks while your eye adjusts to the new materials.
 
-The screenshots on this page were captured in SDR from version **7.0.2**. On an HDR display, the lamps and dot-matrix displays have additional brightness headroom.
+The screenshots on this page were captured in SDR from version **7.3** using the default **Low** playfield saturation. On an HDR display, the lamps and dot-matrix displays have additional brightness headroom.
 
 ## The table
 
@@ -29,9 +30,11 @@ The screenshots on this page were captured in SDR from version **7.0.2**. On an 
 
 ![An electrical discharge at a slingshot during play](docs/screenshots/electric-rebound.webp)
 
+The plunger can be drawn before the ball arrives. Release it with the ball seated for a normal launch. If a weak shot rolls back down the launch lane, you can catch it with a second stroke.
+
 ### Watch between shots
 
-The galaxies turn independently, carrying their red star belts. The green planet turns slowly on the backglass. Current travels down the blue veins in the playfield and through the softly breathing central disc. The two stars behind the flippers light in turn while you wait to launch. Hit a slingshot to see its faint electrical pattern break into a flash. On the backglass, look for a glint crossing the title or a brief flare from the rocket exhaust.
+The galaxies turn independently, carrying their red star belts. The green planet turns slowly on the backglass. Current travels down the blue veins in the playfield and through the softly breathing central disc. The two stars behind the flippers light in turn while you wait to launch. Hit a slingshot to see its faint electrical pattern break into a flash. On the backglass, look for a glint crossing the title or a brief flare from the rocket exhaust. The cabinet wear setting adjusts occasional loose-contact flickers in lit inserts and individual display dots. Set it to zero for a steady cabinet.
 
 ![The ball among the upper bumpers, rails and mission lanes](docs/screenshots/upper-playfield.webp)
 
@@ -43,13 +46,15 @@ Open **Esc**, tick **Meditative**, then select **Play** to start a new game. Bot
 
 All 60 original WAV effects are preserved. The mixer has **32 simultaneous effect voices**, up from eight, so a flipper, a bumper and a long mission cue can finish together even when the table gets busy. A stereo-linked peak limiter protects loud combinations while keeping individual hits at their recorded level.
 
+Optional contact sounds add speed-sensitive clicks at the rails, flippers and other impact surfaces. Rubber contacts have a softer tone. Experimental stereo placement follows mechanical sounds across the table, and switchable table reverb adds a short room response.
+
 The original score pairs synth bass, vibraphone, muted guitar and drums. Choose **Original MIDI** for playback through the available MIDI synthesizer, or hear the same performance rendered with **GeneralUser GS**, **Arachno**, **FluidR3 GM** or **TimGM6mb**. The four stereo recordings share a 28-bar loop and are matched at about −18.8 LUFS. To compare them during a game, open **Esc → Settings**, enable **Music**, choose an **Instrument bank** and resume play. Switching between recordings keeps your place in the phrase. Table sounds have a separate volume control. New profiles default to GeneralUser GS, music off at **64/128**, and table sounds on at **128/128**.
 
 When music is enabled, the opening light show plays to the sounds of the table. The theme starts after the first ball reaches the plunger and its feed sound finishes. Starting another game keeps the music in the same phrase.
 
 ## At the cabinet
 
-An English or Russian in-game menu opens with **Esc**. The dot-matrix score and mission displays support both languages, including Cyrillic. **F1** brings up a short guide at the table. Choose a proportional window size, cycle the presets or fill the display. Maximizing the window enters fullscreen. Switching away pauses the game. When a ball is in play, an optional countdown and a brief cue around the ball help you find it again.
+Open the in-game menu with **Esc**. **F1** brings up a short guide at the table. Choose a proportional window size, cycle the presets or fill the display. Maximizing the window enters fullscreen. Switching away pauses the game. When a ball is in play, an optional countdown and a brief cue around the ball help you find it again.
 
 | In-game menu | High scores |
 | --- | --- |
@@ -67,14 +72,28 @@ An English or Russian in-game menu opens with **Esc**. The dot-matrix score and 
 | Start a new game | **F2**, or **Space** after game over | Can be bound in Controls |
 | Pause or resume | **F3**, or **Space** to resume a manual pause with the menu closed | Can be bound in Controls |
 | Toggle fullscreen / cycle window sizes | **F4 / F7**. Double-clicking the backglass also toggles fullscreen. | Can be bound in Controls |
-| Toggle table sounds / music | **F5 / F6** | Can be bound in Controls |
+| Toggle table sounds / music | **S** or **F5** for sounds, **M** or **F6** for music | Can be bound in Controls |
 | Rebind controls | **F8** or **Esc → Controls** | Choose **Controls** in the menu |
 
 Xbox controllers, PlayStation DualShock 4 and DualSense, and standard controllers exposed by Steam Input use SDL's game-controller mappings. In **Controls**, choose keyboard binding **1**, **2** or **3** before selecting an action to edit that key independently. Select an action and press the physical key, mouse button, trigger or controller button you want. Left and right modifiers have separate bindings. The analog plunger remembers the deepest pull before release. Analog nudging and analog launching can be switched independently.
 
+## Language support
+
+The game starts in English on a fresh profile. Select a language by its native name in **Esc → Settings → Language**. The menu, control labels, help, high scores, shortcut hints and current table messages switch during play.
+
+| | Languages |
+| --- | --- |
+| Latin alphabet | Czech, Danish, Dutch, English, Finnish, French, German, Hungarian, Italian, Norwegian Bokmål, Polish, Portuguese (Brazil), Portuguese (Portugal), Spanish, Swedish, Turkish |
+| Greek and Cyrillic | Greek, Russian |
+| East Asian scripts | Chinese (Simplified), Chinese (Traditional), Japanese, Korean |
+
+All 22 languages have dot-matrix status and mission text, including accented letters, kana, kanji, hangul and Chinese characters. Long messages wrap and can span several display pages. The original bitmap font in the upstream engine covered ASCII. This version supplies fixed dot patterns for the other scripts.
+
+Each language has a UTF-8 XML catalog in `SpaceCadetPinball/Locales` (the `Locales` folder next to the executable in a distribution). To edit wording, preserve the entry IDs and format placeholders and restart the game. If a translation needs new characters, regenerate the font subsets with `tools/build_cabinet_bitmap.py`. Arabic and Hebrew are outside the current language set.
+
 ## Run or build on Windows x64
 
-Windows x64 is the verified platform for 7.2. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
+Windows x64 is the verified platform for 7.3. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
 
 The repository contains the engine, remastered artwork masters and build recipes. Supply the original Windows game data from your own installation. The original executable, WAV effects, MIDI score and game DAT are distributed separately from this source tree.
 

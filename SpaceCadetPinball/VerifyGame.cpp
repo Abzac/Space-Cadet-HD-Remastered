@@ -75,7 +75,7 @@ namespace
 
     Snapshot capture(const std::string& fileName, void (*drawUi)(), bool probeHdr, bool diagnosticHdr = false,
                      const ImVec2* mousePosition = nullptr, bool mouseDown = false, float cabinetTime = -1.f,
-                     const SDL_Rect* saveArea = nullptr)
+                     const SDL_Rect* saveArea = nullptr, Ui tooltip = Ui::Count)
     {
         SDL_PumpEvents();
         // Keep the independent wear clock fixed in layout/geometry comparisons.
@@ -91,6 +91,7 @@ namespace
         }
         ImGui::NewFrame();
         drawUi();
+        if (tooltip!=Ui::Count) cabinetLocale::tooltip(tooltip);
         auto renderer = winmain::Renderer;
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
@@ -361,12 +362,68 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 if (!fits && window) fprintf(report,"  %s content %.1f / %.1f\n",name,window->ContentSize.x,window->InnerRect.GetWidth()-2*window->WindowPadding.x);
                 return shot.saved && fits;
             };
+            int specimens=0;
+            const auto layout=[&](const CabinetText& message) {
+                ++specimens;
+                const auto text=message.Render();
+                for (auto box : {info,mission})
+                    if (text.find('%')!=std::string::npos || !CabinetDisplay::CheckMessageLayout(text.c_str(),box->Width,box->Height)) {
+                        fprintf(report,"  matrix layout %d: %s (%dx%d)\n",int(message.key),text.c_str(),box->Width,box->Height);
+                        return false;
+                    }
+                return true;
+            };
+            for (int i=0;i<int(Msg::Max);++i) {
+                const auto id=static_cast<Msg>(i);
+                if (!((id>=Msg::STRING101 && id<=Msg::STRING136) || (id>=Msg::STRING145 && id<=Msg::STRING201) ||
+                      (id>=Msg::STRING205 && id<=Msg::STRING256) || (id>=Msg::STRING272 && id<=Msg::STRING277) ||
+                      (id>=Msg::STRING280 && id<=Msg::STRING288) || id==Msg::ControlJackpotDoubled)) continue;
+                ok &= cabinetLocale::hasTranslation(id);
+                const auto pattern=translations::GetTranslation(id);
+                if (id!=Msg::STRING123 && strstr(pattern,"%s")) {
+                    const bool missions=id==Msg::STRING180 || id==Msg::STRING207;
+                    for (int j=int(missions ? Msg::STRING161 : Msg::STRING185);j<=int(missions ? Msg::STRING177 : Msg::STRING193);++j)
+                        ok &= layout(CabinetText(id,static_cast<Msg>(j)));
+                } else if (strstr(pattern,"%d") || strstr(pattern,"%ld")) {
+                    for (int number : {1,75,2147483647}) ok &= layout(CabinetText(id,number));
+                } else ok &= layout(CabinetText(id));
+            }
+            fprintf(report,"  %d expanded messages in both apertures\n",specimens);
+            for (int i=0;i<int(Ui::Count);++i) {
+                ok &= cabinetLocale::hasTranslation(static_cast<Ui>(i));
+                auto p=cabinetLocale::label(static_cast<Ui>(i));
+                while (*p) {
+                    unsigned c;
+                    p+=ImTextCharFromUtf8(&c,p,nullptr);
+                    if (c<32) continue;
+                    for (auto font : ImGui::GetIO().Fonts->Fonts) ok &= font->FindGlyphNoFallback((ImWchar)c)!=nullptr;
+                }
+            }
             GameMenu::Toggle(); ok &= panel("home");
             GameMenu::Settings(); ok &= panel("settings");
             GameMenu::Controls(); ok &= panel("controls");
             GameMenu::Scores(); ok &= panel("scores");
             GameMenu::Help(); ok &= panel("help");
-            GameMenu::Help(); GameMenu::Toggle(); GameMenu::Toggle();
+            GameMenu::Help();
+            ok &= GameMenu::ScoreShoulder(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,true) && GameMenu::ViewingMeditativeScores();
+            ok &= panel("scores-meditative");
+            GameMenu::ConfirmClearScores(); ok &= panel("clear");
+            GameMenu::Toggle();
+            GameMenu::QuitConfirmation(); ok &= panel("quit");
+            GameMenu::Toggle();
+            high_score_entry record{};
+            record.Entry.Score=10000;
+            high_score::show_and_set_high_score_dialog(record);
+            ok &= panel("record");
+            GameMenu::Toggle();
+            for (auto tip : {Ui::PullStrength,Ui::NudgeHelp,Ui::FairHelp}) {
+                for (int frame=0;frame<3;++frame)
+                    capture("",drawUi,false,false,nullptr,false,-1.f,nullptr,tip);
+                const auto tooltip=ImGui::FindWindowByName("##Tooltip_00");
+                ok &= tooltip && tooltip->Active && tooltip->Rect().Min.x>=0 && tooltip->Rect().Min.y>=0 &&
+                    tooltip->Rect().Max.x<=ImGui::GetIO().DisplaySize.x && tooltip->Rect().Max.y<=ImGui::GetIO().DisplaySize.y;
+            }
+            GameMenu::Toggle(); GameMenu::Toggle();
             if (!field.hintsAligned) fprintf(report,"  footer outside alignment tolerance, width %d\n",field.width);
             check(choice.code,ok);
         }

@@ -17,6 +17,7 @@ public:
     static constexpr int MaxWearDots = 5;
     void BeginMessage(int ticks);
     static bool SupportsLanguage();
+    static bool CheckMessageLayout(const char* text, int nativeWidth, int nativeHeight);
     static bool ExportFontSamples(const std::string& path);
     static void DrawNumber(const std::string& digits, float right, float centerY, float pitch, Uint32 color);
 

@@ -103,7 +103,7 @@ The plunger animation has 113 positions, including the eight original poses. The
 
 Hints for F1, Esc and F4/F7 remain visible below the display throughout play. Tests compare letter and digit LEDs in the same frame, measuring brightness and color in the linear FP16 scRGB buffer at widths of 600, 900 and 1200 pixels. For silent tests, set `$env:SDL_AUDIODRIVER = "dummy"` in PowerShell. The mixer then processes music and effects through a virtual output.
 
-The standard HD directory contains 631 BMP files. `bake_planet.py` builds the green planet's surface map from the backglass master. One rotation takes 300 seconds of game time. Four backglass stars flare in turn for 1.85 seconds each. The central disc retains a lit core in both phases of its cycle. Classic rules are checked against the same 2,400-step reference trace.
+The HD 6 set contained 631 BMP files. Version 7.3 adds four playfield plates for the saturation presets and SDR grading. `bake_planet.py` builds the green planet's surface map from the backglass master. One rotation takes 300 seconds of game time. Four backglass stars flare in turn for 1.85 seconds each. The central disc retains a lit core in both phases of its cycle. Classic rules are checked against the same 2,400-step reference trace.
 
 The recovery archive contains `Recovery/Reference/plunger-HD6.csv`, recorded with HD 6. The verification scenario reproduces five button pulls and four analog-stick pulls, including a partial return before release. Run the executable with `-verify -sw -reset` in a separate process with `SPACECADET_VERIFY_LAUNCH=1`, `SPACECADET_VERIFY_DIR` pointing to an existing test directory, `SDL_VIDEODRIVER=dummy` and `SDL_AUDIODRIVER=dummy`. Compare the resulting `launch.csv` with the reference. Its 3,296 steps record spring force, firing threshold, ball position, direction, speed and score. The reference SHA-256 is `6ae4d97745606512dfe10324fcfa23af7590d8d1e6b5c13058f976de712b06c2`.
 
@@ -176,3 +176,11 @@ Checks cover window sizing and F7, HDR switching, the audio mixer, virtual Xbox 
 Language-switching tests check that message IDs, the queue, timers and numeric substitutions survive the switch. Compare the same indicators in `game-ru.bmp` and `game-en.bmp`. On an HDR monitor, the test separately measures both LED panels and the background between their dots. The report entries `Fullscreen HDR information panel` and `Fullscreen HDR mission panel` give each panel's peak and the minimum between LEDs in the FP16 buffer.
 
 The persistence test uses two launches with one test profile. First set `SPACECADET_SCORE_TEST=write` and run the executable with `-verify -reset`. Then set `SPACECADET_SCORE_TEST=read` and run the same executable with `-verify`. The reports `profile-write.txt` and `profile-read.txt` cover a Russian player name, automatic saving of a second score, mouse input and the shoulder buttons on Xbox and DualSense controllers. Clear the variable before running the full table test.
+
+### Language catalogs in 7.3
+
+CMake copies the 22 UTF-8 XML catalogs and CabinetUI.otf alongside the executable. Edit existing strings in the packaged Locales directory and restart to load them. Each catalog has stable IDs. Preserve formatting tokens such as `%s`, `%d` and `%ld`. A missing entry or mismatched format falls back to English.
+
+When adding character coverage, install Python fontTools and run `python tools/build_cabinet_bitmap.py unifont.hex.gz --ui-font NotoSansCJKsc-Regular.otf` from the source root. The inputs are GNU Unifont 16.0.04 and Noto Sans CJK SC 2.004. The ready-to-build subsets are under SpaceCadetPinball. Their font licenses are in Licenses.
+
+Run the silent verification above with `SPACECADET_VERIFY_LANGUAGES=1` to check layout, glyph coverage, active messages and switching languages. Set `SPACECADET_LANGUAGE_PROOFS=1` for screenshots of each language.

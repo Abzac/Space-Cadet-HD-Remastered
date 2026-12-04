@@ -256,58 +256,6 @@ enum class Lang : int
 	Max
 };
 
-struct TextArray
-{
-	TextArray(const std::initializer_list<std::pair<Msg, std::initializer_list<std::pair<Lang, LPCSTR>>>>& iList)
-	{
-		for (const auto& msgPair : iList)
-		{
-			for (const auto& languagePair : msgPair.second)
-			{
-				assertm(!contains(msgPair.first, languagePair.first), "Key redefinition");
-				Set(msgPair.first, languagePair.first, languagePair.second);
-			}
-		}
-
-		for (auto i = Msg::Min; i < Msg::Max; i = static_cast<Msg>(static_cast<int>(i) + 1))
-		{
-			assertm(contains(i, Lang::English), "English text is mandatory for all keys");
-		}
-	}
-
-	LPCSTR Get(Msg msgId, Lang langId) const
-	{
-		assertm(TextArray::contains(msgId), "Message Id out of bounds");
-		assertm(TextArray::contains(langId), "Language Id out of bounds");
-		return Store[static_cast<int>(msgId)][static_cast<int>(langId)];
-	}
-
-	bool contains(Msg msgId, Lang langId) const
-	{
-		return contains(msgId) && Get(msgId, langId) != nullptr;
-	}
-
-	static bool contains(Msg msgId)
-	{
-		return msgId >= Msg::Min && msgId < Msg::Max;
-	}
-
-	static bool contains(Lang langId)
-	{
-		return langId >= Lang::Min && langId < Lang::Max;
-	}
-
-private:
-	LPCSTR Store[static_cast<int>(Msg::Max )][static_cast<int>(Lang::Max)]{ nullptr };
-
-	void Set(Msg msgId, Lang langId, LPCSTR value)
-	{
-		assertm(TextArray::contains(msgId), "Message Id out of bounds");
-		assertm(TextArray::contains(langId), "Language Id out of bounds");
-		Store[static_cast<int>(msgId)][static_cast<int>(langId)] = value;
-	}
-};
-
 struct LanguageInfo
 {
 	const Lang Language;
@@ -326,6 +274,5 @@ public:
 	static void GetGlyphRange(ImVector<ImWchar>* ranges);
 
 private:
-	static const TextArray Translations;
 	static Lang CurrentLanguage;
 };
