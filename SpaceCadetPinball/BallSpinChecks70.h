@@ -112,6 +112,8 @@ inline bool run(FILE* report, const std::string& prefix)
 	ball->Repaint();
 	float imageRadius;
 	const auto center = proj::BallImage(ball->Position, radius, imageRadius);
+	// Keep the measurement inset 0.4 units inside the visible steel rim.
+	imageRadius *= HdRenderer::BallScale();
 	const SDL_Rect crop{int(center.X)-14,int(center.Y)-14,29,29};
 	uint32_t hashes[2][2]{};
 	uint32_t repeated{};

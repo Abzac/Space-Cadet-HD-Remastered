@@ -100,6 +100,7 @@
   <ui id="SelectAction">동작을 고르고 키보드 키, 마우스 버튼 또는 게임패드 버튼을 누르세요.</ui>
   <ui id="Settings">설정</ui>
   <ui id="SmoothEdges">윤곽선 다듬기</ui>
+  <ui id="BallSize">공 크기</ui>
   <ui id="SoundBank">음색 뱅크</ui>
   <ui id="Space">스페이스</ui>
   <ui id="Square">네모</ui>

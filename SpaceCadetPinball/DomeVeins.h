@@ -4,7 +4,7 @@
 
 namespace DomeVeins
 {
-void Init(const SDL_Surface* board);
+void Init(SDL_Surface* board);
 void Reset();
 void ClearHighlight();
 void Draw(float seconds, const SDL_FRect& dest, float sx, float sy, const uint16_t* owners, int stride);

@@ -100,6 +100,7 @@
   <ui id="SelectAction">選擇操作，再按下鍵盤、滑鼠或手把上的按鍵。</ui>
   <ui id="Settings">設定</ui>
   <ui id="SmoothEdges">平滑物件邊緣</ui>
+  <ui id="BallSize">彈珠大小</ui>
   <ui id="SoundBank">音色庫</ui>
   <ui id="Space">空白鍵</ui>
   <ui id="Square">方塊</ui>

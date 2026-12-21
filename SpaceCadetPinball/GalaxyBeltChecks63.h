@@ -89,21 +89,35 @@ inline bool run(FILE* report,const std::string& prefix)
 			const SDL_Rect white{1112-disk.crop.x*4,591-disk.crop.y*4,1,1};
 			for (auto fixedRegion : {screw,white})
 				ok &= effectsChecks4::difference(file+"start.bmp",file+"orbit.bmp",fixedRegion).maximum==0;
-			// The corners of a box around either diagonal target contain open sky.
-			// Compare its actual brass pigment, including the highlights at its edges.
-			int brass=0,moved=0;
-			for (const auto box : {SDL_Rect{288,140,18,10},SDL_Rect{290,179,25,18}})
-				for (int j=(box.y-disk.crop.y)*4;j<(box.y-disk.crop.y+box.h)*4;++j)
-					for (int i=(box.x-disk.crop.x)*4;i<(box.x-disk.crop.x+box.w)*4;++i)
+			// Each slim bridge borders moving sky. Check its actual projected
+			// footprint, including the dark rim missed by a brass-only probe.
+			char* base=SDL_GetBasePath();
+			const std::string dir=std::string(base ? base : "")+"HD/";
+			SDL_free(base);
+			struct Bridge {int id,x,y;};
+			for (const auto bridge : {Bridge{175,288,135},Bridge{174,294,181}})
+			{
+				const auto path=dir+std::to_string(bridge.id)+"-mask.bmp";
+				auto mask=SDL_LoadBMP(path.c_str());
+				if (!mask) {ok=false;continue;}
+				int brass=0,covered=0,moved=0;
+				const int x=(bridge.x-disk.crop.x)*4, y=(bridge.y-disk.crop.y)*4;
+				for (int j=std::max(0,y);j<std::min(a->h,y+mask->h);++j)
+					for (int i=std::max(0,x);i<std::min(a->w,x+mask->w);++i)
 					{
+						const auto alpha=static_cast<const Uint8*>(mask->pixels)+(j-y)*mask->pitch+(i-x)*mask->format->BytesPerPixel;
+						if (*alpha<8) continue;
 						const auto p=static_cast<const Uint8*>(a->pixels)+j*a->pitch+i*a->format->BytesPerPixel;
 						const auto q=static_cast<const Uint8*>(b->pixels)+j*b->pitch+i*b->format->BytesPerPixel;
-						if (p[2]<=40 || p[1]<=40 || p[1]<=p[0]+20 || abs(p[2]-p[1])>=45) continue;
-						++brass;
+						++covered;
+						brass+=p[2]>40 && p[1]>40 && p[1]>p[0]+20 && abs(p[2]-p[1])<45;
 						moved+=p[0]!=q[0] || p[1]!=q[1] || p[2]!=q[2];
 					}
-			fprintf(report,"Right sky guards: %d/%d brass texels changed, screw and white star checked.\n",moved,brass);
-			ok &= brass>2900 && moved==0;
+				SDL_FreeSurface(mask);
+				// The crop cuts off the upper half of the top bridge.
+				fprintf(report,"Right sky guard %d: %d/%d texels changed, %d brass.\n",bridge.id,moved,covered,brass);
+				ok &= covered>=(bridge.id==175 ? 640 : 1400) && brass*3>covered*2 && moved==0;
+			}
 		}
 		SDL_FreeSurface(a);SDL_FreeSurface(b);
 	}

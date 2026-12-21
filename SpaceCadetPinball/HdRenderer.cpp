@@ -60,6 +60,12 @@ std::vector<InkDelta> inkPlates[static_cast<int>(InkPlate::Count)];
 const std::vector<InkDelta>* activeInk{};
 int plateWidth{},plateHeight{},plateX{},plateY{};
 std::vector<uint16_t> sceneDepth, surfaceOwner;
+// Subtle resampling fringes still contribute colour and silhouette coverage.
+// For the ball and its shadow keep the last substantial surface underneath.
+constexpr int fringeAlpha = 6;
+struct BallOccluder { uint16_t depth, owner; };
+constexpr BallOccluder noOccluder{65535,0};
+std::vector<BallOccluder> ballOccluders;
 std::vector<uint8_t> tiles;
 int pitch, tileCols, tileRows;
 int edgeRadius, edgeStrength;
@@ -79,6 +85,89 @@ int channel(float v)
 uint32_t pixel(float r, float g, float b, int alpha = 255)
 {
 	return (uint32_t(alpha) << 24) | (channel(r) << 16) | (channel(g) << 8) | channel(b);
+}
+
+// Paired samples along the two edges of the ramp floor, excluding the raised
+// walls. Coordinates in the 4x artwork relative to (36,116). Station 0 leads
+// into the print and the last station aims at the red lamp without inking it.
+void printRamp(SDL_Surface* plate)
+{
+	if (!plate || S != 4 || plate->w != 365*S || plate->h != 470*S) return;
+	struct Section { float ix, iy, ox, oy, depth, halfSpan, reach=1.f, sweep=0.f; };
+	static constexpr Section track[] = {
+		{394,298, 478,282, 32,.25f},
+		{376,254, 454,234, 31,.25f},
+		{360,216, 430,192, 26,.25f,1.04f,1.f},
+		{336,182, 396,152, 24,.245f,1.06f,2.f},
+		{309,155, 355,119, 21,.24f,1.09f,5.f},
+		{278,136, 304, 98, 18,.235f,1.07f,4.4f},
+		{241,121, 249, 85, 15,.22f,1.025f,5.25f},
+		{199,119, 191, 87, 14,.205f,.95f,6.7f},
+		{154,139, 124,121, 10,.17f},
+		{143,164,  95,150, 14,.19f,1.08f},
+		{143,185,  81,185, 13,.19f}
+	};
+	constexpr int width = 512, height = 336;
+	std::vector<float> mask(width*height);
+	constexpr int last = sizeof(track)/sizeof(track[0])-1;
+	for (int i=1; i<last; ++i)
+	{
+		const auto& s=track[i];
+		const auto& next=track[i+1];
+		// In the perspective projection the arms need not be equal. Align
+		// the axis from their midpoint through the tip to the next tip.
+		const float dx=.5f*(next.ix+next.ox-s.ix-s.ox), dy=.5f*(next.iy+next.oy-s.iy-s.oy);
+		const float pitch=hypotf(dx,dy), back=s.depth/pitch;
+		for (int k=-64; k<=64; ++k)
+		{
+			// Feather the ink in ramp coordinates, leaving the plastic sharp.
+			const float feather=5.8f/pitch;
+			const float t=k*(s.halfSpan-.035f+.5f*feather)/64.f;
+			auto curve = [&](float Section::*p, float offset) {
+				const int j=offset<0 ? i-1 : i;
+				const float u=offset<0 ? offset+1.f : offset;
+				const float a=track[std::max(0,j-1)].*p, b=track[j].*p;
+				const float c=track[j+1].*p, d=track[std::min(last,j+2)].*p;
+				return b+.5f*u*((c-a)+u*((2*a-5*b+4*c-d)+u*(3*(b-c)+d-a)));
+			};
+			const float mx=.5f*(curve(&Section::ix,t)+curve(&Section::ox,t));
+			const float my=.5f*(curve(&Section::iy,t)+curve(&Section::oy,t));
+			// Sample the width further back, where the ends meet the rails.
+			const float tail=t-back;
+			const float wx=.5f*(curve(&Section::ox,tail)-curve(&Section::ix,tail));
+			const float wy=.5f*(curve(&Section::oy,tail)-curve(&Section::iy,tail));
+			const float edge=Clamp(.5f+(s.halfSpan-.035f-std::abs(t))/feather,0.f,1.f);
+			for (int column=-160; column<=160; ++column)
+			{
+				const float u=column/160.f;
+				// Bow both arms gently, preserving the centreline and aim.
+				const float v=std::abs(u);
+				const float bend=v*(.12f+.88f*v*(3.f-2.f*v));
+				const float rim=Clamp((1.f-v)*5.5f,0.f,1.f);
+				// The raised back wall foreshortens the outer arms at the crest.
+				// Project their ends down onto the floor of the channel.
+				const int x=int(mx+wx*u*s.reach-dx*back*bend);
+				const int y=int(my+wy*u*s.reach-dy*back*bend+s.sweep*bend);
+				auto& alpha=mask[y*width+x];
+				alpha=std::max(alpha,rim*rim*(3-2*rim)*edge*edge*(3-2*edge));
+			}
+		}
+	}
+	for (int y=0; y<height; ++y)
+	{
+		auto row = reinterpret_cast<Uint32*>(static_cast<Uint8*>(plate->pixels)+(116*S+y)*plate->pitch);
+		for (int x=0; x<width; ++x)
+		{
+			const float coverage = mask[y*width+x];
+			if (!coverage) continue;
+			auto& dest = row[36*S+x];
+			const auto c = rgb(dest);
+			// Retain the reflected light and the grain of the violet plastic.
+			const float violet = Clamp((std::min(c.b,c.r)-c.g-6.f)/12.f,0.f,1.f);
+			const float ink = .78f*coverage*violet*Clamp(.55f*c.g+62.f,65.f,111.f);
+			dest = pixel(c.r+ink*.94f,c.g+ink*.92f,c.b+ink*1.08f,dest>>24);
+		}
+	}
 }
 
 void mark(int x, int y, int w, int h)
@@ -563,6 +652,7 @@ struct BallPose
 	vector3 grainX{}, grainY{};
 };
 std::unordered_map<const render_sprite*, BallPose> ballPoses;
+bool isFlipperFrame(uint16_t owner) { return owner >= 356 && owner <= 371; }
 
 float saturate(float x)
 {
@@ -1039,7 +1129,14 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 	auto it = ballPoses.find(&ball);
 	if (it == ballPoses.end()) return;
 	const BallPose& pose = it->second;
-	const float cx = pose.center.X, cy = pose.center.Y, radius = pose.radius;
+	const float scale = HdRenderer::BallScale();
+	const float cx = pose.center.X, cy = pose.center.Y, radius = pose.radius * scale;
+	// Magnify the projection about the ball's centre. The rays still
+	// sample the original steel surface at its true distance from lamps.
+	auto sphereRay = [=](float x, float y) {
+		if (scale == 1.f) return proj::ViewRay(x,y);
+		return proj::ViewRay(cx+(x-cx)/scale,cy+(y-cy)/scale);
+	};
 	if (radius < 1.f || !std::isfinite(radius)) return;
 	const auto& center3 = pose.camera;
 	const float sphereSquared = pose.physicalRadius * pose.physicalRadius;
@@ -1089,7 +1186,7 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 	{
 		auto& sample = grid[(v / 2) * gridSide + u / 2];
 		if (sample.r != -2.f) return sample;
-		const auto eye = proj::ViewRay(ox + (u + .5f) / S, oy + (v + .5f) / S);
+		const auto eye = sphereRay(ox + (u + .5f) / S, oy + (v + .5f) / S);
 		vector3 cross{};
 		maths::cross(center3, eye, cross);
 		const float remainder = sphereSquared - dot(cross, cross);
@@ -1108,19 +1205,32 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 		{
 			float x = ox + (u + 0.5f) / S, y = oy + (v + 0.5f) / S;
 			if (x < 0 || x >= boardWidth || y < 0 || y >= z.Height) continue;
-			const uint16_t geometryDepth = sceneDepth[int(y * S) * pitch + int(x * S)];
-			const auto view = proj::ViewRay(x, y);
+			const int sampleIndex = int(y*S)*pitch + int(x*S);
+			const auto geometryDepth = ballOccluders[sampleIndex].depth;
+			const auto owner = ballOccluders[sampleIndex].owner;
+			// The two sets of eight HD bat frames have clean, continuous
+			// silhouettes. Native depth samples inside them straddle the ball
+			// centre and would punch square holes through the rubber and face.
+			if (isFlipperFrame(owner)) continue;
+			const float wire = owner == 108 ? RailReflections::ReturnCoverage(int(x*S), int(y*S)) : 0.f;
+			if (wire >= 1.f) continue;
+			const auto view = sphereRay(x, y);
 			const float along = view.X * center3.X + view.Y * center3.Y + view.Z * center3.Z;
 			vector3 crossing{};
 			maths::cross(center3, view, crossing);
 			const float lateralSquared = crossing.X * crossing.X + crossing.Y * crossing.Y + crossing.Z * crossing.Z;
-			const float coverage = saturate((1.f - sqrtf(lateralSquared / sphereSquared)) * radius * coverageScale + .5f);
+			const float coverage = (1.f-wire)*saturate((1.f - sqrtf(lateralSquared / sphereSquared)) * radius * coverageScale + .5f);
 			float shadow = 0;
 			if (geometryDepth != 65535 && geometryDepth > ball.Depth)
 			{
 				float dx = (x - shadowX) / radius, dy = (y - shadowY) / radius;
 				float d2 = dx * dx + 1.12f * dy * dy;
-				if (d2 < 3.6f) shadow = .49f * expf(-1.35f * d2) + .45f * expf(-7.f * d2);
+				if (d2 < 3.6f)
+				{
+					const float gap = proj::DepthDistance(geometryDepth) - proj::DepthDistance(ball.Depth);
+					const float weight = saturate(gap/(.68f*pose.physicalRadius));
+					shadow = (.49f*expf(-1.35f*d2)+.45f*expf(-7.f*d2)) * (1.f-wire) * weight*weight*(3.f-2.f*weight);
+				}
 			}
 			const float front = along - sqrtf(std::max(0.f, sphereSquared - lateralSquared));
 			if (coverage == 0.f || (geometryDepth != 65535 && proj::DepthDistance(geometryDepth) <= front))
@@ -1190,6 +1300,8 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 }
 } // namespace
 
+float HdRenderer::BallScale() { return options::Options.BallSize.V / 100.f; }
+
 void HdRenderer::WallContact(const gdrv_bitmap8* bmp)
 {
 	const auto it = assets.find(bmp);
@@ -1241,7 +1353,9 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 					 kicker ? bmp->XPosition - tableBmp->XPosition : 0,
 					 kicker ? bmp->YPosition - tableBmp->YPosition : 0);
 		if (art.frames[0].image) ++render::HdAssetCount;
-		if (art.group == 228 && art.frames[0].authored)
+		// Lit outlane and sling inserts follow the horizontal mount of
+		// their corresponding unlit lenses baked into the table.
+		if ((art.group == 136 || art.group == 145 || art.group == 146 || art.group == 228) && art.frames[0].authored)
 		{
 			size_t size{};
 			auto data=static_cast<char*>(SDL_LoadFile((stem+"-mount-x.txt").c_str(), &size));
@@ -1301,6 +1415,8 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 			}
 			SDL_FreeSurface(variant);
 		}
+		// The same ink lies above all saturation and output variants.
+		printRamp(plate);
 		auto planetMap=readSurface(dir + "poster-planet.bmp",768,384);
 		CabinetEffects::Init(assets[tableBmp].current().image, cabinet.backglass, planetMap);
 		SDL_FreeSurface(planetMap);
@@ -1317,6 +1433,7 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 	scene.assign(pitch * native->Height * S, 0xff000000u);
 	sceneDepth.assign(scene.size(), 65535);
 	surfaceOwner.assign(scene.size(), 0);
+	ballOccluders.assign(scene.size(), noOccluder);
 	tileCols = (native->Width + Tile - 1) / Tile;
 	tileRows = (native->Height + Tile - 1) / Tile;
 	tiles.assign(tileCols * tileRows, 1);
@@ -1362,6 +1479,7 @@ void HdRenderer::Shutdown()
 	for (auto& plate:inkPlates) plate.clear();
 	sceneDepth.clear();
 	surfaceOwner.clear();
+	ballOccluders.clear();
 	tiles.clear();
 	reflectionMips.clear();
 	screen = nullptr;
@@ -1399,6 +1517,7 @@ void HdRenderer::ClearDepth(int w, int h, int x, int y)
 		const int start = (y * S + row) * pitch + x * S;
 		std::fill_n(sceneDepth.data() + start, w * S, 65535);
 		std::fill_n(surfaceOwner.data() + start, w * S, 0);
+		std::fill_n(ballOccluders.data() + start, w * S, noOccluder);
 	}
 }
 
@@ -1466,6 +1585,8 @@ static void paintRegion(gdrv_bitmap8* dst, int w, int h, int x, int y, gdrv_bitm
 			uint16_t distance = depth ? depth[k] : z[(j / S) * stride + i / S];
 			const int alpha = motion ? int(src[i] >> 24) : mapped ? layer->coverage[k] : 255;
 			if (!alpha || distance == 65535) continue;
+			// Keep the existing clean flipper silhouettes for the AA pass too.
+			if (alpha <= fringeAlpha && isFlipperFrame(owner)) continue;
 			// The DAT table depth includes the original low-resolution hardware.
 			// Its pixels are the mounting surface for replacement artwork. Other
 			// live parts still occlude one another, and the depth of the new
@@ -1501,6 +1622,8 @@ static void paintRegion(gdrv_bitmap8* dst, int w, int h, int x, int y, gdrv_bitm
 			}
 			surfaceOwner[d] = owner;
 			sceneDepth[d] = distance;
+			if (alpha > fringeAlpha || owner == boardOwner)
+				ballOccluders[d] = {distance, owner};
 		}
 	}
 	mark(x, y, w, h);

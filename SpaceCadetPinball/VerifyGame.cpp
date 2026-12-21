@@ -205,8 +205,87 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     fprintf(report,"SDL audio driver: %s\n",audioDriver ? audioDriver : "none");
     inputChecks::windowEvent(SDL_WINDOWEVENT_FOCUS_GAINED);
     inputChecks::finishResumeCountdown();
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_BALL_PREVIEW",SDL_FALSE))
+    {
+        auto& size = options::Options.BallSize;
+        check("HD ball defaults to 105%", size.V == 105);
+        size = SDL_GetHintBoolean("SPACECADET_VERIFY_LARGE_BALL",SDL_FALSE) ? 110 :
+               SDL_GetHintBoolean("SPACECADET_VERIFY_NORMAL_BALL",SDL_FALSE) ? 100 : 105;
+        const auto scale = HdRenderer::BallScale();
+        inputChecks::tap(SDLK_5);
+        check("5 leaves the selected ball size unchanged", scale == size.V/100.f && HdRenderer::BallScale() == scale);
+    }
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_BALL_CONTACT",SDL_FALSE))
+    {
+        auto table=pb::MainTable;
+        table->Message(MessageCode::Reset,0);
+        const bool right=SDL_GetHintBoolean("SPACECADET_VERIFY_RIGHT_RETURN",SDL_FALSE);
+        (right ? table->FlipperR : table->FlipperL)->Message(MessageCode::TFlipperExtend,pb::time_now);
+        for (int i=0;i<30;++i) pb::frame(1000.f/120.f);
+        auto ball=table->AddBall({0,0});
+        if (!ball) { fclose(report); return false; }
+        uint32_t hash{};
+        bool ok=visualChecks::capture(prefix+"ramp.bmp",{36,116,130,86},hash);
+        const auto g=proj::ReverseXForm({right ? 239 : 128,359});
+        ball->Position={g.X,g.Y,ball->Radius};
+        ball->Direction={right ? -.6f : .6f,-.8f,0};
+        ball->CollisionMask=1;
+        ball->Speed=2.f;
+        const SDL_Rect region{right ? 209 : 110,350,48,44};
+        const int steps[]={8,18,42,150,240};
+        for (int i=0;i<5;++i)
+        {
+            for (int t=0;t<steps[i];++t) pb::frame(1000.f/120.f);
+            ball->Repaint();
+            render::update();
+            float radius;
+            const auto center=proj::BallImage(ball->Position,ball->Radius,radius);
+            fprintf(report,"Contact %d: %.2f %.2f radius %.3f\n",i,center.X,center.Y,radius);
+            if (i>=3) ok &= ball->ActiveFlag && fabsf(center.Y-368.f)<1.f &&
+                fabsf(center.X-(right ? 233.f : 133.f))<1.f;
+            const auto name=prefix+"contact-"+std::to_string(i);
+            ok &= visualChecks::capture(name+".bmp",region,hash);
+            RailReflections::SetDiagnosticBypass(true);
+            ok &= visualChecks::capture(name+"-no-rail.bmp",region,hash);
+            RailReflections::SetDiagnosticBypass(false);
+        }
+        ball->Disable();
+        render::update();
+        ok &= visualChecks::capture(prefix+"blank.bmp",region,hash);
+        // Inspect only the bright ridge and red rubber in the contact area.
+        // Reflections on the sides of the wire are expected to change.
+        auto base=SDL_LoadBMP((prefix+"blank.bmp").c_str());
+        auto lit=SDL_LoadBMP((prefix+"contact-4.bmp").c_str());
+        int checked=0, changed=0;
+        if (base && lit && base->w==lit->w && base->h==lit->h &&
+            base->format->format==lit->format->format && base->format->BytesPerPixel==4 &&
+            base->w>130 && base->h>122)
+        {
+            for (int y=58;y<=122;++y)
+            {
+                const auto a=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(base->pixels)+y*base->pitch);
+                const auto b=reinterpret_cast<const Uint32*>(static_cast<Uint8*>(lit->pixels)+y*lit->pitch);
+                for (int x=60;x<=130;++x)
+                {
+                    Uint8 r,g,blue;
+                    SDL_GetRGB(a[x],base->format,&r,&g,&blue);
+                    if (r>185 && ((g>185 && blue>185) || (g<75 && blue<75)))
+                    {
+                        ++checked;
+                        if (a[x]!=b[x]) ++changed;
+                    }
+                }
+            }
+        }
+        SDL_FreeSurface(base);
+        SDL_FreeSurface(lit);
+        fprintf(report,"Raised bat and return ridge: %d / %d protected pixels changed.\n",changed,checked);
+        ok &= checked>500 && !changed;
+        check("ball settles against raised flipper after rolling down the return wire",ok);
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_FEEDBACK",SDL_FALSE))
     {
         {
@@ -872,7 +951,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         }
         options::Options.Music.V=true; // Expose the instrument selector in this isolated test profile.
         capture("",drawUi,false);
-        for (const char* key : {"##size","##cabinetPaint","##musicBank"}) {
+        for (const char* key : {"##size","##ballSize","##cabinetPaint","##musicBank"}) {
             const auto id=settings->GetID(key);
             ImGui::SetScrollY(settings,strcmp(key,"##musicBank")==0 ? settings->ScrollMax.y : 0.f);
             capture("",drawUi,false);
@@ -1222,6 +1301,13 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 };
                 if (focusDown("Сглаживание контуров")) menuKey(SDLK_SPACE);
                 check("keyboard toggles smooth HD edges off", !options::Options.SmoothSilhouettes);
+                if (focusDown("##ballSize"))
+                {
+                    menuKey(SDLK_SPACE); menuFrame();
+                    capture(prefix+"ball-size-ru.bmp",drawUi,false);
+                    menuKey(SDLK_DOWN); menuKey(SDLK_SPACE);
+                }
+                check("keyboard selects a 110% ball in settings",options::Options.BallSize.V==110);
                 if (focusDown("Музыка")) menuKey(SDLK_SPACE);
                 if (focusDown("##musicBank"))
                 {
@@ -1243,6 +1329,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             check("a fresh process restores the disabled countdown preference", !options::Options.ResumeCountdown.V);
             if (midi::HasInstrumentChoice())
                 check("a fresh process restores the HD edge preference", !options::Options.SmoothSilhouettes);
+            if (midi::HasInstrumentChoice())
+                check("a fresh process restores the ball size", options::Options.BallSize.V==110);
             if (midi::HasInstrumentChoice())
                 check("a fresh process restores the user's original MIDI selection", options::Options.MusicBank.V == 0);
         }

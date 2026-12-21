@@ -100,6 +100,7 @@
   <ui id="SelectAction">Velg en handling og trykk på en tast, museknapp eller kontrollerknapp.</ui>
   <ui id="Settings">Innstillinger</ui>
   <ui id="SmoothEdges">Glatt ut kanter</ui>
+  <ui id="BallSize">Kulestørrelse</ui>
   <ui id="SoundBank">Lydbank</ui>
   <ui id="Space">Mellomrom</ui>
   <ui id="Square">Firkant</ui>

@@ -100,6 +100,7 @@
   <ui id="SelectAction">Выберите действие и нажмите нужную клавишу, кнопку мыши или геймпада.</ui>
   <ui id="Settings">Настройки</ui>
   <ui id="SmoothEdges">Сглаживание контуров</ui>
+  <ui id="BallSize">Размер шарика</ui>
   <ui id="SoundBank">Банк инструментов</ui>
   <ui id="Space">Пробел</ui>
   <ui id="Square">Квадрат</ui>

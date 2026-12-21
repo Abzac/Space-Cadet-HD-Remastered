@@ -9,7 +9,8 @@ bool take(FILE* log, Capture capture)
 {
     const char* video = SDL_GetCurrentVideoDriver();
     if (!video || strcmp(video, "dummy")) return false;
-    SDL_SetWindowSize(winmain::MainWindow, 1800, 1248);
+    const bool contacts = SDL_GetHintBoolean("SPACECADET_VERIFY_SPRITE_CONTACTS",SDL_FALSE);
+    SDL_SetWindowSize(winmain::MainWindow, contacts ? 2400 : 1800, contacts ? 1664 : 1248);
     fullscrn::window_size_changed();
     GameMenu::SetLanguage("en");
     auto table = pb::MainTable;
@@ -20,6 +21,7 @@ bool take(FILE* log, Capture capture)
     };
     const char* pilots[]{"LUNA", "ION", "NOVA", "VEGA", "SOL"};
     int field = 0, sparks = 0;
+    int capturedContacts = 0;
     bool good = true;
     std::vector<high_score_struct> scores;
     for (int round = 0; round < 5; ++round)
@@ -58,7 +60,16 @@ bool take(FILE* log, Capture capture)
                 name = "table-"+std::to_string(++field);
                 lastField=tick;
             }
-            if (!name.empty()) {
+            if (contacts) {
+                // Replay the bumper, target and rubber contacts from the HD mask audit at 1:1.
+                for (float time : {8.541622f,18.924797f,18.758133f,67.963799f,69.046867f,
+                                   74.245598f,68.838585f,80.294121f,75.095390f})
+                    if (fabsf(time-pb::time_now)<.002f) {
+                        good &= capture("case-"+std::to_string(int(time*100.f)));
+                        ++capturedContacts;
+                    }
+            }
+            else if (!name.empty()) {
                 good &= capture(name);
                 fprintf(log, "%s at tick %d, player score %d, projected ball (%d, %d)\n",
                         name.c_str(),tick,table->CurScore,p.X,p.Y);
@@ -72,6 +83,10 @@ bool take(FILE* log, Capture capture)
         }
         press(GameBindings::LeftFlipper, false);
         press(GameBindings::RightFlipper, false);
+    }
+    if (contacts) {
+        fprintf(log, "Replayed %d of 9 sprite contacts.\n", capturedContacts);
+        return good && capturedContacts==9;
     }
     std::sort(scores.begin(),scores.end(),[](const high_score_struct& a, const high_score_struct& b) {
         return a.Score>b.Score;

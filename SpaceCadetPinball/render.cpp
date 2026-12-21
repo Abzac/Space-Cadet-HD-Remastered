@@ -482,6 +482,7 @@ bool render::GetVisibleBallImage(const TBall& ball, SDL_FRect& image, SDL_FRect&
 		// The HD sphere pass has already tested every sample against the raised hardware.
 		if (!sprite->HdBallVisible) return false;
 		const auto center = proj::BallImage(ball.Position, ball.Radius, rx);
+		rx *= HdRenderer::BallScale();
 		cx = center.X;
 		cy = center.Y;
 		ry = rx;

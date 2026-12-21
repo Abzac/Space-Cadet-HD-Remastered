@@ -100,6 +100,7 @@
   <ui id="SelectAction">选择操作，然后按下键盘、鼠标或手柄上的按键。</ui>
   <ui id="Settings">设置</ui>
   <ui id="SmoothEdges">平滑物体边缘</ui>
+  <ui id="BallSize">弹球大小</ui>
   <ui id="SoundBank">音色库</ui>
   <ui id="Space">空格</ui>
   <ui id="Square">方块</ui>

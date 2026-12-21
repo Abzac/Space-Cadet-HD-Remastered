@@ -100,6 +100,7 @@
   <ui id="SelectAction">Valitse toiminto ja paina näppäintä, hiiren painiketta tai ohjaimen painiketta.</ui>
   <ui id="Settings">Asetukset</ui>
   <ui id="SmoothEdges">Reunojen pehmennys</ui>
+  <ui id="BallSize">Pallon koko</ui>
   <ui id="SoundBank">Soitinpankki</ui>
   <ui id="Space">Välilyönti</ui>
   <ui id="Square">Neliö</ui>

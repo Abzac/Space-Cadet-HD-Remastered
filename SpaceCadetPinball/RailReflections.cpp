@@ -10,6 +10,8 @@ namespace
     constexpr int Cols = (Width + Tile - 1) / Tile;
     constexpr int Rows = (Height + Tile - 1) / Tile;
     constexpr uint16_t TableOwner = 107 + 1;
+    constexpr int WireTop = 317*S, WireBottom = 379*S;
+    uint8_t returnMask[WireBottom-WireTop][Width*S]{};
     struct Point { float x, y, halfWidth; };
     struct Site
     {
@@ -73,7 +75,7 @@ namespace
             2*nz*nx,2*nz*ny,2*nz*nz-1.f,strength,extra});
     }
 
-    template<size_t N> void trace(const Point (&points)[N], const SDL_Surface* art, float polish, bool extra=false)
+    template<size_t N> void trace(const Point (&points)[N], const SDL_Surface* art, float polish, bool extra=false, bool wire=false)
     {
         float xmin = Width, xmax = 0, ymin = Height, ymax = 0;
         for (const auto& p : points)
@@ -95,13 +97,31 @@ namespace
                     const float dx = x-a.x-u*vx, dy = y-a.y-u*vy;
                     const float w = a.halfWidth+u*(b.halfWidth-a.halfWidth);
                     const float r2 = (dx*dx+dy*dy)/(w*w);
+                    if (wire && r2<2.56f && iy>=WireTop && iy<WireBottom)
+                    {
+                        // The painted ridge varies by a few HD texels along
+                        // the curve. Use the actual silver outline at its edges.
+                        const auto row = reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(art->pixels)+iy*art->pitch);
+                        const auto c=row[ix];
+                        const int low=std::min({int(c&255),int(c>>8&255),int(c>>16&255)});
+                        const float edge=sat((float(low)-64.f)/80.f);
+                        const float core=sat((1.f-sqrtf(r2))*7.f);
+                        auto& alpha=returnMask[iy-WireTop][ix];
+                        alpha=std::max(alpha,uint8_t(255.f*std::max(edge,core)));
+                    }
                     if (r2 >= best) continue;
                     best = r2;
                     const float t = (dx*vy-dy*vx)/(w*length2);
                     nx = t*vy; ny = -t*vx;
                 }
                 if (best >= 1) continue;
-                bakeSite(art,ix,iy,nx,ny,polish*sat((1-best)*9.f),extra);
+                float shine=polish*sat((1-best)*9.f);
+                if (wire)
+                {
+                    const auto row=reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(art->pixels)+iy*art->pitch);
+                    shine*=sat((184.f-float((row[ix]>>8)&255))/64.f);
+                }
+                bakeSite(art,ix,iy,nx,ny,shine,extra);
             }
     }
 
@@ -155,6 +175,12 @@ namespace
     }
 }
 
+float RailReflections::ReturnCoverage(int x,int y)
+{
+    if (y<WireTop || y>=WireBottom || x<0 || x>=Width*S) return 0.f;
+    return returnMask[y-WireTop][x]/255.f;
+}
+
 void RailReflections::Init(const std::string& dir)
 {
     Shutdown();
@@ -165,7 +191,7 @@ void RailReflections::Init(const std::string& dir)
     if (!art) return;
     if (art->w==Width*S && art->h==Height*S)
     {
-        trace(leftWire,art,.84f); trace(rightWire,art,.84f);
+        trace(leftWire,art,.32f,false,true); trace(rightWire,art,.32f,false,true);
         trace(shooterInner,art,.73f); trace(shooterOuter,art,.73f);
         trace(upperReturn,art,.69f); trace(upperRun,art,.69f);
         trace(upperCorner,art,.67f); trace(shooterCorner,art,.67f);
@@ -184,6 +210,7 @@ void RailReflections::Shutdown()
     if (overlay) SDL_DestroyTexture(overlay);
     overlay = nullptr; capacity = 0; ready = false; diagnosticBypass = false; extraBypass = false; visibleCount = 0;
     buffer.clear();
+    SDL_memset(returnMask,0,sizeof(returnMask));
     for (auto& row : sites) for (auto& tile : row) tile.clear();
 }
 
@@ -229,10 +256,15 @@ void RailReflections::Draw(SDL_Renderer* renderer, const SDL_FRect& dest, int vi
                 if ((c>>24)<190) continue;
                 const float falloff = sat((11.2f-dist2)/7.f);
                 const float edge = sat((1-impact2)*(p.extra ? 2.5f : 6.f));
-                const int alpha = int(255*p.strength*falloff*edge);
+                // Preserve the bright ridge on the thin return wires. The
+                // steel reflection belongs to the shoulders of the wire.
+                const float wire = ReturnCoverage(p.x,p.y);
+                const float ridge = wire>0.f ? sat((p.rz-.35f)/.5f) : 0.f;
+                const int alpha = int(255*p.strength*falloff*edge*(1.f-ridge));
                 if (alpha<3) continue;
                 if (!visibleCount) buffer.assign(w*h,0);
-                const auto reflected = p.extra ? brushedBall(ball,side,bx,by,std::max(1,int(radius*S*.09f))) : c;
+                const auto reflected = p.extra || wire>0 ?
+                    brushedBall(ball,side,bx,by,std::max(1,int(radius*S*.09f))) : c;
                 buffer[(p.y-top)*w+p.x-left] = (uint32_t(alpha)<<24) | (reflected&0xffffff);
                 ++visibleCount;
             }

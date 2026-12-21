@@ -20,6 +20,7 @@ void TrackBall(render_sprite* sprite, const vector3& position, float radius, con
 void WallContact(const gdrv_bitmap8* bmp);
 void SetReceiverDiagnosticBypass(bool enabled);
 void PreviewLampContacts();
+float BallScale();
 bool HasSpinnerFrames(const gdrv_bitmap8* carrier);
 bool HasPlungerMotion();
 void RegisterLampMount(render_sprite& sprite);

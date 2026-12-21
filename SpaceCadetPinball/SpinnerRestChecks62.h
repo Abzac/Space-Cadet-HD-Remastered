@@ -61,7 +61,15 @@ inline bool run(FILE* report, const std::string& prefix)
 				// The crossing uses the real collision sweep. Remove the ball so a
 				// second collision cannot disturb the switch as it comes to rest.
 				ball->Disable();
-				for (int ms=0; ms<1400; ++ms) spinnerTrace::tick();
+				int lastTurn=0, lastMotion=0;
+				for (int ms=1; ms<=1400; ++ms)
+				{
+					const int before=p->BmpIndex, pose=p->VisualPhase();
+					spinnerTrace::tick();
+					p->RefreshVisualPhase();
+					if (p->BmpIndex!=before) lastTurn=ms;
+					if (p->VisualPhase()!=pose) lastMotion=ms;
+				}
 				render::update();
 				const int index=p->BmpIndex, phase=p->VisualPhase(), score=table->CurScore;
 				const bool edgeOn=(index&3)==1;
@@ -73,9 +81,9 @@ inline bool run(FILE* report, const std::string& prefix)
 				render::update();
 				const bool stable=index==p->BmpIndex && phase==p->VisualPhase() && score==table->CurScore;
 				const int expected=(4*index+(edgeOn?4*p->SpinDirection:0)+32)%32;
-				const bool pass=visible && stable && phase==expected;
-				fprintf(report,"%s  spinner %d %s speed %d: DAT %d, resting visual %d, white face %d, stable %d\n",
-					pass?"PASS":"FAIL",side,reverse?"back":"front",speed,index,phase,visible,stable);
+				const bool pass=visible && stable && phase==expected && lastMotion<=lastTurn+80;
+				fprintf(report,"%s  spinner %d %s speed %d: DAT %d, resting visual %d, white face %d, stable %d, last switch %d ms, last motion %d ms\n",
+					pass?"PASS":"FAIL",side,reverse?"back":"front",speed,index,phase,visible,stable,lastTurn,lastMotion);
 				if (edgeOn) ++edgeStops; else ++faceStops;
 				ok &= pass;
 				if (edgeOn)

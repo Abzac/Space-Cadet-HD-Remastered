@@ -58,6 +58,8 @@ struct GameInput
 	{
 	}
 
+	static GameInput PhysicalKey(SDL_Scancode scan, SDL_Keycode fallback);
+
 	bool operator==(const GameInput& other) const
 	{
 		return Type == other.Type && Value == other.Value;
@@ -233,16 +235,16 @@ struct BoolOption : OptionBaseT<bool>
 struct ControlOption : OptionBase
 {
 	const Msg Description;
-	static constexpr int SlotCount = 5; // Primary keyboard, mouse, controller, keyboard alternatives.
+	static constexpr int SlotCount = 6; // Primary keyboard, mouse, controller, keyboard alternatives.
 	GameInput Defaults[SlotCount];
 	GameInput Inputs[SlotCount];
 
 	ControlOption(LPCSTR name, Msg description, GameInput defaultKeyboard, GameInput defaultMouse,
-	              GameInput defaultController, GameInput secondKey = {}, GameInput thirdKey = {}) :
+	              GameInput defaultController, GameInput secondKey = {}, GameInput thirdKey = {}, GameInput fourthKey = {}) :
 		OptionBase(name),
 		Description(description),
-		Defaults{defaultKeyboard, defaultMouse, defaultController, secondKey, thirdKey},
-		Inputs{defaultKeyboard, defaultMouse, defaultController, secondKey, thirdKey}
+		Defaults{defaultKeyboard, defaultMouse, defaultController, secondKey, thirdKey, fourthKey},
+		Inputs{defaultKeyboard, defaultMouse, defaultController, secondKey, thirdKey, fourthKey}
 	{
 	}
 
@@ -254,6 +256,9 @@ struct ControlOption : OptionBase
 			Inputs[i].Type = static_cast<InputTypes>(options::get_int((name + " type").c_str(),
 				static_cast<int>(Defaults[i].Type)));
 			Inputs[i].Value = options::get_int((name + " input").c_str(), Defaults[i].Value);
+			// Pre-7.4 profiles could contain a Unicode character from the active layout.
+			if (Inputs[i].Type == InputTypes::Keyboard && Inputs[i].Value > 127 && Inputs[i].Value < SDLK_SCANCODE_MASK)
+				Inputs[i] = GameInput::PhysicalKey(SDL_GetScancodeFromKey(Inputs[i].Value), Inputs[i].Value);
 		}
 	}
 
@@ -314,6 +319,7 @@ struct optionsStruct
 	BoolOption FairRules;
 	BoolOption EnhancedArt;
 	BoolOption SmoothSilhouettes;
+	IntOption BallSize;
 	BoolOption AutoHDR;
 	IntOption CabinetPaint;
 	IntOption CabinetWearAmount;

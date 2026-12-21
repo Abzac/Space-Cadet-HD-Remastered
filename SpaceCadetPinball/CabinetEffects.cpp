@@ -697,7 +697,7 @@ struct Sling
 Sling slings[2];
 } // namespace
 
-void CabinetEffects::Init(const SDL_Surface *board, const SDL_Surface *poster, const SDL_Surface *planetMap)
+void CabinetEffects::Init(SDL_Surface *board, const SDL_Surface *poster, const SDL_Surface *planetMap)
 {
 	boardArt = board;
 	if (!board || board->w != 365 * S || board->h != 470 * S) return;

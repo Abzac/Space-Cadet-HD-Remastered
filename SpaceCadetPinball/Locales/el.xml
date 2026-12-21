@@ -100,6 +100,7 @@
   <ui id="SelectAction">Επιλέξτε ενέργεια και πατήστε πλήκτρο ή κουμπί ποντικιού ή χειριστηρίου.</ui>
   <ui id="Settings">Ρυθμίσεις</ui>
   <ui id="SmoothEdges">Εξομάλυνση ακμών</ui>
+  <ui id="BallSize">Μέγεθος μπάλας</ui>
   <ui id="SoundBank">Τράπεζα ήχων</ui>
   <ui id="Space">Διάστημα</ui>
   <ui id="Square">Τετράγωνο</ui>

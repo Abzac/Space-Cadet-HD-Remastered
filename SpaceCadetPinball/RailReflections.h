@@ -11,6 +11,7 @@ namespace RailReflections
               const uint16_t* owners, int hdPitch, int boardWidth, float cx, float cy, float radius,
               const uint32_t* ballPixels, int side, int originX, int originY);
     int LastSampleCount();
+    float ReturnCoverage(int x, int y);
     void SetDiagnosticBypass(bool bypass);
     void SetAdditionalDiagnosticBypass(bool bypass);
 }

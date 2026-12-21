@@ -221,10 +221,42 @@ template <class Hidden> void coverHighlight(Hidden hidden)
 }
 } // namespace
 
-void DomeVeins::Init(const SDL_Surface* board)
+void DomeVeins::Init(SDL_Surface* board)
 {
 	for (const auto& guide : guides)
 		routes.push_back(registerRoute(board, guide));
+	// Cut the relief into the glass before FieldTraces samples its two
+	// breathing exposures. The moving discharge then uses the same paths.
+	constexpr int x0 = 144*S, y0 = 232*S, w = 78*S, h = 75*S;
+	std::vector<float> depth(w*h);
+	for (const auto& route : routes)
+		for (const auto& site : route.sites)
+		{
+			const int x = site.x-x0, y = site.y-y0;
+			if (x < 0 || x >= w || y < 0 || y >= h) continue;
+			const float fade = ease((site.distance+.6f)/3.f)*ease((route.length-site.distance+.6f)/3.f);
+			depth[y*w+x] = std::max(depth[y*w+x], site.coverage*fade);
+		}
+	for (int y = 0; y < h-2; ++y)
+	{
+		auto row = reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(board->pixels)+(y0+y)*board->pitch);
+		for (int x = 0; x < w-1; ++x)
+		{
+			const auto i = y*w+x;
+			const float cut = depth[i], lip = std::max(0.f, depth[i+2*w+1]-cut);
+			if (cut == 0 && lip == 0) continue;
+			auto& c = row[x0+x];
+			if (((c>>8)&255) < ((c>>16)&255)+12 || (c&255) < ((c>>8)&255)+6) continue;
+			// The lamp fills the grooves with blue light near the centre.
+			const float radius = hypotf((x0+x+.5f)/S-182.f, (y0+y+.5f)/S-269.f);
+			const float relief = .73f+.15f*ease((radius-7.f)/18.f);
+			auto channel = [&](int shift, float gleam) {
+				const float val = float((c>>shift)&255)*(1.f-.24f*relief*cut) + gleam*relief*lip;
+				return uint32_t(std::min(255.f,val+.5f))<<shift;
+			};
+			c = (c&0xff000000u) | channel(16, 5) | channel(8, 18) | channel(0, 25);
+		}
+	}
 	texture = SDL_CreateTexture(winmain::Renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
 	                            PatchSize, PatchSize);
 	if (texture)
@@ -282,9 +314,11 @@ void DomeVeins::Draw(float seconds, const SDL_FRect& dest, float sx, float sy, c
 		const float charge = ease(age / .045f);
 		const float residual = charge * ease((decayTime - age) / .54f);
 		const float crest = charge * ease((.23f - age) / .15f);
-		const float e = site.coverage;
-		const int red = int((25 * crest + 13 * residual) * e);
-		const int green = int((34 * crest + 79 * residual) * e);
+		// Broaden only the luminous profile. The trailing glow stays blue.
+		const float e = site.coverage * (1.65f - .65f * site.coverage);
+		const float core = e * e * crest;
+		const int red = int((25 * crest + 13 * residual) * e + 90 * core);
+		const int green = int((34 * crest + 79 * residual) * e + 25 * core);
 		const int blue = int((25 * crest + 114 * residual) * e);
 		rgba[y * PatchSize + x] = 0xff000000u | (red << 16) | (green << 8) | blue;
 		const float intensity = e * (.4f * crest + .6f * residual);

@@ -174,6 +174,7 @@ int TFlagSpinner::KickOffset() const
 
 void TFlagSpinner::RefreshVisualPhase()
 {
+	constexpr int recoveryMs = 84;
 	int phase = BmpIndex * 4;
 	const int elapsed = std::max(0, pb::time_ticks - visualStart);
 	if (!pending.empty())
@@ -185,21 +186,27 @@ void TFlagSpinner::RefreshVisualPhase()
 		const int duration = std::max(1, next->due - visualStart);
 		const int from = restartPhase < 0 ? phase : restartPhase;
 		const int distance = (SpinDirection * (phase-from) + 4 + 32) % 32;
-		const int substep = std::min(elapsed,duration-1) * distance / duration;
+		// The last switch interval can take almost 200 ms. Let a face-on
+		// blade park early without moving the switch, sound or score clock.
+		// Keep moving through an edge-on stop until the short tip below.
+		const bool last = pending.size() == 1 && Speed * SpeedDecrement < MinSpeed;
+		const bool edgeOn = ((BmpIndex + SpinDirection + 8) & 3) == 1;
+		const int travel = last && !edgeOn ? std::min(duration, 105) : duration;
+		const int substep = std::min({elapsed, duration - 1, travel}) * distance / travel;
 		phase = (from + SpinDirection * substep + 32) % 32;
 	}
-	else if (restartPhase >= 0 && elapsed < 120)
+	else if (restartPhase >= 0 && elapsed < recoveryMs)
 	{
 		// A very light strike can end after a single native step.
 		const int distance = (phase - restartPhase + 48) % 32 - 16;
-		phase = (restartPhase + distance * elapsed / 120 + 32) % 32;
+		phase = (restartPhase + distance * elapsed / recoveryMs + 32) % 32;
 	}
 	else if ((BmpIndex & 3) == 1)
 	{
 		// DAT positions 1 and 5 show the blade edge-on. Once the last scoring
 		// turn has finished, let its face tip into view on the fixed axle.
-		const int settling = elapsed - (restartPhase >= 0 ? 120 : 0);
-		const int coast = (settling>=32) + (settling>=76) + (settling>=136) + (settling>=220);
+		const int settling = elapsed - (restartPhase >= 0 ? recoveryMs : 0);
+		const int coast = (settling>=17) + (settling>=32) + (settling>=49) + (settling>=72);
 		phase = (phase + SpinDirection * coast + 32) % 32;
 	}
 	phase = (phase + KickOffset()) % 32;

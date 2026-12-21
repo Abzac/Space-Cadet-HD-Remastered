@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from upscale import read_groups, read_palette, read_bitmap, z_mask
 from insert_depth import mounting_visibility, read_depth, yellow_ink
+import insert_seats as seats
 from route_inserts import route_insert
 from purple_ramp import finish_ramp
 from cabinet_sky import finish_left_galaxy
@@ -77,12 +78,19 @@ class Canvas:
         slot=(np.abs(v-.46*u)<.10)&(n<.61)
         metal=blend(metal,color([25,28,31]),slot*.94)
         self.layer(n<1,metal)
-    def output(self):
+    def output(self, *, hard_surface=False):
         # Resample premultiplied channels and alpha separately to remove fringe.
         target=(self.w*S,self.h*S)
         def down(chan):
             return np.asarray(Image.fromarray(chan.astype('float32')).resize(target,Image.Resampling.LANCZOS))
         a=clamp(down(self.a)); c=np.stack([down(self.c[:,:,i]) for i in range(3)],-1)
+        if hard_surface:
+            # A detached Lanczos lobe on a guide would turn a few pixels of
+            # the underlying red paint into metal in the cabinet lighting pass.
+            # Keep all covered edge samples, including faint antialiasing.
+            step=RATE//S
+            covered=self.a.reshape(target[1],step,target[0],step).any(axis=(1,3))
+            a[(a<.03)&~covered]=0
         c=np.uint8(np.clip(c/np.maximum(.001,a[...,None])+.5,0,255))
         return Image.fromarray(c),Image.fromarray(np.uint8(a*255+.5))
 
@@ -229,17 +237,22 @@ def tri_points(mask):
 def shape_distance(gid,cv,mask,triangle=None):
     x0,y0,x1,y1=footprint(mask)
     cx=(x0+x1)/2; cy=(y0+y1)/2; rx=(x1-x0)/2; ry=(y1-y0)/2
+    if gid in seats.ROUND:
+        cx,cy,rx,ry=np.float32(seats.ROUND[gid])/S
+    if gid in (145,146):
+        # The right DAT outline loses one column behind the old guide.
+        # Both round lenses fill identical 11x11 carriers once seated clear.
+        cx=cy=rx=ry=5.5
     x=cv.x; y=cv.y
     if gid in (*range(116,125),143,144,147,148,*range(161,164),192,217,218,219,220,221,222,223,225,226,227,228):
-        p=tri_points(mask) if triangle is None else triangle
-        # Half-plane field gives bevel normals aligned to each straight edge.
-        vals=[]
-        for a,b in zip(p,np.roll(p,-1,axis=0)):
-            e=b-a
-            v=(e[0]*(y-a[1])-e[1]*(x-a[0]))/np.linalg.norm(e)
-            sign=np.sign(e[0]*(cy-a[1])-e[1]*(cx-a[0]))
-            vals.append(v*sign)
-        d=np.min(vals,axis=0)
+        if gid in seats.TRIANGLE:
+            p=np.float32(seats.TRIANGLE[gid])/S
+            p+=(p-p.mean(0))*.095
+            cx,cy=(p.max(0)+p.min(0))/2
+            rx,ry=np.ptp(p,axis=0)/2
+        else:
+            p=tri_points(mask) if triangle is None else triangle
+        d=np.minimum.reduce(list(seats.edge_distances(x,y,p)))
         return d,(x-cx)/rx,(y-cy)/ry
     if gid==179:
         # The extra-ball insert is the diagonal cross on the original table.
@@ -247,7 +260,13 @@ def shape_distance(gid,cv,mask,triangle=None):
         a=(u+v)*.70710678;b=(v-u)*.70710678
         da=rectangular_sdf(a,b,.99,.33,.095);db=rectangular_sdf(a,b,.33,.99,.095)
         return np.maximum(da,db)*min(rx,ry),u,v
-    if gid in set(range(139,143))|set(range(173,176))|set(range(193,196))|set(range(255,261)):
+    if gid in seats.BAND:
+        a,b,c,e=seats.edge_distances(x,y,np.float32(seats.BAND[gid])/S)
+        return np.minimum.reduce([a,b,c,e]),(e-b)/np.maximum(.01,e+b),(a-c)/np.maximum(.01,a+c)
+    if gid in seats.FUEL:
+        d=np.minimum.reduce(list(seats.edge_distances(x,y,np.float32(seats.FUEL[gid])/S)))
+        return d,(x-cx)/rx,(y-cy)/ry
+    if 255<=gid<=260:
         yy,xx=np.where(mask)
         points=np.stack([xx+.5,yy+.5],axis=-1); center=points.mean(0)
         _,vec=np.linalg.eigh(np.cov(points.T)); axis=vec[:,-1]
@@ -280,6 +299,9 @@ def lamp(w,h,gid,mask,hue,lit,triangle=None):
     cv=Canvas(w,h)
     d,u,v=shape_distance(gid,cv,mask,triangle)
     R=max(1.,min(w,h)*.44); rim=min(.69,.115*R)
+    if gid in seats.BAND:
+        R=d.max()
+        rim=.29
     nx,ny=np.gradient(-d,1/RATE)
     # np.gradient returns image y then x
     ex,ey,ez=norm(ny,nx,.32+clamp(d/rim))
@@ -299,11 +321,27 @@ def lamp(w,h,gid,mask,hue,lit,triangle=None):
     px=clamp((px*.47+u*.53+1)/2)*2-1
     py=clamp((py*.47+v*.53+1)/2)*2-1
     col=lens_color(px,py,pz,1-local,hue,lit)
+    if gid in seats.BAND:
+        # A shallow cylindrical crown. The softbox follows the long edge,
+        # without the puckered corners of a round lens stretched to fit.
+        nz=np.sqrt(clamp(1-v*v))
+        end=smooth((1-abs(u))*7)
+        stripe=np.exp(-((v+.54)/.125)**2)*(.72-.22*u)
+        tint=hue*rgb((.31+.69*nz-.16*v)*(.81+.19*end))
+        col=color([8,10,15])+tint*(260 if lit else 119)
+        col+=rgb(stripe+.13*nz)*color([87,90,103])
+        if lit:
+            col+=rgb(nz**4*(.45+.55*end))*color([65,64,53])
     if gid==228:
         # The ramp blocks incident light. The diffuser keeps its own emission.
         passive=lens_color(px,py,pz,1-local,hue,False) if lit else col
         col=np.maximum(0,col-rgb(.72*shade)*passive)
     cv.layer(d>rim,col)
+    front=seats.front_edge(gid,cv.x*S,cv.y*S)
+    if front is not None:
+        visible=front>0
+        cv.c*=visible[...,None]
+        cv.a*=visible
     return cv.output()
 
 def segment_distance(x,y,a,b):
@@ -477,15 +515,19 @@ def spinner(w,h,gid,where,phase_index=None):
     n=np.array((-a[1],a[0])); xx=cv.x-center[0];yy=cv.y-center[1]
     u=xx*a[0]+yy*a[1]; v=xx*n[0]+yy*n[1]
     phase=(1-j)*PI/4; co=np.cos(phase);si=np.sin(phase)
-    # The axle and its two bearings never change their table-space position.
-    half=6.05; support= ([(2.25,3.0),(0.32,10.0),(23.1,12.8),(22.2,19)] if second
-                          else [(1.62,6.1),(3.60,13.1),(17.8,6.25),(20.1,13.1)])
-    origin=np.array((243,129) if second else (65,103))-where
-    for p,q in ((support[0],support[1]),(support[2],support[3])):
-        ds=segment_distance(cv.x,cv.y,np.array(p)+origin,np.array(q)+origin)
-        cv.layer(ds<=.58, rgb(92+70*np.sqrt(clamp(1-(ds/.59)**2)))+color([9,12,13]))
-    shaft=(abs(u)<(12.1 if second else 8.5))&(abs(v)<.49)
-    cv.layer(shaft,rgb(87+89*np.sqrt(clamp(1-(v/.5)**2))-.32*v*40)+color([7,10,12]))
+    # The DAT posts descend behind the guides. Seat the visible axle in
+    # the two inner walls, keeping the pivot and paddle width unchanged.
+    half=6.05
+    left,right=(-10.55,12.18) if second else (-7.36,6.93)
+    shaft=(u>=left)&(u<=right)&(abs(v)<.46)
+    cv.layer(shaft,rgb(76+95*np.sqrt(clamp(1-(v/.46)**2))-v*58)+color([7,10,12]))
+    for pos,sign in ((left,1),(right,-1)):
+        t=sign*(u-pos)
+        edge=np.hypot(t/.59,v/.94)
+        cv.layer(edge<1,color([26,25,29]))
+        cv.layer(edge<.82,chromed(t/.59,v/.94,np.sqrt(clamp(1-edge*edge)),.14)*.82)
+        collar=(t>-.04)&(t<.67)&(abs(v)<.66)
+        cv.layer(collar,color([65,59,46])+rgb(np.exp(-((v+.22)/.35)**2))*color([142,140,126]))
     for pos in (-(half+.36),half+.36):
         cv.layer((abs(u-pos)<.50)&(abs(v)<.78),color([117,106,77])+rgb(np.exp(-((v+.24)/.26)**2))*color([98,95,75]))
     half_h=max(.53,abs(si)*5.72+.41*abs(co))
@@ -494,12 +536,12 @@ def spinner(w,h,gid,where,phase_index=None):
     cv.layer(d>=-.12,color([132,127,113]))
     diffuse=.86+.10*co-.025*np.clip(v/half_h,-1,1)
     cv.layer(d>.16,rgb(diffuse)*color([248,244,228]))
-    return cv.output()
+    return cv.output(hard_surface=True)
 
 def spinner_atlases(groups, out):
     _, _, bx, by = read_bitmap(groups[107][1][0])
     for first in (481, 489):
-        # The fully face-on original encloses the complete fixed axle, posts
+        # The fully face-on original encloses the complete fixed axle, bearings
         # and rotating paddle. Every subframe shares this one table rectangle.
         native, _, x, y = read_bitmap(groups[first+3][1][0])
         h, w = native.shape
@@ -521,13 +563,19 @@ def bolt_path(rng,start,end,amplitude,steps):
     envelope=np.sin(PI*t)**.72
     return (a+v*t[:,None]+np.outer(rng.uniform(-amplitude,amplitude,len(t))*envelope,perp))
 
+SLING_VERTICES=[(8.0,5.4),(4.0,48.1),(28.8,63.9)]
+SLING_RADIUS=3.04
+
+def sling_edge(x,y):
+    pts=SLING_VERTICES
+    dist=polyline_distance(x,y,pts+[pts[0]])
+    return np.where(polygon(x,y,pts),dist,-dist)+SLING_RADIUS
+
+
 def slingshot(w,h,right,lit,variant=0):
     cv=Canvas(w,h)
     X=w-cv.x if right else cv.x; Y=cv.y
-    pts=[(8.0,5.4),(4.0,48.1),(28.8,63.9)]
-    inside=polygon(X,Y,pts)
-    dist=polyline_distance(X,Y,pts+[pts[0]])
-    d=np.where(inside,dist,-dist)+3.04
+    d=sling_edge(X,Y)
     nx=np.gradient(-d,axis=1)*RATE; ny=np.gradient(-d,axis=0)*RATE
     px,py,pz=norm(nx,ny,.50)
     cv.layer(d>=0,chromed(px,py,pz,.12)*.64+13)
@@ -603,25 +651,36 @@ def contact_band(w,h,right):
     color_band=base+rgb(speckle)+rgb(np.exp(-((nx+.18)/.40)**2))*color([15,15,17])
     # Positions in the left cover mesh. Reflect the right assembly before clipping.
     plate_x=x+12; plate_y=y+11
-    triangle=[(8.0,5.4),(4.0,48.1),(28.8,63.9)]
-    boundary=polyline_distance(plate_x,plate_y,triangle+[triangle[0]])
-    visible=(~polygon(plate_x,plate_y,triangle)) & (boundary>=3.04)
+    visible=sling_edge(plate_x,plate_y)<=0
     cv.layer((distance<radius**2)&visible,color_band)
     return cv.output()
 
-def rebound(w,h,mask,source):
+def upper_contact_band(w,h,right):
+    """Exposed rubber only. The original sprite also includes the linkage under the rail."""
     cv=Canvas(w,h)
-    d=native_distance(mask,cv,.63)
-    # A resilient pale contact strip on a red insulated base. Match the
-    # individual electrode layout revealed in each original plate strike.
-    nx=np.gradient(-d,axis=1)*RATE; ny=np.gradient(-d,axis=0)*RATE
-    nx,ny,nz=norm(nx,ny,1.4*clamp(d/2)+.15)
-    rr=ndi.map_coordinates((source[:,:,0].astype('float32')-source[:,:,1].astype('float32'))/100,
-                           [cv.y-.5,cv.x-.5],order=1,mode='nearest')
-    rub=rgb(.59+.25*nz-.19*ny-.13*nx)*color([242,235,209])+color([12,12,14])
-    co=blend(rub,color([153,43,30]),smooth((rr-.30)*2.3))
-    cv.layer(d>0,co)
-    return cv.output()
+    # Local DAT coordinates. Fit each red lip independently on the registered
+    # board. The two bands project along different axes. Positive out is
+    # towards the ball, with the rim itself left clear for antialiasing.
+    if right:  # 471, above the right spinner
+        u=cv.y
+        out=13.46-.495*u-cv.x
+        start,peak,end,lift=4.9,14.55,21.5,4.05
+    else:      # 472, above the purple ramp
+        u=cv.x
+        out=.405*u-4.32-cv.y
+        start,peak,end,lift=15.1,23.5,29.0,3.05
+
+    # Follow the span visible through the original depth test. Round the
+    # bend over the kicker, then clip the cylindrical face behind the lip.
+    a=lift*(u-start)/(peak-start)
+    b=lift*(end-u)/(end-peak)
+    extension=np.minimum(a,b)-.5*clamp(1-np.abs(a-b)/2)**2
+    depth=(extension-out)/(lift-.5)
+    nz=np.sqrt(clamp(4*depth*(1-depth)))
+    shade=(.58+.42*nz+.08*(1-2*depth))*(.68+.32*smooth(out/.58))
+    rubber=rgb(shade)*color([244,239,222])
+    cv.layer((out>0)&(out<extension),rubber)
+    return cv.output(hard_surface=True)
 
 def component_frame(cv,mask):
     yy,xx=np.where(mask)
@@ -634,30 +693,108 @@ def component_frame(cv,mask):
     b=(cv.x*axis[0,0]+cv.y*axis[1,0]-center[0])/r[0]
     return a,b,r
 
-def switch_hardware(w,h,gid,mask,source):
+def outlane_gate(w,h,gid):
+    """A narrow steel blade between a captive pivot and the inner stop."""
+    cv=Canvas(w,h)
+    if gid==501:
+        pivot,stop=(1.34,2.52),(20.53,17.26)
+    else:
+        pivot,stop=(21.46,2.72),(1.6,17.74)
+    dx,dy=np.subtract(stop,pivot)
+    length=np.hypot(dx,dy)
+    x,y=cv.x-pivot[0],cv.y-pivot[1]
+    along=(x*dx+y*dy)/length
+    cross=(-x*dy+y*dx)*np.sign(dx)/length
+    radius=.93
+    u=cross/radius
+    end=np.maximum(-along,along-length)
+    contour=np.hypot(np.maximum(end,0),cross)
+    cv.layer(np.hypot(np.maximum(end,0),cross-.32)<1.17,color([9,12,19]))
+    cv.layer(contour<radius+.12,color([38,37,42]))
+    # One uninterrupted brushed face, a rolled edge and a fine dark underside.
+    reflection=np.interp(u,[-1,-.82,-.63,-.43,-.20,.27,.54,.73,1],
+                         [91,205,252,238,172,140,96,55,111])
+    reflection*=.89+.14*np.exp(-((along/length-.56)/.24)**2)
+    cv.layer(contour<radius,rgb(reflection)*color([1,.995,.98])+color([0,2,6]))
+    cv.layer((along<2.1)&(along>1.8)&(abs(u)<1),color([73,75,78]))
+    cv.screw(*pivot,1.30,.92)
+    return cv.output()
+
+
+def turned_steel(u):
+    # Reflections parallel to the axis of a polished cylindrical surface.
+    value=np.interp(u,[-1,-.91,-.73,-.51,-.25,-.06,.34,.62,.78,.92,1],
+                    [36,101,156,247,218,153,79,49,89,181,64])
+    return rgb(value)*color([1,.994,.972])+color([0,2,7])
+
+
+def kickback_seat(board,right):
+    # The collar never moves. It is part of the static table so it remains
+    # visible in both poses and is cut off cleanly by the lower apron.
+    x0=296 if right else 35
+    cv=Canvas(9,6)
+    x=cv.x-(4.25 if right else 4.4)
+    y=cv.y-2.46
+    u=(x+(-1 if right else 1)*.105*y)/2.98
+    top=np.hypot(u,y/.72)
+    cv.layer((top<1.06)|((abs(u)<1.05)&(y>0)),color([12,13,16]))
+    cv.layer((abs(u)<1)&(y>0),turned_steel(u)*rgb(.93-.17*clamp(y/3)))
+    cv.layer(top<1,color([165,173,183]))
+    cv.layer((top<.95)&(y<0),color([238,233,220]))
+    cv.layer(top<.66,color([37,37,43]))
+    cv.layer(top<.52,color([8,10,14]))
+    albedo,alpha=cv.output()
+    corner=(x0*S,375*S)
+    plate=np.float32(board.crop((*corner,corner[0]+9*S,corner[1]+6*S)))
+    r,g,b=plate.transpose(2,0,1)
+    # Follow the anti-aliased red trim as it bends around the socket.
+    coverage=np.asarray(alpha)*clamp(1-(r-g-8)/55)
+    board.paste(albedo,corner,Image.fromarray(np.uint8(coverage+.5)))
+
+
+def kickback(w,h,gid):
+    cv=Canvas(w,h)
+    raised=gid in (506,508)
+    # The four frames have different origins in the DAT. Project the same
+    # turned pin from the stationary collar in all four local coordinate sets.
+    seat={505:8.4,506:6.4,507:2.25,508:3.25}[gid]
+    direction=-1 if gid>=507 else 1
+    travel=9 if raised else 0
+    y=cv.y-.57
+    x=cv.x-seat-direction*.105*(travel-y)
+    if raised:
+        u=x/1.055
+        shaft=(y>0)&(y<travel-.08)
+        cv.layer(shaft&(abs(u)<1.12),color([12,13,17]))
+        cv.layer(shaft&(abs(u)<1),turned_steel(u)*rgb(.68+.32*smooth((travel-y)/1.8)))
+    u=x/1.40
+    v=y/.43
+    contact=np.hypot(u,v)
+    shoulder=np.hypot(u,np.maximum(0,(y-.66)/.26))
+    cv.layer((y>0)&(shoulder<1.03),color([29,31,34]))
+    cv.layer((y>0)&(shoulder<.95),turned_steel(u))
+    cv.layer(contact<1,color([247,241,222]))
+    cv.layer(contact<.81,rgb(1-.25*v-.17*u)*color([159,165,170]))
+    return cv.output()
+
+
+def switch_hardware(w,h,gid,mask,source,where):
+    if gid in (501,502):
+        return outlane_gate(w,h,gid)
+    if 505<=gid<=508:
+        return kickback(w,h,gid)
     cv=Canvas(w,h); native=native_distance(mask,cv,.55)
     dy,dx=np.gradient(-native,1/RATE)
     nx,ny,nz=norm(dx,dy,.25+clamp(native*.69))
     wire=chromed(nx,ny,nz,.09)
     cv.layer(native>0,wire)
     src=source.astype('float32'); r,g,b=src[...,0],src[...,1],src[...,2]
-    if gid in (501,502):
-        a,t,_=component_frame(cv,mask)
-        sheen=rgb(.46+.14*smooth(1-abs(t)))
-        cv.layer(native>0,sheen*wire+rgb(np.exp(-((t+.35)/.21)**2))*color([95,98,99]))
-    elif gid==500:
+    if gid==500:
         x0,y0,x1,y1=footprint(mask); u,v,rr=cv.disc((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2)
         nz=np.sqrt(clamp(1-rr*rr))
         cv.layer(rr<1,chromed(u,v,nz,.15))
     elif gid==537:
         return green_lens(w,h,True)
-    elif 505<=gid<=508:
-        xx=cv.x; yy=cv.y
-        iy,ix=np.where(mask); slope,intercept=np.polyfit(iy+.5,ix+.5,1)
-        u=(xx-intercept-slope*yy)/2.55; t=(yy-iy.min())/(iy.max()-iy.min()+1)
-        coat=rgb(.50+.31*np.sqrt(clamp(1-u*u)))*color([55,34,35])
-        coil=np.exp(-((np.sin(PI*(t*13-u*.22)))/.45)**2)
-        cv.layer((native>0)&(t>(.41 if gid%2==0 else .17)),coat+rgb(coil)*color([49,28,24]))
     elif 442<=gid<=467:
         face=mask&(r>g+20)
         if face.sum()>3:
@@ -670,7 +807,16 @@ def switch_hardware(w,h,gid,mask,source):
             col=rgb(light)*face_color+rgb(np.exp(-((t+.48+.13*a)/.18)**2))*color([42,36,24])
             col=blend(col,color([109,28,30]),dots*.68)
             cv.layer(dist>.22,col)
-    return cv.output()
+        if 454<=gid<=459:
+            # The left target bank sits inside the return guide. The same
+            # foreground lip covers the shanks in both strike positions.
+            inner=np.interp(cv.y+where[1],
+                [98,106,110,113,115,117,119,120,121,122,123,124,125,126],
+                [90.4,89.2,89.4,89.9,90.34,91.1,92.1,92.8,93.6,94.6,95.95,97.6,99.9,102.2])
+            visible=cv.x+where[0]>inner
+            cv.a*=visible
+            cv.c*=visible[...,None]
+    return cv.output(hard_surface=454<=gid<=459)
 
 def green_lens(w,h,lit):
     cv=Canvas(w,h); u,v,r=cv.disc(6.56,4.97,5.72,3.98)
@@ -884,7 +1030,72 @@ def seat_left_outlane(board, art, where, mount_x):
     board.paste(Image.fromarray(np.uint8(color+.5)),box[:2])
     board.paste(art[0],(x+mount_x*S,y),art[1])
 
-def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=False,rollover_lane=None,right_bank=False):
+def seat_sling(board,where,art,mask,visibility,right):
+    """Rebuild the exposed sidewall and the foot below the slingshot screw.
+
+    The moving face, arc frames and contact rubber share one contour. The
+    lower ledge and stationary post are visible below it in the DAT depth
+    map. They must not be used as background donors for the cover.
+    """
+    w,h=art[0].width//S,art[0].height//S
+    pad=6
+    origin=(where[0]-pad*S,where[1]-pad*S)
+    original=board.crop((*origin,where[0]+(w+pad)*S,where[1]+(h+pad)*S))
+    lane=(261,292,17,23) if right else (89,292,18,23)
+    replace_insert(board,art,where,mask,visibility,rollover_lane=lane)
+    cv=Canvas(w+2*pad,h+2*pad)
+    X=(w+pad-cv.x if right else cv.x-pad)
+    Y=cv.y-pad
+    cx,cy=SLING_VERTICES[2]
+    profile=sling_edge(X,Y)
+    # Project the post down toward the centre of the table. The fixed
+    # collar lies just behind the curved tip, concentric with the screw.
+    dx=X-cx; dy=Y-cy
+    foot=np.hypot((dx-1.63)/3.24,(dy-2.37)/2.86)
+    cv.layer(.52*smooth((1.48-foot)*2.65),color([2,4,9]))
+    cv.layer(foot<1.10,color([13,12,17]))
+    cv.layer(foot<1.0,color([157,89,52])+rgb(clamp((2-dx)*.37))*color([48,31,24]))
+    cv.layer(foot<.92,color([69,40,33]))
+    cv.layer(foot<.78,color([30,24,26]))
+    # A thin, turned shoulder and a continuous band of darker metal.
+    # Its lower edge follows the same rounded path as the glazed plate.
+    lip=sling_edge(X-.7,Y-1.08)+.30
+    cv.layer(.44*smooth((lip+1.05)*.95),color([3,5,10]))
+    cv.layer(lip>0,color([12,14,19]))
+    cv.layer(lip>.16,color([108,97,90])+rgb(clamp(dx*.45))*color([39,35,29]))
+    cv.layer(lip>.43,color([27,29,36]))
+    cv.layer((profile>-.55)&(lip>.43),color([10,12,18]))
+    support,alpha=cv.output()
+    yy,xx=np.indices((original.height,original.width),dtype=np.float32)
+    x=(xx+.5)/S-pad; y=(yy+.5)/S-pad
+    if right:x=w-x
+    dist=-sling_edge(x,y)
+    # Preserve the registered playfield right up to the old artwork.
+    # Reconstruct only the tiny strip exposed by the narrower hardware.
+    old=np.float32(original)
+    ny,nx=np.gradient(dist,1/S)
+    # The right-hand print is narrower. Stop short of the tiny white
+    # star next to it, including the interpolation footprint.
+    edge=1.98 if right else 2.45
+    apron=edge+(2.85-edge)*smooth((y-48)/9)+1.55*smooth((y-60)/6)
+    outside=dist-apron
+    shift=np.maximum(0,.69-outside)*(.85*S)
+    coords=(yy+shift*ny,xx+shift*nx)
+    floor=np.stack([ndi.map_coordinates(c,coords,order=1,mode='nearest')
+                    for c in old.transpose(2,0,1)],axis=-1)
+    fill=blend(old,floor,smooth((.69-outside)*1.8))
+    patched=Image.fromarray(np.uint8(fill+.5))
+    patched.paste(support,(0,0),alpha)
+    patched.paste(art[0],(pad*S,pad*S),art[1])
+    # Keep the existing detector and lamp cut-outs around the opposite
+    # edge, and do not touch any neighbouring assemblies.
+    inner=smooth((x-7.5-(y-5.4)*.35)/2)*smooth((y-2.5)/2)
+    bottom=smooth((y-48)/4)*smooth((x-1.5)/2)
+    apply=np.maximum(inner,bottom)*smooth((5.4-dist)/.7)
+    board.paste(patched,origin,Image.fromarray(np.uint8(apply*255+.5)))
+
+
+def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=False,rollover_lane=None,clean_only=False):
     # The registered restoration can differ by around one native texel. Clean
     # the tiny apron surrounding the socket before seating its new hardware,
     # so an old painted bulb never shows through an antialiased silhouette.
@@ -896,21 +1107,13 @@ def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=Fal
     gap=np.repeat(np.repeat(native_mask,S,0),S,1)| (np.asarray(alpha)>8)
     occupied[oy:oy+gap.shape[0],ox:ox+gap.shape[1]]=gap
     cleaned=ndi.distance_transform_edt(~occupied)<(1.32*S)
-    if right_bank:
-        # The original artwork has a narrow strip of blue playfield between
-        # these two lamp bezels and the straight corner of the brass holder.
-        # Keep the mounting, including its shadow, out of the lamp cleanup.
-        yy,xx=np.indices(cleaned.shape)
-        by=(yy+window[1]+.5)/S; bx=(xx+window[0]+.5)/S
-        holder=(by>=182.25)&(by<=217.75)&(bx>=246.95+.079*(by-183))
-        cleaned &= ~holder
     if yellow_socket:
         printed=yellow_ink(im) & (ndi.distance_transform_edt(~occupied)<1.5*S)
         if printed.any():
             cleaned=ndi.distance_transform_edt(~printed)<.92*S
     if np.any(~cleaned):
         donors=~cleaned
-        if yellow_socket or right_bank:
+        if yellow_socket:
             r,g,b=np.moveaxis(im.astype(float),2,0)
             floor=donors & (b>r*.83) & (b>g*1.18)
             if np.count_nonzero(floor)>=8: donors=floor
@@ -943,7 +1146,8 @@ def replace_insert(board,art,where,native_mask,visibility=None,yellow_socket=Fal
                 donors=ndi.distance_transform_edt(~floor,return_distances=False,return_indices=True)
                 lane[worn]=lane[tuple(donors)][worn]
             board.paste(Image.fromarray(lane),(window[0]+left,window[1]+top))
-    board.paste(albedo,where,alpha)
+    if not clean_only:
+        board.paste(albedo,where,alpha)
     if visibility is not None:
         start_x,start_y=pad-ox,pad-oy
         keep=visibility.crop((start_x,start_y,start_x+original.width,start_y+original.height))
@@ -965,8 +1169,12 @@ def main():
     left_triangle[:,0]=ref.shape[1]-left_triangle[:,0]
     left_triangle+=.5  # center the 9x10 reference in the left 10x11 carrier
     left_mount_x=-4
+    outlane_x=2
+    # One native pixel of clearance keeps the original diameter and bevel.
+    sling_offsets={145:-1,146:1}
     if not args.switches_only:
-        (args.out/'228-mount-x.txt').write_text(str(left_mount_x)+'\n',encoding='ascii')
+        for gid,dx in {136:outlane_x,228:left_mount_x,**sling_offsets}.items():
+            (args.out/f'{gid}-mount-x.txt').write_text(str(dx)+'\n',encoding='ascii')
     if not args.switches_only:
         for f in args.base.glob('*.bmp'):
             if f.parent.resolve()!=args.out.resolve():shutil.copyfile(f,args.out/f.name)
@@ -987,6 +1195,7 @@ def main():
         plunger_motion(groups,args.out)
     off_coords=set()
     detector_seats=[]
+    sling_lenses=[]
     updated=[]
     for gid,fg in enumerate(groups):
         if 1 not in fg:continue
@@ -1004,7 +1213,7 @@ def main():
             art=detector_material(gid,w,h,S,True)
             detector_seats.append((where,w,h,gid))
         elif 442<=gid<=467 or gid in (500,501,502,505,506,507,508,537):
-            art=switch_hardware(w,h,gid,mask,col)
+            art=switch_hardware(w,h,gid,mask,col,where)
         elif args.switches_only:continue
         elif any(base<=gid<base+8 for base in (372,380,388,396,405,413,421)):
             first=next(base for base in (372,380,388,396,405,413,421) if base<=gid<base+8)
@@ -1018,7 +1227,7 @@ def main():
             off=slingshot(w,h,gid==181,False)
             for var in (1,2):write_asset(args.out,f'{gid}-arc{var}',slingshot(w,h,gid==181,True,var))
         elif gid in (469,470):art=contact_band(w,h,gid==470)
-        elif gid in (471,472):art=rebound(w,h,mask,col)
+        elif gid in (471,472):art=upper_contact_band(w,h,gid==471)
         elif 115<=gid<=260:
             hue=determine_hue(col,mask)
             if 232<=gid<=254:
@@ -1028,8 +1237,9 @@ def main():
             else:
                 art=lamp(w,h,gid,mask,hue,True,left_triangle if gid==228 else None)
                 mount_x=left_mount_x if gid==228 else 0
-                visibility=mounting_visibility(fg,table_depth,mounting_art,x-bx+mount_x,y-by,S,10,yellow_socket,214<=gid<=216)
-            if visibility is not None:
+                if gid not in (116,117,118,136,187) and gid not in seats.FUEL:
+                    visibility=mounting_visibility(fg,table_depth,mounting_art,x-bx+mount_x,y-by,S,10,yellow_socket,214<=gid<=216)
+            if visibility is not None and gid not in sling_offsets:
                 aperture=visibility.crop((10,10,10+w*S,10+h*S))
                 alpha=np.uint16(art[1])*np.asarray(aperture,dtype=np.uint16)
                 art=art[0],Image.fromarray(np.uint8((alpha+127)//255))
@@ -1039,6 +1249,10 @@ def main():
                     old=palette[board_native[uy:uy+h,ux:ux+w]]
                     darkhue=determine_hue(old,mask)
                     if np.std(darkhue)<.18:darkhue=hue
+                    if gid==136 or 185<=gid<=190 or 169<=gid<=172 or 164<=gid<=167 or 176<=gid<=178 or 182<=gid<=184 or 214<=gid<=216:
+                        # Some DAT outlines include part of a red rail.
+                        # Match the neighbouring yellow glass.
+                        darkhue=color([.927,.925,.09])
                     off=lamp(w,h,gid,mask,darkhue,False,left_triangle if gid==228 else None)
         else:continue
         # Original target housings and ramp brackets stand in front of
@@ -1051,20 +1265,43 @@ def main():
         write_asset(args.out,gid,art);updated.append(gid)
         if off and (x,y) not in off_coords:
             off_coords.add((x,y))
-            nearby_lane={180:(89,292,18,23),181:(261,292,17,23)}.get(gid)
             seat=((x-bx)*S,(y-by)*S)
             if gid==228:
                 seat_left_outlane(board,off,seat,left_mount_x)
+            elif gid in (180,181):
+                seat_sling(board,seat,off,mask,visibility,gid==181)
+            elif gid in seats.ROUND or gid in seats.TRIANGLE or gid in seats.BAND or gid in seats.FUEL:
+                # The printed seat is already in register. Repainting an apron
+                # here would smear screws, rails and playfield ink into the gap.
+                if gid in seats.BAND:
+                    seats.mount_band(board,seat,gid)
+                elif gid==136:
+                    seat=(seat[0]+S*outlane_x,seat[1])
+                elif gid in (164,165):
+                    seats.flame_edge(board,seat,gid)
+                elif gid in (116,122,129,138,147,148,161,162,163,172,176,187,217,218,222,223):
+                    seats.mask_old_ink(board,seat,gid,off[0].size)
+                board.paste(off[0],seat,art[1])
+            elif gid in sling_offsets:
+                # Clean the original sockets now. Painting the new lenses
+                # before the sling apron would stretch yellow into the gap
+                # when the apron samples its neighbouring floor colours.
+                replace_insert(board,off,seat,mask,visibility,yellow_socket,clean_only=True)
+                sling_lenses.append(((seat[0]+S*sling_offsets[gid],seat[1]),off))
             elif 205<=gid<=213:
                 # The diffuser already replaces the old orange lamp print.
                 # Its dark glass reaches under each new bezel. Sampling an
                 # extra apron here dragged the outer cyan rim onto the glass.
                 board.paste(off[0],seat,off[1])
             else:
-                replace_insert(board,off,seat,mask,visibility,yellow_socket,nearby_lane,gid in (164,167))
+                replace_insert(board,off,seat,mask,visibility,yellow_socket)
     if not args.switches_only:
+        for seat,(albedo,alpha) in sling_lenses:
+            board.paste(albedo,seat,alpha)
         for where,w,h,gid in detector_seats:
             seat_detector(board,where,w,h,gid,S)
+        for right in (False,True):
+            kickback_seat(board,right)
         board.save(args.out/'107-release.bmp')
         board=grade_cabinet_paint(palette[board_native].astype(np.float32),board)
         muted=muted_paint(board)

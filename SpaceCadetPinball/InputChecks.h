@@ -10,15 +10,16 @@
 
 namespace inputChecks
 {
-    inline void key(SDL_Keycode code, bool down)
+    inline void physicalKey(SDL_Scancode scan, SDL_Keycode code, bool down)
     {
         SDL_Event event{};
         event.type = down ? SDL_KEYDOWN : SDL_KEYUP;
         event.key.state = down ? SDL_PRESSED : SDL_RELEASED;
         event.key.keysym.sym = code;
-        event.key.keysym.scancode = SDL_GetScancodeFromKey(code);
+        event.key.keysym.scancode = scan;
         winmain::event_handler(&event);
     }
+    inline void key(SDL_Keycode code, bool down) { physicalKey(SDL_GetScancodeFromKey(code),code,down); }
     inline void tap(SDL_Keycode code) { key(code, true); key(code, false); }
     inline void finishResumeCountdown()
     {
@@ -143,14 +144,26 @@ namespace inputChecks
               only({InputTypes::Keyboard, SDLK_z}, left) && only({InputTypes::Keyboard, SDLK_RSHIFT}, right) &&
               only({InputTypes::Keyboard, SDLK_RCTRL}, right) && only({InputTypes::Keyboard, SDLK_PERIOD}, right) &&
               only({InputTypes::Keyboard, SDLK_RIGHT}, GameBindings::RightTableBump),
-              "three keyboard bindings per flipper and a separate right nudge");
+              "existing keyboard bindings per flipper and a separate right nudge");
+        check(only(GameInput::PhysicalKey(SDL_SCANCODE_PERIOD,0x44e),right) &&
+              only(GameInput::PhysicalKey(SDL_SCANCODE_SLASH,SDLK_PERIOD),right) &&
+              only(GameInput::PhysicalKey(SDL_SCANCODE_Z,0x44f),left),
+              "physical flipper positions keep working on the Russian layout");
         std::vector<GameInput> previous;
         for (auto& action : options::Options.Key)
             for (auto input : action.Inputs) previous.push_back(input);
-        options::BeginBinding(left, 4); tap(SDLK_j);
+        options::BeginBinding(left, 4);
+        physicalKey(SDL_SCANCODE_J,0x43e,true);
+        physicalKey(SDL_SCANCODE_J,SDLK_j,false);
         options::Options.Key[~left].Load();
         check(only({InputTypes::Keyboard,SDLK_j},left) && only({InputTypes::Keyboard,SDLK_LSHIFT},left) &&
-              only({InputTypes::Keyboard,SDLK_LCTRL},left), "editing and reloading a third key preserves the first two");
+              only({InputTypes::Keyboard,SDLK_LCTRL},left), "binding in Russian reloads on the same physical key in English");
+        options::BeginBinding(right, 5);
+        physicalKey(SDL_SCANCODE_SLASH,SDLK_PERIOD,true);
+        physicalKey(SDL_SCANCODE_SLASH,SDLK_SLASH,false);
+        options::Options.Key[~right].Load();
+        check(only({InputTypes::Keyboard,SDLK_PERIOD},right) && only({InputTypes::Keyboard,SDLK_SLASH},right),
+              "the two punctuation positions remain distinct after capture and reload");
         for (const auto confirm : {SDLK_RETURN, SDLK_KP_ENTER})
         {
             options::BeginBinding(left);
@@ -218,6 +231,15 @@ namespace inputChecks
                   "virtual DualSense analog trigger captured through SDL events");
             auto advance = []() { for (int i = 0; i < 26; ++i) pb::frame(1000.0f / 120); };
             auto flipper = pb::MainTable->FlipperL;
+            auto rightBat = pb::MainTable->FlipperR;
+            physicalKey(SDL_SCANCODE_PERIOD,0x44e,true); advance();
+            const bool raised = rightBat->BmpIndex > 0;
+            physicalKey(SDL_SCANCODE_SLASH,SDLK_PERIOD,true);
+            physicalKey(SDL_SCANCODE_PERIOD,SDLK_PERIOD,false); advance();
+            const bool secondKeyHeld = rightBat->BmpIndex > 0;
+            physicalKey(SDL_SCANCODE_SLASH,SDLK_SLASH,false); advance();
+            check(raised && secondKeyHeld && rightBat->BmpIndex == 0,
+                  "switching layouts while holding two keys does not stick or drop the right flipper");
             key(SDLK_LCTRL, true); advance();
             const bool keyRaised = flipper->BmpIndex > 0;
             xbox.button(SDL_CONTROLLER_BUTTON_LEFTSHOULDER, true);

@@ -17,6 +17,7 @@ inline bool run(FILE* out, const std::string& prefix)
 	render::update();
 	float radius;
 	const auto center = proj::BallImage(ball->Position,ball->Radius,radius);
+	radius *= HdRenderer::BallScale();
 	const auto camera = proj::CameraPoint(ball->Position);
 	const auto bat = table->FlipperL->RenderSprite->BmpRect;
 	const auto previousDest = render::DestinationRect;
@@ -60,7 +61,8 @@ inline bool run(FILE* out, const std::string& prefix)
 					if (changed) ++batChanged;
 				}
 				if (!changed || fabsf(px-center.X)>radius+2.f || fabsf(py-center.Y)>radius+2.f) continue;
-				const auto ray=proj::ViewRay(px,py);
+				const auto zoom=HdRenderer::BallScale();
+				const auto ray=proj::ViewRay(center.X+(px-center.X)/zoom,center.Y+(py-center.Y)/zoom);
 				vector3 lateral;
 				maths::cross(camera,ray,lateral);
 				const float inset=(1.f-maths::magnitude(lateral)/ball->Radius)*radius*scale;

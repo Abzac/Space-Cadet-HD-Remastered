@@ -306,7 +306,7 @@ void drawPacket(int event, float time, const SDL_FRect &dest, float sx, float sy
 }
 } // namespace
 
-void FieldTraces::Init(const SDL_Surface *board)
+void FieldTraces::Init(SDL_Surface *board)
 {
 	Reset();
 	if (!board || board->w != 365 * S || board->h != 470 * S) return;

@@ -100,6 +100,7 @@
   <ui id="SelectAction">Vyberte akci a stiskněte klávesu nebo tlačítko myši či ovladače.</ui>
   <ui id="Settings">Nastavení</ui>
   <ui id="SmoothEdges">Vyhlazení hran</ui>
+  <ui id="BallSize">Velikost kuličky</ui>
   <ui id="SoundBank">Zvuková banka</ui>
   <ui id="Space">Mezerník</ui>
   <ui id="Square">Čtverec</ui>

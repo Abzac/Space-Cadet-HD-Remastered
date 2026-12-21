@@ -100,6 +100,7 @@
   <ui id="SelectAction">Válassz műveletet, majd nyomj meg egy billentyűt, egér- vagy kontrollergombot.</ui>
   <ui id="Settings">Beállítások</ui>
   <ui id="SmoothEdges">Élsimítás</ui>
+  <ui id="BallSize">Golyó mérete</ui>
   <ui id="SoundBank">Hangszínkészlet</ui>
   <ui id="Space">Szóköz</ui>
   <ui id="Square">Négyzet</ui>

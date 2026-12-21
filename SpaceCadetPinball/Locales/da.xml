@@ -100,6 +100,7 @@
   <ui id="SelectAction">Vælg en handling og tryk på en tast, museknap eller gamepadknap.</ui>
   <ui id="Settings">Indstillinger</ui>
   <ui id="SmoothEdges">Udjævn kanter</ui>
+  <ui id="BallSize">Kuglestørrelse</ui>
   <ui id="SoundBank">Lydbank</ui>
   <ui id="Space">Mellemrum</ui>
   <ui id="Square">Firkant</ui>

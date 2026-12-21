@@ -100,6 +100,7 @@
   <ui id="SelectAction">Kies een actie en druk op een toets, muisknop of gamepadknop.</ui>
   <ui id="Settings">Instellingen</ui>
   <ui id="SmoothEdges">Randen verzachten</ui>
+  <ui id="BallSize">Balgrootte</ui>
   <ui id="SoundBank">Klankbank</ui>
   <ui id="Space">Spatie</ui>
   <ui id="Square">Vierkant</ui>

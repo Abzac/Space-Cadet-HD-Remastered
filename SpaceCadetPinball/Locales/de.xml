@@ -100,6 +100,7 @@
   <ui id="SelectAction">Wähle eine Aktion und drücke eine Taste auf Tastatur, Maus oder Gamepad.</ui>
   <ui id="Settings">Einstellungen</ui>
   <ui id="SmoothEdges">Objektkanten glätten</ui>
+  <ui id="BallSize">Kugelgröße</ui>
   <ui id="SoundBank">Soundbank</ui>
   <ui id="Space">Leertaste</ui>
   <ui id="Square">Quadrat</ui>

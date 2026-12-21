@@ -100,6 +100,7 @@
   <ui id="SelectAction">Escolha uma ação e prima uma tecla, um botão do rato ou do comando.</ui>
   <ui id="Settings">Definições</ui>
   <ui id="SmoothEdges">Suavizar contornos</ui>
+  <ui id="BallSize">Tamanho da bola</ui>
   <ui id="SoundBank">Banco de instrumentos</ui>
   <ui id="Space">Espaço</ui>
   <ui id="Square">Quadrado</ui>

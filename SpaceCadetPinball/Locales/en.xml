@@ -100,6 +100,7 @@
   <ui id="SelectAction">Select an action and press a key, mouse button or gamepad control.</ui>
   <ui id="Settings">Settings</ui>
   <ui id="SmoothEdges">Smooth object edges</ui>
+  <ui id="BallSize">Ball size</ui>
   <ui id="SoundBank">Instrument bank</ui>
   <ui id="Space">Space</ui>
   <ui id="Square">Square</ui>

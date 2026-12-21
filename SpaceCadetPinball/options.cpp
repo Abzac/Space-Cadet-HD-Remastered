@@ -40,7 +40,7 @@ optionsStruct options::Options
 			{InputTypes::Keyboard, SDLK_RSHIFT},
 			{InputTypes::Mouse,SDL_BUTTON_RIGHT},
 			{InputTypes::GameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER},
-			{InputTypes::Keyboard, SDLK_RCTRL}, {InputTypes::Keyboard, SDLK_PERIOD}
+			{InputTypes::Keyboard, SDLK_RCTRL}, {InputTypes::Keyboard, SDLK_PERIOD}, {InputTypes::Keyboard, SDLK_SLASH}
 		},
 		{
 			"Plunger key",
@@ -169,6 +169,7 @@ optionsStruct options::Options
 	{"Meditative mode", false},
 	{"Enhanced artwork", true},
 	{"Smooth HD silhouettes", true},
+	{"HD ball size", 105},
 	{"Automatic HDR", true},
 	{"Cabinet paint preset", 2},
 	{"Cabinet lamp wear", 85},
@@ -203,8 +204,20 @@ void options::InitPrimary()
 		imContext->SettingsLoaded = true;
 	}
 
+	const auto& right = Options.Key[~GameBindings::RightFlipper];
+	const bool addFourth = !settings.count(std::string(right.Name) + " 5 type");
 	for (const auto opt : AllOptions)
 		opt->Load();
+	if (addFourth)
+	{
+		// Only extend the factory keyboard layout. Keep existing custom bindings.
+		auto& row = Options.Key[~GameBindings::RightFlipper];
+		row.Inputs[5] = {};
+		if (row.Inputs[0] == row.Defaults[0] && row.Inputs[3] == row.Defaults[3] &&
+		    row.Inputs[4] == row.Defaults[4] && MapGameInput(row.Defaults[5]).empty())
+			row.Inputs[5] = row.Defaults[5];
+		row.Save();
+	}
 	if (!get_int("Keyboard alternatives revision", 0))
 	{
 		// Slots 0–2 already existed. Never take a key from an explicit binding.
@@ -848,13 +861,12 @@ void options::DrawControlBindings()
 		StopRumble();
 	ImGui::Spacing();
 	static int keyboardColumn = 0;
-	constexpr int keyboardSlots[] = {0, 3, 4};
+	constexpr int keyboardSlots[] = {0, 3, 4, 5};
 	ImGui::TextUnformatted(cabinetLocale::label(Ui::KeyBinding));
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < IM_ARRAYSIZE(keyboardSlots); ++i)
 	{
 		ImGui::SameLine();
-		const char* labels[] = {"1", "2", "3"};
-		ImGui::RadioButton(labels[i], &keyboardColumn, i);
+		ImGui::RadioButton(std::to_string(i+1).c_str(), &keyboardColumn, i);
 	}
 	if (ImGui::BeginTable("##bindings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
 	{
@@ -884,7 +896,7 @@ void options::DrawControlBindings()
 				const auto& input = Options.Key[~action].Inputs[i == 0 ? keyboardSlots[keyboardColumn] : i];
 				std::string description = input.Type == InputTypes::None ? "-" : input.GetShortInputDescription();
 				if (i == 0 && action == GameBindings::Plunger && keyboardColumn == 0) {
-					for (int slot : {3, 4}) {
+					for (int slot = 3; slot < ControlOption::SlotCount; ++slot) {
 						const auto& alt = Options.Key[~action].Inputs[slot];
 						if (alt.Type != InputTypes::None) description += " / " + alt.GetShortInputDescription();
 					}
@@ -983,12 +995,32 @@ void options::PostProcessOptions()
 	Options.SoundChannels = Clamp(Options.SoundChannels.V, MinSoundChannels, MaxSoundChannels);
 	Options.SoundVolume = Clamp(Options.SoundVolume.V, MinVolume, MaxVolume);
 	Options.CabinetPaint = Clamp(Options.CabinetPaint.V, 0, 2);
+	if (Options.BallSize.V != 100 && Options.BallSize.V != 105 && Options.BallSize.V != 110)
+		Options.BallSize = 105;
 	Options.RumbleStrength = Clamp(Options.RumbleStrength.V, 0, 100);
 	Options.CabinetWearAmount = Clamp(Options.CabinetWearAmount.V, 0, 100);
 	Options.MusicVolume = Clamp(Options.MusicVolume.V, MinVolume, MaxVolume);
 	if (!cabinetLocale::find(Options.Language.V.c_str())) Options.Language.V="en";
 	translations::SetCurrentLanguage(Options.Language.V.c_str());
 	winmain::UpdateFrameRate();
+}
+
+GameInput GameInput::PhysicalKey(SDL_Scancode scan, SDL_Keycode fallback)
+{
+	// Use a single layout-independent ID for capture, press and release.
+	// Encode printable positions as their US legends for compatibility with
+	// existing profiles, key labels and cheat sequences. Text input stays with SDL.
+	if (scan == SDL_SCANCODE_UNKNOWN) return {InputTypes::Keyboard, fallback};
+	if (scan >= SDL_SCANCODE_A && scan <= SDL_SCANCODE_Z)
+		return {InputTypes::Keyboard, SDLK_a + (scan - SDL_SCANCODE_A)};
+	if (scan >= SDL_SCANCODE_1 && scan <= SDL_SCANCODE_SLASH)
+	{
+		constexpr char legends[] = "1234567890\r\x1b\b\t -=[]\\#;'`,./";
+		static_assert(sizeof(legends)-1 == SDL_SCANCODE_SLASH-SDL_SCANCODE_1+1, "SDL key positions");
+		return {InputTypes::Keyboard, legends[scan-SDL_SCANCODE_1]};
+	}
+	if (scan == SDL_SCANCODE_DELETE) return {InputTypes::Keyboard, SDLK_DELETE};
+	return {InputTypes::Keyboard, SDL_SCANCODE_TO_KEYCODE(scan)};
 }
 
 std::string GameInput::GetFullInputDescription() const

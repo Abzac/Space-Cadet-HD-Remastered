@@ -100,6 +100,7 @@
   <ui id="SelectAction">Wybierz akcję i naciśnij klawisz, przycisk myszy lub pada.</ui>
   <ui id="Settings">Ustawienia</ui>
   <ui id="SmoothEdges">Wygładzanie krawędzi</ui>
+  <ui id="BallSize">Rozmiar kulki</ui>
   <ui id="SoundBank">Bank brzmień</ui>
   <ui id="Space">Spacja</ui>
   <ui id="Square">Kwadrat</ui>

@@ -94,6 +94,8 @@ inline bool run(FILE* report,const std::string& prefix)
 		{{272,196,32,31},"violet-galaxy",{"lite195"},{14.f,16.f},{29.f,26.f}},
 		{{29,247,54,52},"left-outlane",{"lite17"},{23.5f,37.8f},{29.9f,38.4f}},
 		{{270,251,49,48},"right-outlane",{"lite18"},{21.8f,34.3f},{16.f,34.3f}},
+		{{73,272,38,36},"left-sling",{"lite27"},{22.f,13.f},{29.f,14.f}},
+		{{247,272,38,36},"right-sling",{"lite28"},{22.5f,13.f},{15.f,14.f}},
 		{{44,171,57,35},"ramp-guides",{"lite169","lite170","lite171"},{12.f,13.f},{16.5f,15.2f}},
 		{{61,119,67,88},"underpass",{"literoll179","literoll180","literoll181","literoll182","literoll183","literoll184"},
 		 {46.5f,78.4f},{20.f,24.f}}

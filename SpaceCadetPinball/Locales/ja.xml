@@ -100,6 +100,7 @@
   <ui id="SelectAction">操作を選び、キー、マウスボタン、パッドのボタンのいずれかを押してください。</ui>
   <ui id="Settings">設定</ui>
   <ui id="SmoothEdges">輪郭を滑らかにする</ui>
+  <ui id="BallSize">ボールの大きさ</ui>
   <ui id="SoundBank">音源バンク</ui>
   <ui id="Space">スペース</ui>
   <ui id="Square">四角</ui>

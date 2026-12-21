@@ -100,6 +100,7 @@
   <ui id="SelectAction">Bir eylem seç ve bir tuşa, fare düğmesine veya oyun kolu düğmesine bas.</ui>
   <ui id="Settings">Ayarlar</ui>
   <ui id="SmoothEdges">Kenarları yumuşat</ui>
+  <ui id="BallSize">Top boyutu</ui>
   <ui id="SoundBank">Ses bankası</ui>
   <ui id="Space">Boşluk</ui>
   <ui id="Square">Kare</ui>

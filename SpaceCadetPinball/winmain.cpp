@@ -724,7 +724,7 @@ int winmain::event_handler(const SDL_Event* event)
 	case SDL_KEYDOWN:
 	case SDL_KEYUP:
 		if (event->key.repeat) return 1;
-		input = {InputTypes::Keyboard, event->key.keysym.sym};
+		input = GameInput::PhysicalKey(event->key.keysym.scancode, event->key.keysym.sym);
 		down = event->type == SDL_KEYDOWN;
 		break;
 	case SDL_MOUSEBUTTONDOWN:
@@ -784,16 +784,6 @@ int winmain::event_handler(const SDL_Event* event)
 	{
 		options::InputDown(input);
 		return 1;
-	}
-	if (input.Type==InputTypes::Keyboard &&
-	    (event->key.keysym.scancode==SDL_SCANCODE_M || event->key.keysym.scancode==SDL_SCANCODE_S)) {
-		const bool musicKey=event->key.keysym.scancode==SDL_SCANCODE_M;
-		const GameInput latin{InputTypes::Keyboard,musicKey?SDLK_m:SDLK_s};
-		if (!(input==latin) && options::MapGameInput(input).empty()) {
-			const auto bindings=options::MapGameInput(latin);
-			if (bindings.size()==1 && bindings.front()==(musicKey?GameBindings::ToggleMusic:GameBindings::ToggleSounds))
-				input=latin;
-		}
 	}
 	ImGui_ImplSDL2_ProcessEvent(event);
 	const bool mouse = input.Type == InputTypes::Mouse;
@@ -865,7 +855,7 @@ int winmain::event_handler(const SDL_Event* event)
 		return 0;
 	case SDL_KEYDOWN:
 		if (!pb::cheat_mode || CabinetMenuOpen()) break;
-		switch (event->key.keysym.sym)
+		switch (input.Value)
 		{
 		case SDLK_g:
 			DispGRhistory ^= true;

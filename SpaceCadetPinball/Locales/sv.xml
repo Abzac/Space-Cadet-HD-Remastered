@@ -100,6 +100,7 @@
   <ui id="SelectAction">Välj en åtgärd och tryck på en tangent, musknapp eller handkontrollknapp.</ui>
   <ui id="Settings">Inställningar</ui>
   <ui id="SmoothEdges">Jämna ut kanter</ui>
+  <ui id="BallSize">Kulstorlek</ui>
   <ui id="SoundBank">Ljudbank</ui>
   <ui id="Space">Mellanslag</ui>
   <ui id="Square">Fyrkant</ui>

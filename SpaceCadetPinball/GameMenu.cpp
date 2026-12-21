@@ -155,6 +155,20 @@ namespace
 			render::EnhancedGraphics=opt.EnhancedArt;
 		ImGui::BeginDisabled(!opt.EnhancedArt);
 		ImGui::Checkbox(cabinetLocale::label(Ui::SmoothEdges),&opt.SmoothSilhouettes.V);
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::BallSize));
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo("##ballSize",(std::to_string(opt.BallSize.V)+"%").c_str())) {
+			for (int percent : {100,105,110}) {
+				const bool selected=opt.BallSize.V==percent;
+				if (ImGui::Selectable((std::to_string(percent)+"%").c_str(),selected)) {
+					opt.BallSize=percent;
+					opt.BallSize.Save();
+					if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+				}
+				if (selected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
 		ImGui::TextUnformatted(cabinetLocale::label(Ui::Saturation));
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::BeginCombo("##cabinetPaint",paintName(2-opt.CabinetPaint.V))) {

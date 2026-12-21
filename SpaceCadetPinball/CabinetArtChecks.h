@@ -30,7 +30,7 @@ struct Mount
 
 // Compare the direction and strength of the rendered edges at their original
 // screen coordinates. A lamp can change exposure or add a local highlight.
-// A displaced or missing post moves the actual edges of its shank and foot.
+// The axle ends must stay registered to the two guide walls as the blade turns.
 inline double compareMount(const SDL_Surface* image, SDL_Rect crop, Mount& mount)
 {
 	constexpr int s = HdRenderer::Scale;
@@ -105,7 +105,7 @@ inline bool shot(FILE* report, const std::string& prefix, const std::string& nam
 		for (auto& mount : *mounts)
 		{
 			mount.similarity = compareMount(image, crop, mount);
-			fprintf(report, ", post edges %.5f", mount.similarity);
+			fprintf(report, ", mount edges %.5f", mount.similarity);
 		}
 	fputc('\n', report);
 	SDL_FreeSurface(image);
@@ -208,6 +208,14 @@ inline bool bank(FILE* report, const std::string& prefix, int number)
 	return good;
 }
 
+inline std::vector<Mount> spinnerBearings(SDL_Rect root, int number)
+{
+	// Probe the bushings at the shaft ends, just outside the swept blade.
+	const auto left = number == 1 ? SDL_Rect{root.x,root.y+4,2,4} : SDL_Rect{root.x+2,root.y+1,3,4};
+	const auto right = number == 1 ? SDL_Rect{root.x+16,root.y+4,2,4} : SDL_Rect{root.x+22,root.y+11,3,5};
+	return {{left, {}, 0}, {right, {}, 0}};
+}
+
 inline bool flag(FILE* report, const std::string& prefix, int number)
 {
 	auto table = pb::MainTable;
@@ -218,14 +226,8 @@ inline bool flag(FILE* report, const std::string& prefix, int number)
 	const auto bounds = rect(p->RenderSprite->BoundingRect);
 	const auto root = rect(p->RenderSprite->BmpRect);
 	const auto crop = pad(bounds, 6, 6);
-	// The feet are clear of the moving blade in every phase. Include their
-	// visible outline and the field on both sides in the fixed comparison.
-	const SDL_Rect left = number == 1 ? SDL_Rect{root.x + 1, root.y + 12, 5, 3}
-	                                  : SDL_Rect{root.x, root.y + 5, 4, 6};
-	const SDL_Rect right = number == 1 ? SDL_Rect{root.x + 17, root.y + 10, 5, 4}
-	                                   : SDL_Rect{root.x + 20, root.y + 16, 5, 6};
 	const SDL_Rect blade{root.x + (number == 1 ? 6 : 10), root.y + (number == 1 ? 2 : 4), 7, 8};
-	std::vector<Mount> mounts{{left, {}, 0}, {right, {}, 0}};
+	auto mounts = spinnerBearings(root,number);
 	std::vector<uint32_t> blades;
 	bool good = true;
 	for (int frame = 0; frame < 8; ++frame)
@@ -259,10 +261,7 @@ inline bool smoothFlag(FILE* report, const std::string& prefix, int number)
 	const auto crop = pad(rect(p->RenderSprite->BoundingRect), 7, 7);
 	const auto r = rect(p->RenderSprite->BmpRect);
 	const SDL_Rect blade{r.x + (number == 1 ? 6 : 10), r.y + (number == 1 ? 2 : 4), 7, 8};
-	std::vector<Mount> mounts{
-		{number == 1 ? SDL_Rect{r.x+1,r.y+12,5,3} : SDL_Rect{r.x,r.y+5,4,6}, {}, 0},
-		{number == 1 ? SDL_Rect{r.x+17,r.y+10,5,4} : SDL_Rect{r.x+20,r.y+16,5,6}, {}, 0}
-	};
+	auto mounts = spinnerBearings(r,number);
 	const bool reverse = number == 2;
 	spinnerTrace::cross(p,reverse,10.f);
 	bool good = true, seen[32]{};

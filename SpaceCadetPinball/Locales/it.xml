@@ -100,6 +100,7 @@
   <ui id="SelectAction">Scegli un’azione e premi un tasto o un pulsante del mouse o del gamepad.</ui>
   <ui id="Settings">Impostazioni</ui>
   <ui id="SmoothEdges">Smussa i contorni</ui>
+  <ui id="BallSize">Dimensione della pallina</ui>
   <ui id="SoundBank">Banco strumenti</ui>
   <ui id="Space">Spazio</ui>
   <ui id="Square">Quadrato</ui>
