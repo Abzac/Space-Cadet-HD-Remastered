@@ -23,9 +23,11 @@ The screenshots on this page were captured in SDR from version **7.3** using the
 
 ## The table
 
-<video controls preload="none" width="900" poster="docs/videos/gameplay.webp" src="docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4"></video>
+[![Download the gameplay clip featuring a slingshot flash and reflections on the ball](docs/videos/gameplay.webp)][gameplay]
 
-[Watch the gameplay clip (0:27, MP4)](docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4) · Look for the lightning at the slingshots and the reflections moving across the ball.
+[Download the gameplay clip (0:27, MP4, 10 MB)][gameplay] · Look for the lightning at the slingshots and the reflections moving across the ball.
+
+[gameplay]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4
 
 - **Original rules and scoring.** The Windows table data drives the layout, collision geometry, switches and mechanisms. Complete missions, advance through the ranks, light the return lanes and shoot the wormholes. Classic and Meditative each keep their own top five.
 - **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork. The artwork and its masks follow the original mechanisms as they move. Spinner blades rotate about their axles, the plunger spring compresses between its original poses, and raised rails pass in front of the lamps below. HD graphics and subtle edge smoothing each have a switch in Settings.
@@ -56,9 +58,11 @@ Ball impact sounds are on by default and add speed-sensitive clicks at the rails
 
 Each version plays the same four bars of the Space Cadet theme at matched loudness. With the table sounds muted, it’s easy to hear how the vibraphone and muted guitar change from one version to the next.
 
-<video controls preload="none" width="900" poster="docs/videos/music-comparison.webp" src="docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4"></video>
+[![Download the music comparison, starting with Original MIDI](docs/videos/music-comparison.webp)][music-comparison]
 
-[Watch the music comparison (0:42, MP4)](docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4)
+[Download the music comparison (0:42, MP4, 15 MB)][music-comparison]
+
+[music-comparison]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4
 
 **You can choose any of the five versions in the game.** Press **Esc**, open **Settings**, turn on **Music** and pick your favourite under **Instrument bank**.
 
