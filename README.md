@@ -12,7 +12,7 @@
 - **Refined physics** with more precise rebounds, flipper sweeps and ball spin.
 - **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
 - **4× as many sound-effect channels** (8 → 32), with all 60 original effects.
-- **Five music options** — Original MIDI and four selectable SoundFont recordings.
+- **[Five music options](#one-theme-five-versions)** — Original MIDI and four selectable SoundFont recordings.
 - **22 languages** for menus, controls, help and the dot-matrix displays.
 - **Controller support** for Xbox, DualShock 4, DualSense and Steam Input.
 - **Optional Meditative mode** with unlimited fuel and rearming kickbacks.
@@ -22,6 +22,10 @@ The artwork may feel unfamiliar on the first launch, especially if you know the 
 The screenshots on this page were captured in SDR from version **7.3** using the default **Low** playfield saturation. On an HDR display, the lamps and dot-matrix displays have additional brightness headroom.
 
 ## The table
+
+<video controls preload="none" width="900" poster="docs/videos/gameplay.webp" src="docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4"></video>
+
+[Watch the gameplay clip (0:27, MP4)](docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4) · Look for the lightning at the slingshots and the reflections moving across the ball.
 
 - **Original rules and scoring.** The Windows table data drives the layout, collision geometry, switches and mechanisms. Complete missions, advance through the ranks, light the return lanes and shoot the wormholes. Classic and Meditative each keep their own top five.
 - **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork. The artwork and its masks follow the original mechanisms as they move. Spinner blades rotate about their axles, the plunger spring compresses between its original poses, and raised rails pass in front of the lamps below. HD graphics and subtle edge smoothing each have a switch in Settings.
@@ -48,7 +52,19 @@ All 60 original WAV effects are preserved. The mixer has **32 simultaneous effec
 
 Ball impact sounds are on by default and add speed-sensitive clicks at the rails, flippers and other impact surfaces. Rubber contacts have a softer tone. In **Esc → Settings**, enable **Positional table stereo** to hear mechanical sounds follow the ball across the table, or **Table reverb** to add a short room response. Both effects are experimental and start switched off. **Listen** plays the left flipper, a right rail hit and the plunger through the selected settings while the game stays paused. Switch off ball impact sounds to hear the same sequence without the rail click.
 
-The original score pairs synth bass, vibraphone, muted guitar and drums. Choose **Original MIDI** for playback through the available MIDI synthesizer, or hear the same performance rendered with **GeneralUser GS**, **Arachno**, **FluidR3 GM** or **TimGM6mb**. The four stereo recordings share a 28-bar loop and are matched at about −18.8 LUFS. To compare them during a game, open **Esc → Settings**, enable **Music**, choose an **Instrument bank** and resume play. Switching between recordings keeps your place in the phrase. Table sounds have a separate volume control. New profiles default to GeneralUser GS, music off at **50/128**, and table sounds on at **128/128**.
+### One theme, five versions
+
+Each version plays the same four bars of the Space Cadet theme at matched loudness. With the table sounds muted, it’s easy to hear how the vibraphone and muted guitar change from one version to the next.
+
+<video controls preload="none" width="900" poster="docs/videos/music-comparison.webp" src="docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4"></video>
+
+[Watch the music comparison (0:42, MP4)](docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4)
+
+**You can choose any of the five versions in the game.** Press **Esc**, open **Settings**, turn on **Music** and pick your favourite under **Instrument bank**.
+
+**Original MIDI** uses your system’s MIDI synthesizer, so it may sound different from the Windows example in the video. **GeneralUser GS**, **Arachno**, **FluidR3 GM** and **TimGM6mb** are stereo recordings of the same 28-bar loop, matched at about −18.8 LUFS. Switching between these four recordings keeps your place in the music.
+
+New profiles start with **GeneralUser GS** selected and music off. Music and table sounds have separate volume controls, set to **50/128** and **128/128** respectively. Table sounds are on by default.
 
 When music is enabled, the opening light show plays to the sounds of the table. The theme starts after the first ball reaches the plunger and its feed sound finishes. Starting another game keeps the music in the same phrase.
 
