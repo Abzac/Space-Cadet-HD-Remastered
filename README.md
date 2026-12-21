@@ -23,7 +23,7 @@ The screenshots on this page were captured in SDR from version **7.3** using the
 
 ## The table
 
-[![Download the gameplay clip featuring a slingshot flash and reflections on the ball](docs/videos/gameplay.webp)][gameplay]
+https://github.com/user-attachments/assets/eb8e63a9-61d9-4f9d-af39-a0f3922615e8
 
 [Download the gameplay clip (0:27, MP4, 10 MB)][gameplay] · Look for the lightning at the slingshots and the reflections moving across the ball.
 
@@ -58,9 +58,9 @@ Ball impact sounds are on by default and add speed-sensitive clicks at the rails
 
 Each version plays the same four bars of the Space Cadet theme at matched loudness. With the table sounds muted, it’s easy to hear how the vibraphone and muted guitar change from one version to the next.
 
-[![Download the music comparison, starting with Original MIDI](docs/videos/music-comparison.webp)][music-comparison]
+https://github.com/user-attachments/assets/46925937-05e4-4691-8196-5baffc88ad2f
 
-[Download the music comparison (0:42, MP4, 15 MB)][music-comparison]
+[Download the full-quality music comparison (0:42, MP4, 15 MB)][music-comparison]
 
 [music-comparison]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4
 
