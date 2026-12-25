@@ -66,7 +66,7 @@ class winmain
 	using TimePoint = std::chrono::time_point<Clock>;
 
 public:
-	static constexpr const char* Version = "2.1.1 DEV";
+	static constexpr const char* Version = "7.6.2";
 	static bool single_step;
 	static SDL_Window* MainWindow;
 	static float CabinetWearTime;

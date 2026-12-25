@@ -4,12 +4,12 @@
 
 ![The Space Cadet table during play, with the original backglass layout and live mission display](docs/screenshots/table.webp)
 
-[7.6.1 — Christmas Update Hotfix](docs/releases/7.6.1.md) · [Christmas Update features](docs/releases/7.6.md)
+[7.6.2 — Playfield Lighting](docs/releases/7.6.2.md) · [7.6.1 — Christmas Update Hotfix](docs/releases/7.6.1.md) · [Christmas Update features](docs/releases/7.6.md)
 
 ## At a glance
 
 - **4× upscaled artwork** with HDR and SDR support and three playfield saturation settings.
-- **Dynamic lighting** with lamp reflections on the steel ball.
+- **Dynamic lighting** with soft shadows, warm light in the launch lane and lamp reflections on the steel ball.
 - **Three rule sets** on the familiar table. Windows XP is the default. Choose Maxis Full Tilt! or Maxis (manual) for multiball.
 - **120 Hz physics** with interpolated ball and flipper motion. Auto follows your display up to 240 FPS.
 - **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
@@ -125,7 +125,7 @@ Each language has a UTF-8 XML catalog in `SpaceCadetPinball/Locales` (the `Local
 
 ## Run or build on Windows x64
 
-Windows x64 is the verified platform for 7.6.1. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
+Windows x64 is the verified platform for 7.6.2. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
 
 The repository contains the engine, remastered artwork masters and build recipes. Supply the original Windows game data from your own installation. The original executable, WAV effects, MIDI score and game DAT are distributed separately from this source tree.
 
@@ -140,7 +140,7 @@ $data = New-Item -ItemType Directory -Force .\bin\Release\Data
 Get-ChildItem -LiteralPath $original -File | Where-Object Extension -In '.DAT','.MID','.WAV' | Copy-Item -Destination $data.FullName
 ```
 
-**HD artwork.** For the complete 7.6 artwork, copy the `HD` folder from the 7.6 distribution beside the executable. It includes eight additional artwork files. To generate the base texture set, follow the Python setup and weights download in [the artwork build notes](BUILD-HD.md), then run the command below in that Python environment. It builds the texture set from the original Windows DAT, the included art masters and the Real-ESRGAN weights.
+**HD artwork.** Copy the complete `HD` folder from the 7.6.2 distribution beside the executable. It includes the additional artwork and the `playfield-light.bin` map required for the new lighting. To generate the base texture set, follow the Python setup and weights download in [the artwork build notes](BUILD-HD.md), then run the command below in that Python environment. It builds the texture set from the original Windows DAT, the included art masters and the Real-ESRGAN weights.
 
 ```powershell
 python tools/art-v2/bake.py bin/Release/Data/PINBALL.DAT bin/Release/HD --weights realesr-general-x4v3.pth

@@ -1286,6 +1286,7 @@ void lightReceivers(int boardWidth, const SurfacePlacement& place)
 	}
 }
 
+#include "LightField.inl"
 void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int boardWidth,
 			  const SurfacePlacement& place)
 {
@@ -1446,6 +1447,7 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 				c = polishedReflection(pose, hit, ray, ndv);
 			else
 				c = {.25f * (a.r + b.r + d.r + e.r), .25f * (a.g + b.g + d.g + e.g), .25f * (a.b + b.b + d.b + e.b)};
+			playfieldLighting::illuminate(c,int(x*S),int(y*S),track.upper,normal,ray);
 			for (const auto* source : nearby)
 			{
 				const auto light = maths::vector_sub(source->position, hit);
@@ -1812,10 +1814,13 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 	tileCols = (native->Width + Tile - 1) / Tile;
 	tileRows = (native->Height + Tile - 1) / Tile;
 	tiles.assign(tileCols * tileRows, 1);
+	if (mapped && pitch >= playfieldLighting::W && native->Height * S >= playfieldLighting::H)
+		playfieldLighting::load(dir);
 }
 
 void HdRenderer::Shutdown()
 {
+	playfieldLighting::release();
     surface761::edges.clear();
 	CabinetDisplay::ClearCounterInk();
 	edgeRadius = edgeStrength = 0;
@@ -2303,6 +2308,7 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 	SurfacePlacement place{dest.x, dest.y, dest.w / screen->Width, dest.h / screen->Height, 0, 0};
 	if (SDL_GetRendererOutputSize(winmain::Renderer, &place.outW, &place.outH) || !place.outW || !place.outH) return;
 	litPoints.clear();
+	playfieldLighting::surface(place,balls);
 	std::vector<CabinetEffects::Light> discharge;
 	CabinetEffects::Draw(pb::time_now, decorTime, dest, screen->Width, screen->Height, surfaceOwner.data(), pitch, discharge);
 	const auto event=cabinetWear::field(winmain::CabinetWearTime);
