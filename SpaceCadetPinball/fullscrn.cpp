@@ -6,6 +6,9 @@
 #include "pb.h"
 #include "render.h"
 #include "winmain.h"
+#ifdef _WIN32
+#include <SDL_syswm.h>
+#endif
 
 
 int fullscrn::screen_mode;
@@ -26,6 +29,32 @@ int fullscrn::OffsetY = 0;
 void fullscrn::init()
 {
 	window_size_changed();
+}
+
+int fullscrn::GetRefreshRate()
+{
+	auto window = winmain::MainWindow;
+	if (!window) return 0;
+#ifdef _WIN32
+	// SDL2 can cache the old mode when only the refresh rate changes.
+	SDL_SysWMinfo info{};
+	SDL_VERSION(&info.version);
+	if (SDL_GetWindowWMInfo(window, &info) && info.subsystem == SDL_SYSWM_WINDOWS)
+	{
+		const auto monitor = MonitorFromWindow(info.info.win.window, MONITOR_DEFAULTTONEAREST);
+		MONITORINFOEXW screen{};
+		screen.cbSize = sizeof(screen);
+		DEVMODEW mode{};
+		mode.dmSize = sizeof(mode);
+		if (GetMonitorInfoW(monitor, &screen) &&
+			EnumDisplaySettingsW(screen.szDevice, ENUM_CURRENT_SETTINGS, &mode) &&
+			mode.dmDisplayFrequency > 1)
+			return static_cast<int>(mode.dmDisplayFrequency);
+	}
+#endif
+	SDL_DisplayMode mode{};
+	const int display = SDL_GetWindowDisplayIndex(window);
+	return display >= 0 && SDL_GetCurrentDisplayMode(display, &mode) == 0 ? mode.refresh_rate : 0;
 }
 
 void fullscrn::shutdown()

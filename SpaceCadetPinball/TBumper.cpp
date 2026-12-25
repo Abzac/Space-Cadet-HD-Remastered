@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "options.h"
 #include "TBumper.h"
+#include "HdRenderer.h"
 
 
 #include "control.h"
@@ -23,6 +24,7 @@ TBumper::TBumper(TPinballTable* table, int groupIndex) : TCollisionComponent(tab
 	SoundIndex3 = visual.SoundIndex3;
 	OriginalThreshold = Threshold;
 	ContactMaterial=SurfaceAudio::Material::Rubber;
+    if (RenderSprite) HdRenderer::RegisterLampMount(*RenderSprite);
 }
 
 int TBumper::Message(MessageCode code, float value)

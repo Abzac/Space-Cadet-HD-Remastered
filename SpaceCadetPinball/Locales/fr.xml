@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="fr">
+  <ui id="ManualRules">Maxis (manuel)</ui>
+  <ui id="AllMissions">Toutes les missions</ui>
+  <ui id="StartAward">Départ</ui>
+  <ui id="EndAward">Gain</ui>
+  <ui id="ProgressLights">Voyants de progression</ui>
+  <ui id="PadTop">Haut</ui>
+  <ui id="PadMiddle">Milieu</ui>
+  <ui id="PadBottom">Bas</ui>
+  <ui id="PadAll">Les trois</ui>
+  <ui id="CurrentMission">Mission en cours</ui>
+  <ui id="GuideNext">Suivant</ui>
+  <ui id="GuideClose">Fermer</ui>
+  <ui id="RulesLabel">Règles de {game}</ui>
+  <ui id="TryRules">Essayer les règles de {game}</ui>
   <ui id="EventVibration">Vibration des effets spatiaux</ui>
   <ui id="RumbleStrength">Vibration de la manette</ui>
   <ui id="Listen">Écouter</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Réglages</ui>
   <ui id="SmoothEdges">Lisser les contours</ui>
   <ui id="BallSize">Taille de la bille</ui>
+  <ui id="TableRules">Règles de la table</ui>
+  <ui id="GuideTab">Guide</ui>
+  <ui id="FlightTab">Missions</ui>
   <ui id="SoundBank">Banque de sons</ui>
   <ui id="Space">Espace</ui>
   <ui id="Square">Carré</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triangle</ui>
   <ui id="Up">Haut</ui>
   <ui id="WindowHelp"> · Taille de la fenêtre</ui>
+  <ui id="FrameRate">Fréquence d’images</ui>
+  <ui id="AutoFrameRate">Automatique</ui>
   <ui id="WindowSize">Taille de la fenêtre</ui>
   <message id="STRING101">Nouvelle partie gagnée !</message>
   <message id="STRING102">Bille bloquée</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot
 %ld</message>
   <message id="STRING116">Jackpot activé</message>
-  <message id="STRING117">Billes multiples</message>
+  <message id="STRING117">Pluie de météores</message>
+  <message id="MaxisJackpot">Jackpot !
+%ld</message>
   <message id="STRING118">Bonus de rampe</message>
   <message id="STRING119">Lumière en plus</message>
   <message id="STRING120">Bonus de rampe actif</message>
@@ -282,17 +303,17 @@ restants : %d</message>
   <message id="STRING247">Tirs sur élastiques
 restants : %d</message>
   <message id="STRING248">Visez le gouffre de l'hyper-espace ou la rampe de lancement</message>
-  <message id="STRING249">Tirs sur cibles automatiques
-restants : %d</message>
-  <message id="STRING250">Tirs sur cibles de points
-restants : %d</message>
-  <message id="STRING251">Accès dans couloirs
-restants : %d</message>
-  <message id="STRING252">Tirez la bille dans la glissière de carburant</message>
-  <message id="STRING253">Visez la rampe de lancement</message>
-  <message id="STRING254">Tirez sur les drapeaux</message>
-  <message id="STRING255">Visez le repaire du ver</message>
-  <message id="STRING256">Gouffre de l'hyper-espace pour terminer Maelström</message>
+  <message id="STRING249">Cibles à abattre
+Reste : %d</message>
+  <message id="STRING250">Tirs sur cibles fixes
+Reste : %d</message>
+  <message id="STRING251">Passages en couloir
+Reste : %d</message>
+  <message id="STRING252">Capteur de carburant 6</message>
+  <message id="STRING253">Prenez la rampe</message>
+  <message id="STRING254">Faites tourner un drapeau</message>
+  <message id="STRING255">Visez un repaire du ver</message>
+  <message id="STRING256">Fin du Maelström dans l'hyper-espace</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Erreur :</message>
   <message id="STRING271">Impossible de trouver d'autres flippers.</message>

@@ -105,7 +105,7 @@ class options
 {
 public:
 	// Original does ~120 updates per second.
-	static constexpr int MaxUps = 360, MaxFps = MaxUps, MinUps = 60, MinFps = MinUps,
+	static constexpr int MaxUps = 360, MaxFps = 240, MinUps = 60, MinFps = 30,
 	                     DefUps = 120, DefFps = 60;
 	// Independent sample voices; the final mix is stereo.
 	static constexpr int MaxSoundChannels = 32, MinSoundChannels = 1, DefSoundChannels = 32;
@@ -293,6 +293,7 @@ struct optionsStruct
 	BoolOption UniformScaling;
 	BoolOption LinearFiltering;
 	IntOption FramesPerSecond;
+	BoolOption AutoFrameRate;
 	IntOption UpdatesPerSecond;
 	BoolOption ShowMenu;
 	BoolOption UncappedUpdatesPerSecond;
@@ -317,6 +318,7 @@ struct optionsStruct
 	StringOption Language;
 	BoolOption HideCursor;
 	BoolOption FairRules;
+	IntOption MaxisRules; // 0 XP, 1 Full Tilt!, 2 Full Tilt! handbook
 	BoolOption EnhancedArt;
 	BoolOption SmoothSilhouettes;
 	IntOption BallSize;

@@ -79,8 +79,14 @@ void TBall::Repaint()
 			Radius + CollisionOffset.Z;
 	}
 
-	auto pos2D = proj::xform_to_2d(Position);
-	auto zDepth = proj::z_distance(Position);
+	DrawPose({Position, Orientation});
+}
+
+void TBall::DrawPose(const Pose& pose)
+{
+	VisualPosition = pose.position;
+	auto pos2D = proj::xform_to_2d(VisualPosition);
+	auto zDepth = proj::z_distance(VisualPosition);
 
 	auto index = 0u;
 	for (; index < ListBitmap->size() - 1; ++index)
@@ -89,7 +95,7 @@ void TBall::Repaint()
 	}
 
 	SpriteSetBall(index, pos2D, zDepth);
-	HdRenderer::TrackBall(RenderSprite, Position, Radius, Orientation);
+	HdRenderer::TrackBall(RenderSprite, VisualPosition, Radius, pose.orientation);
 }
 
 // I = 2/5 mR² for a solid sphere. Contact impulses below are per unit mass.
@@ -142,21 +148,60 @@ void TBall::ApplyPlayfieldFriction(float seconds)
 	AngularVelocity.Z -= decay*normal.Z;
 }
 
-void TBall::AdvanceOrientation(float seconds)
+static BallOrientation rotated(BallOrientation q, const vector3& spin, float seconds)
 {
-	if (seconds <= 0.f || !ActiveFlag || CollisionComp) return;
-	const float speed = maths::magnitude(AngularVelocity);
-	if (speed < .000001f) return;
+	if (seconds <= 0.f) return q;
+	const float speed = maths::magnitude(spin);
+	if (speed < .000001f) return q;
 	const float halfAngle = .5f * speed * seconds;
 	const float s = sinf(halfAngle) / speed, w = cosf(halfAngle);
-	const float x = AngularVelocity.X*s, y = AngularVelocity.Y*s, z = AngularVelocity.Z*s;
-	const auto q = Orientation;
+	const float x = spin.X*s, y = spin.Y*s, z = spin.Z*s;
 	// Left-multiply because angular velocity is expressed in world coordinates.
-	Orientation = {w*q.x + x*q.w + y*q.z - z*q.y, w*q.y - x*q.z + y*q.w + z*q.x,
+	BallOrientation a{w*q.x + x*q.w + y*q.z - z*q.y, w*q.y - x*q.z + y*q.w + z*q.x,
 	               w*q.z + x*q.y - y*q.x + z*q.w, w*q.w - x*q.x - y*q.y - z*q.z};
-	auto& a = Orientation;
 	const float inv = 1.f / sqrtf(a.x*a.x + a.y*a.y + a.z*a.z + a.w*a.w);
 	a.x *= inv; a.y *= inv; a.z *= inv; a.w *= inv;
+	return a;
+}
+
+void TBall::AdvanceOrientation(float seconds)
+{
+	if (ActiveFlag && !CollisionComp) Orientation = rotated(Orientation, AngularVelocity, seconds);
+}
+
+void TBall::RecordSweep(float start, float duration)
+{
+	if (duration <= 0.f) return;
+	vector3 p = Position, v{Speed * Direction.X, Speed * Direction.Y, 0.f};
+	if (CollisionFlag)
+	{
+		p.Z = CollisionOffset.X*p.X + CollisionOffset.Y*p.Y + Radius + CollisionOffset.Z;
+		v.Z = CollisionOffset.X*v.X + CollisionOffset.Y*v.Y;
+	}
+	motion.push_back({start, duration, {p, Orientation}, v, AngularVelocity});
+}
+
+TBall::Pose TBall::Sample(float alpha) const
+{
+	// Each ray ends at or before contact. Never connect poses across an
+	// impact, correction, capture or teleport with a chord.
+	if (alpha >= 0.f && alpha < 1.f && ActiveFlag && !CollisionComp)
+	{
+		const float t = alpha * TimeDelta;
+		for (auto it = motion.rbegin(); it != motion.rend(); ++it)
+		{
+			if (it->start > t) continue;
+			const float dt = t - it->start;
+			if (dt > it->duration + 1.e-7f) break;
+			const float u = std::min(dt, it->duration);
+			auto p = it->from.position;
+			p.X += u * it->velocity.X;
+			p.Y += u * it->velocity.Y;
+			p.Z += u * it->velocity.Z;
+			return {p, rotated(it->from.orientation, it->spin, u)};
+		}
+	}
+	return {Position, Orientation};
 }
 
 void TBall::ApplyRailFriction(const vector2& normal, float surfaceTangentSpeed, float normalImpulse, float grip)
@@ -203,6 +248,7 @@ int TBall::Message(MessageCode code, float value)
 {
 	if (code == MessageCode::Reset)
 	{
+		BeginMotion();
 		LastImpactSoundPart=nullptr;
 		PendingPlungerLanding=false;
 		AwaitingPlungerStrike = false;
@@ -226,6 +272,7 @@ int TBall::Message(MessageCode code, float value)
 
 void TBall::throw_ball(vector3* direction, float angleMult, float speedMult1, float speedMult2)
 {
+	BeginMotion();
 	CollisionComp = nullptr;
 	Direction = *direction;
 	float rnd = RandFloat();
@@ -291,6 +338,7 @@ vector2 TBall::get_coordinates()
 
 void TBall::Disable()
 {
+	BeginMotion();
 	LastImpactSoundPart=nullptr;
 	PendingPlungerLanding=false;
 	AngularVelocity = {};

@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="fi">
+  <ui id="ManualRules">Maxis (ohjekirja)</ui>
+  <ui id="AllMissions">Kaikki tehtävät</ui>
+  <ui id="StartAward">Alku</ui>
+  <ui id="EndAward">Palkinto</ui>
+  <ui id="ProgressLights">Edistymisvalot</ui>
+  <ui id="PadTop">Ylin</ui>
+  <ui id="PadMiddle">Keskimmäinen</ui>
+  <ui id="PadBottom">Alin</ui>
+  <ui id="PadAll">Kaikki kolme</ui>
+  <ui id="CurrentMission">Nykyinen tehtävä</ui>
+  <ui id="GuideNext">Seuraava</ui>
+  <ui id="GuideClose">Sulje</ui>
+  <ui id="RulesLabel">{game} – säännöt</ui>
+  <ui id="TryRules">Kokeile sääntöjä ({game})</ui>
   <ui id="EventVibration">Avaruustehosteiden värinä</ui>
   <ui id="RumbleStrength">Ohjaimen värinä</ui>
   <ui id="Listen">Kuuntele</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Asetukset</ui>
   <ui id="SmoothEdges">Reunojen pehmennys</ui>
   <ui id="BallSize">Pallon koko</ui>
+  <ui id="TableRules">Pöydän säännöt</ui>
+  <ui id="GuideTab">Opas</ui>
+  <ui id="FlightTab">Tehtävät</ui>
   <ui id="SoundBank">Soitinpankki</ui>
   <ui id="Space">Välilyönti</ui>
   <ui id="Square">Neliö</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Kolmio</ui>
   <ui id="Up">Ylös</ui>
   <ui id="WindowHelp"> · Ikkunan koko</ui>
+  <ui id="FrameRate">Kuvataajuus</ui>
+  <ui id="AutoFrameRate">Automaattinen</ui>
   <ui id="WindowSize">Ikkunan koko</ui>
   <message id="STRING101">Uusinta myönnetty</message>
   <message id="STRING102">Pallo lukittu</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot
 %ld</message>
   <message id="STRING116">Jackpot aktivoitu</message>
-  <message id="STRING117">Monipallo</message>
+  <message id="STRING117">Meteorimyrsky</message>
+  <message id="MaxisJackpot">Jättipotti!
+%ld</message>
   <message id="STRING118">Ramppibonus saatu</message>
   <message id="STRING119">Valot kytketty</message>
   <message id="STRING120">Ramppibonus saatavana</message>
@@ -282,17 +303,17 @@ jäljellä: %d</message>
   <message id="STRING247">Palautuslyöntejä
 jäljellä: %d</message>
   <message id="STRING248">Osu hyperavaruuteen tai laukaisurampille</message>
-  <message id="STRING249">Osumia pudotusmaaleihin
-jäljellä: %d</message>
-  <message id="STRING250">Osumia täplämaaleihin
-jäljellä: %d</message>
-  <message id="STRING251">Osumia kaistoihin
-jäljellä: %d</message>
-  <message id="STRING252">Laukaise pallo polttoainekanavaan</message>
-  <message id="STRING253">Osu laukaisuramppiin</message>
-  <message id="STRING254">Osu lippuihin</message>
-  <message id="STRING255">Osu madonreikään</message>
-  <message id="STRING256">Lopeta Maelstrom osumalla hyperavaruusreittiin</message>
+  <message id="STRING249">Kaada keltaisia tauluja
+Jäljellä %d</message>
+  <message id="STRING250">Osu kiinteisiin tauluihin
+Jäljellä %d</message>
+  <message id="STRING251">Kulje väylien läpi
+Jäljellä %d</message>
+  <message id="STRING252">Saavuta 6. polttoaineanturi</message>
+  <message id="STRING253">Ammu rampille</message>
+  <message id="STRING254">Pyöräytä lippua</message>
+  <message id="STRING255">Mene madonreikään</message>
+  <message id="STRING256">Päätä Maelstrom hyperavaruudessa</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Virhe:</message>
   <message id="STRING271">Muita pöytiä ei löytynyt.</message>

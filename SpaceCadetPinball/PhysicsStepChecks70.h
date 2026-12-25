@@ -111,6 +111,17 @@ inline bool run(FILE* report)
 	pb::timed_frame(dt);
 	check(nearWall.hits==1 && farWall.hits==1 && close(ball->Position.X,.2f*travel+.001f),
 	      "two successive reflections share one time budget");
+	bool inside=true;
+	float minX=0.f, maxX=0.f;
+	for (int i=0;i<=1000;++i)
+	{
+		const float x=ball->Sample(i/1000.f).position.X;
+		inside &= x>=-.15f*travel-.00001f && x<=.25f*travel+.00001f;
+		minX=std::min(minX,x);
+		maxX=std::max(maxX,x);
+	}
+	check(inside && maxX>.24f*travel && minX<-.14f*travel,
+	      "1001 samples stay inside both walls and visit both contacts");
 
 	reset(); sensor.ActiveFlag=1;
 	ball=launch(0.f,speed);
@@ -123,6 +134,7 @@ inline bool run(FILE* report)
 	pb::timed_frame(dt);
 	check(sensor.hits==1 && cup.hits==1 && ball->CollisionComp==&cup && close(ball->Position.X,.6f*travel),
 	      "the new collision layer captures the ball within the same time slice");
+	check(close(ball->Sample(.1f).position.X,ball->Position.X),"no sweep through a capture");
 
 	reset(); ball=launch(0.f,speed);
 	const float start=2.f*radius+.6f*travel;
@@ -131,6 +143,10 @@ inline bool run(FILE* report)
 	check(close(ball->Position.X,-.4f*travel) && close(other->Position.X,start+.4f*travel) &&
 	      ball->Direction.X<0.f && other->Direction.X>0.f,
 	      "both moving balls advance to contact and use the same remaining time");
+	bool separated=true;
+	for (int i=0;i<=1000;++i)
+		separated &= other->Sample(i/1000.f).position.X-ball->Sample(i/1000.f).position.X >= 2.f*radius-.00001f;
+	check(separated,"1001 simultaneous samples preserve multiball separation");
 
 	for (int hz : {60,120,240})
 	{
@@ -167,6 +183,7 @@ inline bool run(FILE* report)
 	pb::timed_frame(dt);
 	check(nearWall.hits==1 && ball->ActiveFlag && close(ball->Position.X,1.f) && close(other->Position.X,travel),
 	      "slot reused by a contact starts a new ball on the next tick");
+	check(close(ball->Sample(.05f).position.X,1.f),"reused ball has no old trajectory");
 	nearWall.kind=Surface::Kind::Wall;
 
 	reset();

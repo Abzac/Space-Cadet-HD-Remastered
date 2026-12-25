@@ -1170,7 +1170,7 @@ bool control::HasDeployedBall()
 int control::SpecialAddScore(int score, bool mission)
 {
 	// FT: mission completion applies current jackpot
-	if (mission && pb::FullTiltMode)
+	if (mission && pb::MaxisRules)
 		score += TableG->JackpotScore;
 
 	const auto bonus = TableG->BonusScoreFlag;
@@ -1186,10 +1186,36 @@ int control::SpecialAddScore(int score, bool mission)
 	TableG->ScoreMultiplier = scoreMult;
 
 	// FT: each mission starts with jackpot set to 5e5
-	if (mission && pb::FullTiltMode)
+	if (mission && pb::MaxisRules)
 		TableG->JackpotScore = 500000;
 
 	return addedScore;
+}
+
+// Full Tilt! awards a non-stacking replay and announces the jackpot even if
+// promotion replaces the mission-specific message. Time Warp is handled separately.
+void control::CompleteMission(int baseScore, int progress, Msg result, const char* event)
+{
+	lite198->MessageField = 1;
+	MissionControl(MessageCode::ControlMissionComplete, nullptr);
+
+	auto resultBox = result == Msg::STRING149 ? info_text_box : mission_text_box;
+	if (pb::MaxisRules)
+		table_set_replay(-1.0f);
+	else
+		resultBox->Display(result, 4.0f);
+
+	const auto award = SpecialAddScore(baseScore, true);
+	if (pb::MaxisRules)
+		mission_text_box->Display(CabinetText(Msg::MaxisJackpot, award), 4.0f);
+	if (!AddRankProgress(progress))
+	{
+		if (pb::MaxisRules)
+			resultBox->Display(result, 8.0f);
+		else
+			mission_text_box->Display(CabinetText(Msg::STRING179, award), 8.0f);
+		soundwave9->Play(nullptr, event);
+	}
 }
 
 int control::AddRankProgress(int rank)
@@ -1446,6 +1472,9 @@ void control::SpaceWarpRolloverControl(MessageCode code, TPinballComponent* call
 {
 	if (code == MessageCode::ControlCollision)
 	{
+		// The EXE lights both returns without using the rollover's 10,000-point entry.
+		if (pb::ManualRules)
+			TableG->AddScore(caller->get_scoring(0));
 		lite27->Message(MessageCode::TLightResetAndTurnOn, 0.0);
 		lite28->Message(MessageCode::TLightResetAndTurnOn, 0.0);
 	}
@@ -1480,7 +1509,7 @@ void control::ReentryLanesRolloverControl(MessageCode code, TPinballComponent* c
 		{
 			if (light->LightOnFlag)
 			{
-				if (!pb::FullTiltMode)
+				if (!pb::MaxisRules)
 				{
 					light->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				}
@@ -1502,7 +1531,7 @@ void control::ReentryLanesRolloverControl(MessageCode code, TPinballComponent* c
 				}
 			}
 		}
-		TableG->AddScore(caller->get_scoring(0));
+		TableG->AddScore(pb::ManualRules ? 500 : caller->get_scoring(0));
 	}
 }
 
@@ -1535,7 +1564,7 @@ void control::LaunchLanesRolloverControl(MessageCode code, TPinballComponent* ca
 		{
 			if (light->LightOnFlag)
 			{
-				if (!pb::FullTiltMode)
+				if (!pb::MaxisRules || pb::ManualRules)
 				{
 					light->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				}
@@ -1621,7 +1650,7 @@ void control::ReturnLaneRolloverControl(MessageCode code, TPinballComponent* cal
 			{
 				lite59->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				lite27->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-				TableG->AddScore(caller->get_scoring(1));
+				TableG->AddScore(pb::ManualRules ? 10000 : caller->get_scoring(1));
 			}
 			else
 				TableG->AddScore(caller->get_scoring(0));
@@ -1632,7 +1661,7 @@ void control::ReturnLaneRolloverControl(MessageCode code, TPinballComponent* cal
 			{
 				lite59->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 				lite28->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-				TableG->AddScore(caller->get_scoring(1));
+				TableG->AddScore(pb::ManualRules ? 10000 : caller->get_scoring(1));
 			}
 			else
 				TableG->AddScore(caller->get_scoring(0));
@@ -1812,7 +1841,7 @@ void control::WormHoleControl(MessageCode code, TPinballComponent* caller)
 					if (TableG->MultiballCount == 1)
 					{
 						table_bump_ball_sink_lock();
-						TableG->AddScore(10000);
+						TableG->AddScore(pb::ManualRules ? 2000 : 10000);
 						return;
 					}
 					else
@@ -1835,12 +1864,12 @@ void control::WormHoleControl(MessageCode code, TPinballComponent* caller)
 				WormholeSinkArray[sinkFlag].get()->Message(MessageCode::TSinkResetTimer, sink->TimerTime);
 				return;
 			}
-			TableG->AddScore(sink->get_scoring(2));
+			TableG->AddScore(pb::ManualRules ? 5000 : sink->get_scoring(2));
 			sinkFlag2 = lite4Msg - 1;
 		}
 		else
 		{
-			TableG->AddScore(sink->get_scoring(0));
+			TableG->AddScore(pb::ManualRules ? 1000 : sink->get_scoring(0));
 			sinkFlag2 = sinkFlag;
 		}
 
@@ -1968,6 +1997,7 @@ void control::MedalLightGroupControl(MessageCode code, TPinballComponent* caller
 
 void control::MultiplierLightGroupControl(MessageCode code, TPinballComponent* caller)
 {
+	const float levelDuration = pb::ManualRules ? 60.0f : 30.0f;
 	switch (code)
 	{
 	case MessageCode::TLightGroupNull:
@@ -1975,19 +2005,19 @@ void control::MultiplierLightGroupControl(MessageCode code, TPinballComponent* c
 		break;
 	case MessageCode::TLightGroupResetAndTurnOn:
 		caller->Message(MessageCode::TLightGroupResetAndTurnOn, 2.0);
-		caller->Message(MessageCode::TLightGroupRestartNotifyTimer, 30.0);
+		caller->Message(MessageCode::TLightGroupRestartNotifyTimer, levelDuration);
 		break;
 	case MessageCode::ControlNotifyTimerExpired:
 		if (TableG->ScoreMultiplier)
 			TableG->ScoreMultiplier = TableG->ScoreMultiplier - 1;
 		caller->Message(MessageCode::TLightGroupOffsetAnimationBackward, 0.0);
 		if (caller->Message(MessageCode::TLightGroupGetOnCount, 0.0))
-			caller->Message(MessageCode::TLightGroupRestartNotifyTimer, 30.0);
+			caller->Message(MessageCode::TLightGroupRestartNotifyTimer, levelDuration);
 		break;
 	case MessageCode::ControlEnableMultiplier:
 		TableG->ScoreMultiplier = 4;
 		caller->Message(MessageCode::TLightResetAndTurnOn, 0.0);
-		caller->Message(MessageCode::TLightGroupRestartNotifyTimer, 30.0);
+		caller->Message(MessageCode::TLightGroupRestartNotifyTimer, levelDuration);
 		info_text_box->Display(Msg::STRING160, 2.0);
 		break;
 	case MessageCode::ControlDisableMultiplier:
@@ -2159,7 +2189,7 @@ void control::BlackHoleKickoutControl(MessageCode code, TPinballComponent* calle
 
 	if (code == MessageCode::ControlCollision)
 	{
-		int addedScore = TableG->AddScore(caller->get_scoring(0));
+		int addedScore = TableG->AddScore(pb::ManualRules ? 5000 : caller->get_scoring(0));
 		info_text_box->Display(CabinetText(Msg::STRING181, addedScore), 2.0);
 		caller->Message(MessageCode::TKickoutRestartTimer, -1.0);
 	}
@@ -2221,7 +2251,8 @@ void control::SkillShotGate1Control(MessageCode code, TPinballComponent* caller)
 {
 	if (code == MessageCode::ControlCollision)
 	{
-		lite200->Message(MessageCode::TLightTurnOnTimed, 5.0);
+		// ShootAgainLightControl adds five seconds of flashing after the steady light.
+		lite200->Message(MessageCode::TLightTurnOnTimed, pb::ManualRules ? 10.0f : 5.0f);
 		if (lite67->light_on())
 		{
 			skill_shot_lights->Message(MessageCode::TLightGroupReset, 0.0);
@@ -2475,13 +2506,13 @@ void control::HyperspaceKickOutControl(MessageCode code, TPinballComponent* call
 	{
 	case 0:
 		{
-			auto addedScore = TableG->AddScore(caller->get_scoring(0));
+			auto addedScore = TableG->AddScore(pb::ManualRules ? 5000 : caller->get_scoring(0));
 			info_text_box->Display(CabinetText(Msg::STRING113, addedScore), 2.0);
 			break;
 		}
 	case 1:
 		{
-			if (!pb::FullTiltMode)
+			if (!pb::MaxisRules)
 			{
 				auto addedScore = SpecialAddScore(TableG->JackpotScore);
 				info_text_box->Display(CabinetText(Msg::STRING115, addedScore), 2.0);
@@ -2566,7 +2597,7 @@ void control::HyperspaceKickOutControl(MessageCode code, TPinballComponent* call
 		}
 		else
 		{
-			if (someFlag < (!pb::FullTiltMode ? 1 : 2) || someFlag > 3)
+			if (someFlag < (!pb::MaxisRules ? 1 : 2) || someFlag > 3)
 			{
 				auto duration = soundwave41->Play(lite24, "HyperspaceKickOutControl1");
 				soundwave36_1->Play(lite24, "HyperspaceKickOutControl2");
@@ -2770,7 +2801,8 @@ void control::BallDrainControl(MessageCode code, TPinballComponent* caller)
 				info_text_box->Display(Msg::STRING197, -1.0);
 				soundwave59->Play(nullptr, "BallDrainControl3");
 			}
-			else if (lite199->light_on())
+			// The drain has already subtracted the departing ball. Save Replay for the last one.
+			else if (lite199->light_on() && (!pb::MaxisRules || TableG->MultiballCount == 0))
 			{
 				soundwave27->Play(drain, "BallDrainControl4",drain->EntrySpeed,CabinetHaptics::Role::BallLoss);
 				lite199->Message(MessageCode::TLightResetAndTurnOff, 0.0);
@@ -2961,13 +2993,11 @@ void control::AlienMenaceController(MessageCode code, TPinballComponent* caller)
 
 void control::AlienMenacePartTwoController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
 		{
-			lite56->MessageField = 8;
+			lite56->MessageField = pb::ManualRules ? 12 : 8;
 			l_trek_lights->Message(MessageCode::TLightGroupReset, 0.0);
 			l_trek_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			r_trek_lights->Message(MessageCode::TLightGroupReset, 0.0);
@@ -2996,24 +3026,13 @@ void control::AlienMenacePartTwoController(MessageCode code, TPinballComponent* 
 		{
 			lite308->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite311->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING231, 4.0);
-			int addedScore = SpecialAddScore(750000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(7))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "AlienMenacePartTwoController");
-			}
+			CompleteMission(750000, 7, Msg::STRING231, __func__);
 		}
 	}
 }
 
 void control::BlackHoleThreatController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code == MessageCode::TBumperSetBmpIndex)
 	{
 		if (bump5 == caller)
@@ -3028,16 +3047,7 @@ void control::BlackHoleThreatController(MessageCode code, TPinballComponent* cal
 				lite316->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			if (lite314->light_on())
 				lite314->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING225, 4.0);
-			int addedScore = SpecialAddScore(1000000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(8))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "BlackHoleThreatController");
-			}
+			CompleteMission(pb::ManualRules ? 1500000 : 1000000, 8, Msg::STRING225, __func__);
 		}
 	}
 	else
@@ -3075,8 +3085,6 @@ void control::BlackHoleThreatController(MessageCode code, TPinballComponent* cal
 
 void control::BugHuntController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3152,16 +3160,7 @@ void control::BugHuntController(MessageCode code, TPinballComponent* caller)
 			lite310->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite313->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite319->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING227, 4.0);
-			int addedScore = SpecialAddScore(750000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(7))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "BugHuntController");
-			}
+			CompleteMission(750000, 7, Msg::STRING227, __func__);
 		}
 	}
 }
@@ -3207,8 +3206,6 @@ void control::CosmicPlagueController(MessageCode code, TPinballComponent* caller
 
 void control::CosmicPlaguePartTwoController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3225,23 +3222,12 @@ void control::CosmicPlaguePartTwoController(MessageCode code, TPinballComponent*
 	if (roll9 == caller)
 	{
 		lite310->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-		lite198->MessageField = 1;
-		MissionControl(MessageCode::ControlMissionComplete, nullptr);
-		mission_text_box->Display(Msg::STRING242, 4.0);
-		int addedScore = SpecialAddScore(1750000, true);
-		displayText = CabinetText(Msg::STRING179, addedScore);
-		if (!AddRankProgress(11))
-		{
-			mission_text_box->Display(displayText, 8.0);
-			soundwave9->Play(nullptr, "CosmicPlaguePartTwoController");
-		}
+		CompleteMission(1750000, 11, Msg::STRING242, __func__);
 	}
 }
 
 void control::DoomsdayMachineController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3268,16 +3254,7 @@ void control::DoomsdayMachineController(MessageCode code, TPinballComponent* cal
 		{
 			lite301->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite320->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING239, 4.0);
-			int addedScore = SpecialAddScore(1250000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(9))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "DoomsdayMachineController");
-			}
+			CompleteMission(1250000, 9, Msg::STRING239, __func__);
 		}
 	}
 }
@@ -3379,8 +3356,6 @@ void control::GameoverController(MessageCode code, TPinballComponent* caller)
 
 void control::LaunchTrainingController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3405,16 +3380,7 @@ void control::LaunchTrainingController(MessageCode code, TPinballComponent* call
 		else
 		{
 			lite317->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING212, 4.0);
-			int addedScore = SpecialAddScore(500000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(6))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "LaunchTrainingController");
-			}
+			CompleteMission(500000, 6, Msg::STRING212, __func__);
 		}
 	}
 }
@@ -3466,8 +3432,6 @@ void control::MaelstromController(MessageCode code, TPinballComponent* caller)
 
 void control::MaelstromPartEightController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3486,16 +3450,7 @@ void control::MaelstromPartEightController(MessageCode code, TPinballComponent* 
 	{
 		lite304->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 		lite130->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-		lite198->MessageField = 1;
-		MissionControl(MessageCode::ControlMissionComplete, nullptr);
-		int addedScore = SpecialAddScore(5000000, true);
-		displayText = CabinetText(Msg::STRING179, addedScore);
-		info_text_box->Display(Msg::STRING149, 4.0);
-		if (!AddRankProgress(18))
-		{
-			mission_text_box->Display(displayText, 8.0);
-			soundwave9->Play(nullptr, "MaelstromPartEightController");
-		}
+		CompleteMission(5000000, 18, Msg::STRING149, __func__);
 	}
 }
 
@@ -3710,8 +3665,6 @@ void control::MaelstromPartTwoController(MessageCode code, TPinballComponent* ca
 
 void control::PracticeMissionController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3742,24 +3695,13 @@ void control::PracticeMissionController(MessageCode code, TPinballComponent* cal
 		{
 			lite308->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite311->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING209, 4.0);
-			int addedScore = SpecialAddScore(500000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(6))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "PracticeMissionController");
-			}
+			CompleteMission(500000, 6, Msg::STRING209, __func__);
 		}
 	}
 }
 
 void control::ReconnaissanceController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3804,24 +3746,13 @@ void control::ReconnaissanceController(MessageCode code, TPinballComponent* call
 			lite316->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite320->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite321->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING237, 4.0);
-			int addedScore = SpecialAddScore(1250000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(9))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "ReconnaissanceController");
-			}
+			CompleteMission(1250000, 9, Msg::STRING237, __func__);
 		}
 	}
 }
 
 void control::ReentryTrainingController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -3854,24 +3785,13 @@ void control::ReentryTrainingController(MessageCode code, TPinballComponent* cal
 		else
 		{
 			lite307->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING214, 4.0);
-			int addedScore = SpecialAddScore(500000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(6))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "ReentryTrainingController");
-			}
+			CompleteMission(500000, 6, Msg::STRING214, __func__);
 		}
 	}
 }
 
 void control::RescueMissionController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	switch (code)
 	{
 	case MessageCode::ControlCollision:
@@ -3895,23 +3815,16 @@ void control::RescueMissionController(MessageCode code, TPinballComponent* calle
 				lite303->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			if (lite304->light_on())
 				lite304->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING230, 4.0);
-			int addedScore = SpecialAddScore(750000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(7))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "RescueMissionController");
-			}
+			CompleteMission(750000, 7, Msg::STRING230, __func__);
 			break;
 		}
 	case MessageCode::ControlMissionComplete:
 		lite20->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 		lite19->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 		lite56->MessageField = 1;
-		break;
+		if (!pb::MaxisRules)
+			break;
+		// Fall through to the first objective.
 	case MessageCode::ControlMissionStarted:
 		if (lite20->light_on())
 		{
@@ -3941,13 +3854,11 @@ void control::RescueMissionController(MessageCode code, TPinballComponent* calle
 
 void control::SatelliteController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
 		{
-			lite56->MessageField = 3;
+			lite56->MessageField = pb::ManualRules ? 5 : 3;
 			lite308->Message(MessageCode::TLightFlasherStartTimed, 0.0);
 		}
 		else if (code != MessageCode::ControlMissionStarted)
@@ -3967,24 +3878,13 @@ void control::SatelliteController(MessageCode code, TPinballComponent* caller)
 		else
 		{
 			lite308->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING234, 4.0);
-			int addedScore = SpecialAddScore(1250000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(9))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "SatelliteController");
-			}
+			CompleteMission(1250000, 9, Msg::STRING234, __func__);
 		}
 	}
 }
 
 void control::ScienceMissionController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -4039,24 +3939,13 @@ void control::ScienceMissionController(MessageCode code, TPinballComponent* call
 			lite303->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite309->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite315->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING216, 4.0);
-			int addedScore = SpecialAddScore(750000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(9))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "ScienceMissionController");
-			}
+			CompleteMission(750000, 9, Msg::STRING216, __func__);
 		}
 	}
 }
 
 void control::SecretMissionGreenController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code != MessageCode::ControlCollision)
 	{
 		if (code == MessageCode::ControlMissionComplete)
@@ -4076,16 +3965,7 @@ void control::SecretMissionGreenController(MessageCode code, TPinballComponent* 
 	}
 	if (sink2 == caller)
 	{
-		lite198->MessageField = 1;
-		MissionControl(MessageCode::ControlMissionComplete, nullptr);
-		mission_text_box->Display(Msg::STRING246, 4.0);
-		int addedScore = SpecialAddScore(1500000, true);
-		displayText = CabinetText(Msg::STRING179, addedScore);
-		if (!AddRankProgress(10))
-		{
-			mission_text_box->Display(displayText, 8.0);
-			soundwave9->Play(nullptr, "SecretMissionGreenController");
-		}
+		CompleteMission(1500000, 10, Msg::STRING246, __func__);
 	}
 }
 
@@ -4181,7 +4061,7 @@ void control::SelectMissionController(MessageCode code, TPinballComponent* calle
 					lite198->MessageField = lite56->MessageField;
 					auto scoreId = lite56->MessageField - 2;
 					MissionControl(MessageCode::ControlMissionComplete, nullptr);
-					auto score = !pb::FullTiltMode ? mission_select_scores[scoreId] : 100000;
+					auto score = !pb::MaxisRules ? mission_select_scores[scoreId] : 100000;
 					int addedScore = SpecialAddScore(score);
 					mission_text_box->Display(CabinetText(Msg::STRING178, addedScore), 4.0);
 					midi::play_track(MidiTracks::Track2, true);
@@ -4275,10 +4155,10 @@ void control::SelectMissionController(MessageCode code, TPinballComponent* calle
 				switch (missionLevel)
 				{
 				case 1:
-					missionId = 15;
+					missionId = pb::ManualRules ? 16 : 15;
 					break;
 				case 2:
-					missionId = 16;
+					missionId = pb::ManualRules ? 15 : 16;
 					break;
 				case 3:
 					missionId = 17;
@@ -4309,8 +4189,12 @@ void control::SelectMissionController(MessageCode code, TPinballComponent* calle
 		r_trek_lights->Message(MessageCode::TLightGroupReset, 0.0);
 		r_trek_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 		goal_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-		worm_hole_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-		bsink_arrow_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
+		// Full Tilt! retains an independently selected destination between missions.
+		if (!pb::MaxisRules)
+		{
+			worm_hole_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
+			bsink_arrow_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
+		}
 		break;
 	case MessageCode::ControlMissionStarted:
 		break;
@@ -4360,8 +4244,6 @@ void control::SelectMissionController(MessageCode code, TPinballComponent* calle
 
 void control::SpaceRadiationController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code == MessageCode::ControlCollision)
 	{
 		if (target16 == caller
@@ -4382,16 +4264,7 @@ void control::SpaceRadiationController(MessageCode code, TPinballComponent* call
 				|| sink3 == caller)
 			&& lite104->MessageField == 15)
 		{
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING222, 4.0);
-			int addedScore = SpecialAddScore(1000000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(8))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "SpaceRadiationController");
-			}
+			CompleteMission(1000000, 8, Msg::STRING222, __func__);
 		}
 	}
 	else
@@ -4401,8 +4274,10 @@ void control::SpaceRadiationController(MessageCode code, TPinballComponent* call
 			lchute_tgt_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite104->MessageField = 0;
 			lite313->Message(MessageCode::TLightFlasherStartTimed, 0.0);
+			if (pb::MaxisRules)
+				code = MessageCode::ControlMissionStarted;
 		}
-		else if (code == MessageCode::ControlMissionStarted)
+		if (code == MessageCode::ControlMissionStarted)
 		{
 			const char* text;
 			if (lite104->MessageField == 15)
@@ -4416,8 +4291,6 @@ void control::SpaceRadiationController(MessageCode code, TPinballComponent* call
 
 void control::StrayCometController(MessageCode code, TPinballComponent* caller)
 {
-	CabinetText displayText;
-
 	if (code == MessageCode::ControlCollision)
 	{
 		if (target19 == caller
@@ -4435,16 +4308,7 @@ void control::StrayCometController(MessageCode code, TPinballComponent* caller)
 		else if (kickout2 == caller && lite107->MessageField == 15)
 		{
 			lite304->Message(MessageCode::TLightResetAndTurnOff, 0.0);
-			lite198->MessageField = 1;
-			MissionControl(MessageCode::ControlMissionComplete, nullptr);
-			mission_text_box->Display(Msg::STRING220, 4.0);
-			int addedScore = SpecialAddScore(1000000, true);
-			displayText = CabinetText(Msg::STRING179, addedScore);
-			if (!AddRankProgress(8))
-			{
-				mission_text_box->Display(displayText, 8.0);
-				soundwave9->Play(nullptr, "StrayCometController");
-			}
+			CompleteMission(1000000, 8, Msg::STRING220, __func__);
 		}
 	}
 	else
@@ -4454,8 +4318,10 @@ void control::StrayCometController(MessageCode code, TPinballComponent* caller)
 			bpr_solotgt_lights->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 			lite107->MessageField = 0;
 			lite306->Message(MessageCode::TLightFlasherStartTimed, 0.0);
+			if (pb::MaxisRules)
+				code = MessageCode::ControlMissionStarted;
 		}
-		else if (code == MessageCode::ControlMissionStarted)
+		if (code == MessageCode::ControlMissionStarted)
 		{
 			const char* text;
 			if (lite107->MessageField == 15)
@@ -4534,6 +4400,8 @@ void control::TimeWarpPartTwoController(MessageCode code, TPinballComponent* cal
 			int rank = middle_circle->Message(MessageCode::TLightGroupGetOnCount, 0.0);
 			mission_text_box->Display(CabinetText(Msg::STRING274, RankRcArray[rank - 1]), 8.0);
 		}
+		if (pb::ManualRules)
+			AddRankProgress(12);
 	}
 	else
 	{
@@ -4552,7 +4420,10 @@ void control::TimeWarpPartTwoController(MessageCode code, TPinballComponent* cal
 			soundwave10->Play(nullptr, "TimeWarpPartTwoController");
 		}
 	}
-	SpecialAddScore(2000000);
+	// The handbook promises the jackpot for every mission, including this one.
+	const auto award = SpecialAddScore(2000000, pb::ManualRules);
+	if (pb::ManualRules)
+		info_text_box->Display(CabinetText(Msg::MaxisJackpot, award), 4.0f);
 	lite55->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 	lite26->Message(MessageCode::TLightResetAndTurnOff, 0.0);
 	lite304->Message(MessageCode::TLightResetAndTurnOff, 0.0);

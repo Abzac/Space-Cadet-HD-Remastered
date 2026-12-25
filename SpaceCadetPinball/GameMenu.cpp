@@ -1,5 +1,11 @@
 #include "pch.h"
 #include "GameMenu.h"
+#include "FlightGuide.h"
+#include "FlightGuideText.h"
+#include "control.h"
+#include "TPinballTable.h"
+#include "TLight.h"
+#include "TBumper.h"
 #include "HdrOutput.h"
 #include "winmain.h"
 #include "options.h"
@@ -16,7 +22,7 @@
 
 namespace
 {
-	enum class Page { Home, Settings, Controls, Scores, Record, ClearScores, Quit, Help };
+	enum class Page { Home, Settings, Controls, Scores, Record, ClearScores, Quit, Help, TryRules };
 	Page page = Page::Home, beforeHelp=Page::Home;
 	ImFont* titleFont=nullptr, *bodyFont=nullptr;
 	bool helpFromGame=false, resetScroll=false;
@@ -62,7 +68,9 @@ namespace
 	}
 	float keyHeight()
 	{
-		return Clamp(ImGui::GetIO().DisplaySize.y*.067f,31.f,53.f);
+		const float h=ImGui::GetIO().DisplaySize.y;
+		if(page==Page::Home && h<490.f) return Clamp(h*.06f,24.f,31.f);
+		return Clamp(h*.067f,31.f,53.f);
 	}
 	bool button(const char* label, bool primary=false, float width=-1, Icon icon=Icon::None)
 	{
@@ -85,7 +93,7 @@ namespace
 		ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl,first,dl->VtxBuffer.Size,p,{p.x,q.y},upper,lower);
 		dl->AddPolyline(outline,6,hot?cabinetMenuArt::amber:IM_COL32(107,119,131,190),ImDrawFlags_Closed,hot?1.7f:1.f);
 		dl->AddLine({p.x+7,p.y+2},{q.x-2,p.y+2},primary?IM_COL32(255,230,184,165):IM_COL32(153,163,177,52));
-		const auto fg=primary ? IM_COL32(43,31,34,255):IM_COL32(228,234,239,255);
+		const auto fg=(ImGui::GetCurrentContext()->LastItemData.InFlags & ImGuiItemFlags_Disabled) ? IM_COL32(129,140,151,255) : primary ? IM_COL32(43,31,34,255):IM_COL32(228,234,239,255);
 		const float inset=icon!=Icon::None ? 37.f : 13.f;
 		if (icon!=Icon::None) cabinetMenuArt::symbol(dl,icon,{p.x+19,cy},Clamp(height/40.f,.86f,1.13f),primary?fg:cabinetMenuArt::ice);
 		auto font=ImGui::GetFont();
@@ -101,10 +109,300 @@ namespace
 	}
 	void play()
 	{
-		bool newGame=pb::FairMode!=options::Options.FairRules.V || pb::game_mode==GameModes::GameOver;
+		bool newGame=pb::RulesChanged() || pb::game_mode==GameModes::GameOver;
 		resume();
 		if (newGame) winmain::new_game();
 	}
+	int helpTab = 0, guideIndex = 0, missionIndex = 0, rankFilter = 0, stormStep = 0;
+
+	int activeRules() { return pb::ManualRules?2:pb::MaxisRules?1:0; }
+	int readingRules=0, trialRules=0;
+
+	const char* rulesName(int mode)
+	{
+		return mode==2 ? cabinetLocale::label(Ui::ManualRules) : mode==1 ? "Maxis Full Tilt!" : "Windows XP";
+	}
+
+	void saveRules(int mode)
+	{
+		auto& selected=options::Options.MaxisRules;
+		selected=mode;
+		selected.Save();
+		if (ImGui::GetIO().IniFilename)
+			ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+	}
+	void startOtherRules()
+	{
+		saveRules(trialRules);
+		if (CabinetNavigationController()) options::WaitForControllerRelease();
+		play();
+	}
+	void ruleSelector()
+	{
+		const int selected=options::Options.MaxisRules.V;
+		const bool home=page==Page::Home;
+		const char* caption=cabinetLocale::label(Ui::TableRules);
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(caption);
+		if (home)
+		{
+			// Keep the picker in one row when all three translated choices fit.
+			float widest=0.f;
+			for (int mode=0;mode<3;++mode)
+				widest=std::max(widest,ImGui::CalcTextSize(rulesName(mode)).x);
+			const float needed=ImGui::GetItemRectSize().x+ImGui::GetStyle().ItemSpacing.x+
+				widest+ImGui::GetFrameHeight()+2*ImGui::GetStyle().FramePadding.x+4;
+			if (ImGui::GetContentRegionAvail().x>=needed) ImGui::SameLine();
+		}
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo("##tableRules", rulesName(selected)))
+		{
+			for(int mode=0;mode<3;++mode)
+			{
+				if(ImGui::Selectable(rulesName(mode),selected==mode)) saveRules(mode);
+				if(selected==mode) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		if (!home && options::Options.MaxisRules.V!=activeRules()) hint(cabinetLocale::label(Ui::ModeChange));
+	}
+
+	void markField(const char* zones)
+	{
+		const auto scale=ImGui::GetIO().DisplayFramebufferScale;
+		const auto& r=render::GuideRect;
+		const float sx=r.w/(1800.f*scale.x), sy=r.h/(1248.f*scale.y);
+		auto* dl = ImGui::GetBackgroundDrawList();
+		dl->PushClipRect({0,0},{ImGui::GetWindowPos().x,ImGui::GetIO().DisplaySize.y},true);
+		const auto names = std::string(" ") + zones + " ";
+		for (const auto& spot : flightGuide::regions)
+		{
+			if (names.find(std::string(" ")+spot.name+" ") == std::string::npos) continue;
+			ImVec2 a{r.x/scale.x+(spot.x-spot.w*.5f)*sx, r.y/scale.y+(spot.y-spot.h*.5f)*sy};
+			ImVec2 b{a.x+spot.w*sx,a.y+spot.h*sy};
+			if(spot.angle)
+			{
+				const float theta=spot.angle*.01745329252f, co=cosf(theta), si=sinf(theta);
+				auto corner=[&](float x,float y) {
+					return ImVec2(r.x/scale.x+(spot.x+x*co-y*si)*sx,r.y/scale.y+(spot.y+x*si+y*co)*sy);
+				};
+				const float x=spot.w*.5f,y=spot.h*.5f;
+				const ImVec2 quad[]={corner(-x,-y),corner(x,-y),corner(x,y),corner(-x,y)};
+				dl->AddConvexPolyFilled(quad,4,IM_COL32(255,195,86,24));
+				dl->AddPolyline(quad,4,IM_COL32(20,14,9,180),ImDrawFlags_Closed,4.f);
+				dl->AddPolyline(quad,4,IM_COL32(255,203,103,248),ImDrawFlags_Closed,1.8f);
+				continue;
+			}
+			dl->AddRectFilled(a,b,IM_COL32(255,195,86,24),6.f);
+			dl->AddRect(a,b,IM_COL32(20,14,9,180),6.f,0,4.f);
+			dl->AddRect(a,b,IM_COL32(255,203,103,248),6.f,0,1.8f);
+		}
+		dl->PopClipRect();
+	}
+
+	void subhead(const char* title)
+	{
+		ImGui::Spacing();
+		ImGui::PushStyleColor(ImGuiCol_Text,gold);
+		ImGui::TextWrapped("%s",title);
+		ImGui::PopStyleColor();
+	}
+
+	template<class Label>
+	void guidePicker(const char* id, int& selected, int count, Label label)
+	{
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo(id,label(selected).c_str(),ImGuiComboFlags_HeightRegular))
+		{
+			for (int i=0;i<count;++i)
+			{
+				const bool active = i==selected;
+				if (ImGui::Selectable(label(i).c_str(),active)) selected=i;
+				if (active) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+	}
+
+	std::string points(int n)
+	{
+		auto s=std::to_string(n);
+		for(int i=int(s.size())-3;i>0;i-=3) s.insert(i,",");
+		return s;
+	}
+
+	std::string oneLine(std::string text)
+	{
+		std::replace(text.begin(),text.end(),'\n',' ');
+		return text;
+	}
+	std::string missionName(int id)
+	{
+		if(translations::GetCurrentLanguage()->Language==Lang::English)
+			return flightGuide::missions[id-2].name;
+		return oneLine(cabinetLocale::tableMessage(control::MissionRcArray[id-2]));
+	}
+	std::string rankGroup(int index)
+	{
+		if(!index) return cabinetLocale::label(Ui::AllMissions);
+		auto rank=[](int i){return oneLine(cabinetLocale::tableMessage(control::RankRcArray[i]));};
+		return index==1?rank(0):rank(index*2-3)+" / "+rank(index*2-2);
+	}
+	int slot(int rank,int target)
+	{
+		if(readingRules==2 && rank==4 && target<2) target=1-target;
+		return flightGuide::slots[rank][target];
+	}
+	int missionId(int index)
+	{
+		return rankFilter ? slot(rankFilter-1,index) : index+2;
+	}
+	void tableManual(bool ft)
+	{
+		markField(flightGuide::parts[guideIndex]);
+		ImGui::TextWrapped("%s",guideText::help(guideIndex,ft,readingRules==2).c_str());
+	}
+	void missionManual(bool ft)
+	{
+		using cabinetLocale::label;
+		const bool manual=readingRules==2;
+		const int id=missionId(missionIndex);
+		const auto& m=flightGuide::missions[id-2];
+		const int start=ft?100000:id<6?10000:id<15?20000:30000;
+		const int finish=manual && id==7?1500000:m.award;
+		subhead(guideText::mission(id,ft,manual).c_str());
+
+		auto extra=ft && (id!=17 || manual)? " + "+guideText::jackpot():std::string{};
+		ImGui::TextWrapped("%s  %s     %s  %s%s",label(Ui::StartAward),points(start).c_str(),label(Ui::EndAward),points(finish).c_str(),extra.c_str());
+		ImGui::TextWrapped("%s   %s",label(Ui::ProgressLights),id==17 && !manual?"0 / 12":std::to_string(m.lights).c_str());
+		const Ui pads[]={Ui::PadTop,Ui::PadMiddle,Ui::PadBottom,Ui::PadAll};
+		for(int r=0;r<5;++r)
+			for(int t=0;t<4;++t)
+				if(slot(r,t)==id) ImGui::TextWrapped("%s   /   %s",rankGroup(r+1).c_str(),label(pads[t]));
+		if(id==18)
+		{
+			const float gap=4;
+			const float cell=(ImGui::GetContentRegionAvail().x-7*gap-8)/8;
+			ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign,ImVec2(.5f,.5f));
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(2,4));
+			for(int i=0;i<8;++i)
+			{
+				if(i) ImGui::SameLine(0,gap);
+				if(stormStep==i) ImGui::PushStyleColor(ImGuiCol_Button,ImVec4(.51f,.31f,.13f,1));
+				const bool select=ImGui::Button(std::to_string(i+1).c_str(),{cell,0}) || ImGui::IsItemFocused();
+				if(stormStep==i) ImGui::PopStyleColor();
+				if(select) stormStep=i;
+			}
+			ImGui::PopStyleVar(2);
+			subhead(guideText::stage(stormStep));
+		}
+		auto note=(id==18 && stormStep!=6)?std::string{}:guideText::note(id,ft,manual);
+		if(!note.empty()) hint(note.c_str());
+		markField(id==18 ? flightGuide::stages[stormStep] : m.zones);
+	}
+
+	// Read the mission controller state. The display queue may still contain
+	// a previous award or a warning while the next objective is already live.
+	void currentMission()
+	{
+		if(!pb::MainTable || pb::game_mode==GameModes::GameOver) return;
+		auto component=[](const char* name){return pb::MainTable->find_component(name);};
+		auto field=[&](const char* name){return component(name)->MessageField;};
+		const int phase=field("lite198");
+		const int count=field("lite56");
+
+		const auto light=[&](const char* tag){return static_cast<TLight*>(component(tag))->light_on();};
+		if(phase<2)
+		{
+			if(!phase) { hint(guideText::title(2)); markField("plunger"); }
+			else if(!component("fuel_bargraph")->Message(MessageCode::TLightGroupGetOnCount,0)) { hint(oneLine(CabinetText(Msg::STRING206).Render()).c_str()); markField("fuel fuelMid fuelTop fuelspots"); }
+			else if(count>=2 && count<=18 && light("lite56")) {
+				hint(oneLine(CabinetText(Msg::STRING207,control::MissionRcArray[count-2]).Render()).c_str());
+				markField("ramp");
+			}
+			else { hint(oneLine(CabinetText(Msg::STRING205).Render()).c_str()); markField("select"); }
+			return;
+		}
+		if(phase>31 || phase==19) return;
+		const int id=phase<19?phase:phase==20?10:phase==21?15:phase<=23?16:phase==24?17:18;
+		const int stage=phase==18?0:phase-24;
+		const char* zones=flightGuide::missions[id-2].zones;
+		auto objective=guideText::mission(id,pb::MaxisRules,pb::ManualRules);
+		Msg task=Msg::Max;
+		switch(phase)
+		{
+		case 6: if(field("lite107")==15){zones="hyper flagR hypExit"; task=Msg::STRING219;} else zones="hazR"; break;
+		case 7: if(static_cast<TBumper*>(component("a_bump5"))->BmpIndex){zones="hole"; task=Msg::STRING224;} else zones="rampL"; break;
+		case 8: if(field("lite104")==15){zones="yellow red green"; task=Msg::STRING221;} else zones="hazL"; break;
+		case 10: zones="reentry"; break;
+		case 11: if(light("lite20")){zones="hyper flagR hypExit";task=Msg::STRING229;} else zones="boost"; break;
+		case 15: zones="flagL flagR"; break;
+		case 16: zones="yellow"; task=Msg::STRING243; break;
+		case 17: zones="reboL reboR reboUL reboUR"; break;
+		case 20: zones="attack remote"; task=Msg::STRING208; break;
+		case 21: zones="warp"; task=Msg::STRING241; break;
+		case 22: zones="red"; task=Msg::STRING244; break;
+		case 23: zones="green"; task=Msg::STRING245; break;
+		case 24: zones="ramp hyper flagR hypExit"; task=Msg::STRING248; break;
+		}
+		if(id==18)
+		{
+			zones=flightGuide::stages[stage];
+			objective=std::to_string(stage+1)+" / 8   "+guideText::stage(stage);
+		}
+		if(task!=Msg::Max) objective=oneLine((task==Msg::STRING208?CabinetText(task,count):CabinetText(task)).Render());
+		else
+		{
+			int total=0;
+			switch(phase)
+			{
+			case 2:total=8;break;
+			case 3:case 4:case 14:case 18:case 25:total=3;break;
+			case 5:total=9;break;
+			case 9:case 13:total=15;break;
+			case 12:total=pb::ManualRules?5:3;break;
+			case 15:total=75;break;
+			case 17:total=25;break;
+			case 26:total=5;break;
+			}
+			if(total) objective+="   ("+std::to_string(total-count)+" / "+std::to_string(total)+")";
+		}
+		markField(zones);
+		const auto title=missionName(id);
+		ImGui::TextWrapped("%s   ·   %s",cabinetLocale::label(Ui::CurrentMission),title.c_str());
+		hint(objective.c_str());
+	}
+
+	void frameRateSelector()
+	{
+		auto& opt=options::Options;
+		const int selected=opt.AutoFrameRate ? 0 : opt.FramesPerSecond.V;
+		auto label=[](int fps) {
+			if (fps) return std::to_string(fps)+" FPS";
+			return std::string(cabinetLocale::label(Ui::AutoFrameRate))+" ("+
+				std::to_string(winmain::DisplayFps)+" FPS)";
+		};
+		ImGui::TextUnformatted(cabinetLocale::label(Ui::FrameRate));
+		ImGui::SetNextItemWidth(-1);
+		if (!ImGui::BeginCombo("##frameRate",label(selected).c_str())) return;
+		for (int fps : {0,30,60,75,90,120,144,240})
+		{
+			if (ImGui::Selectable(label(fps).c_str(),fps==selected))
+			{
+				opt.AutoFrameRate=fps==0;
+				if (fps) opt.FramesPerSecond=fps;
+				opt.UncappedUpdatesPerSecond=false;
+				winmain::UpdateFrameRate();
+				opt.AutoFrameRate.Save();
+				opt.FramesPerSecond.Save();
+				opt.UncappedUpdatesPerSecond.Save();
+				if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+			}
+			if (fps==selected) ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
+
 	void displayAndSound()
 	{
 		auto& opt=options::Options;
@@ -132,6 +430,7 @@ namespace
 		SDL_GetWindowSize(winmain::MainWindow,&currentWidth,&currentHeight);
 		const auto widths=winmain::WindowSizes();
 		char current[32]; SDL_snprintf(current,sizeof(current),"%d × %d",currentWidth,currentHeight);
+		if (!pb::FullTiltMode) ruleSelector();
 		ImGui::TextUnformatted(cabinetLocale::label(Ui::WindowSize));
 		ImGui::SetNextItemWidth(-1);
 		if (ImGui::BeginCombo("##size",current))
@@ -151,9 +450,7 @@ namespace
 		if (ImGui::Button(cabinetLocale::label(Ui::NextWindowSize))) winmain::CycleWindowSize();
 		bool fullscreen=opt.FullScreen;
 		if (ImGui::Checkbox(cabinetLocale::label(Ui::Fullscreen),&fullscreen)) options::toggle(Menu1::Full_Screen);
-		if (ImGui::Checkbox(cabinetLocale::label(Ui::HDGraphics),&opt.EnhancedArt.V))
-			render::EnhancedGraphics=opt.EnhancedArt;
-		ImGui::BeginDisabled(!opt.EnhancedArt);
+		frameRateSelector();
 		ImGui::Checkbox(cabinetLocale::label(Ui::SmoothEdges),&opt.SmoothSilhouettes.V);
 		ImGui::TextUnformatted(cabinetLocale::label(Ui::BallSize));
 		ImGui::SetNextItemWidth(-1);
@@ -179,7 +476,6 @@ namespace
 		ImGui::TextUnformatted(cabinetLocale::label(Ui::LampWear));
 		ImGui::SetNextItemWidth(-1);
 		ImGui::SliderInt("##lampWear",&opt.CabinetWearAmount.V,0,100,"%d%%");
-		ImGui::EndDisabled();
 #if defined(_WIN32) && defined(_MSC_VER)
 		ImGui::Checkbox(cabinetLocale::label(Ui::CompatibleHDR),&opt.AutoHDR.V);
 		hint(HdrOutput::Active() ? cabinetLocale::label(Ui::OutputHDR) : cabinetLocale::label(Ui::OutputSDR));
@@ -258,6 +554,7 @@ namespace
 	}
 	void scores()
 	{
+		ImGui::TextColored(gold,"%s",rulesName(activeRules()));
 		if (pb::game_mode == GameModes::GameOver) {
 			if (focusNext) { primaryFocus(); focusScoreTab=false; }
 			if (button(cabinetLocale::label(Ui::Play),true,-1,Icon::Play)) { play(); return; }
@@ -326,7 +623,7 @@ namespace
 		}
 		return buttons.empty() ? "—" : buttons;
 	}
-	void helpSheet()
+	void quickControls()
 	{
 		ImGui::TextWrapped("%s",cabinetLocale::label(Ui::LaunchHelp));
 		ImGui::Spacing();
@@ -384,6 +681,179 @@ namespace
 		const auto pause=binding(GameBindings::TogglePause,0), full=binding(GameBindings::ToggleFullScreen,0), cycle=binding(GameBindings::CycleWindowSize,0);
 		ImGui::TextWrapped("%s", (pause+cabinetLocale::label(Ui::PauseHelp)+full+cabinetLocale::label(Ui::FullscreenHelp)+cycle+
 			cabinetLocale::label(Ui::WindowHelp)).c_str());
+	}
+	// Keep the index and the text together so a click or one stick movement
+	// selects a topic and its field markers without opening another window.
+	int requestedCard=-1;
+	std::string topicName(int index)
+	{
+		return helpTab==2?missionName(missionId(index)):std::string(guideText::title(index));
+	}
+	void reader(bool ft, bool enter)
+	{
+		const bool missions=helpTab==2;
+		auto& index=missions?missionIndex:guideIndex;
+		const int count=missions ? (rankFilter?4:IM_ARRAYSIZE(flightGuide::missions)) : IM_ARRAYSIZE(flightGuide::parts);
+		const auto& style=ImGui::GetStyle();
+		const float height=ImGui::GetFrameHeight()+2;
+		const float pitch=height+style.ItemSpacing.y;
+		const float room=std::max(2*pitch,ImGui::GetContentRegionAvail().y-keyHeight()-style.ItemSpacing.y);
+		static float lastRoom=0;
+		if(enter || room!=lastRoom) requestedCard=index;
+		lastRoom=room;
+		auto& context=*ImGui::GetCurrentContext();
+		const auto panel=ImGui::GetCurrentWindow();
+		const bool fromFooter=context.NavWindow==panel && context.NavMoveSubmitted &&
+			context.NavMoveDir==ImGuiDir_Up && !(missions && missionId(index)==18) &&
+			(context.NavId==panel->GetID(cabinetLocale::label(Ui::GuideNext)) ||
+			 context.NavId==panel->GetID(cabinetLocale::label(Ui::GuideClose)) ||
+			 context.NavId==panel->GetID(cabinetLocale::label(Ui::Back)));
+		if(fromFooter) { ImGui::NavMoveRequestCancel(); requestedCard=index; }
+		const bool seek=requestedCard>=0;
+		const bool footer=enter || (seek && !fromFooter && context.NavWindow==ImGui::GetCurrentWindow());
+		const bool back=footer && (requestedCard==count-1 || (!enter && requestedCard>0 &&
+			context.NavId==ImGui::GetCurrentWindow()->GetID(cabinetLocale::label(Ui::Back))));
+		if(seek)
+		{
+			index=Clamp(requestedCard,0,count-1);
+			requestedCard=-1;
+			ImGui::SetNextWindowScroll({0,index*pitch});
+		}
+		ImGui::BeginChild(missions?"##missions":"##guide",{0,room},false,
+			ImGuiWindowFlags_NavFlattened|ImGuiWindowFlags_AlwaysVerticalScrollbar);
+		auto w=ImGui::GetCurrentWindow();
+		auto& nav=*ImGui::GetCurrentContext();
+		const bool inList=nav.NavWindow==w && nav.NavId==w->GetID(topicName(index).c_str());
+		if(!seek && inList && nav.NavMoveSubmitted)
+		{
+			const int delta=nav.NavMoveDir==ImGuiDir_Down || nav.NavMoveDir==ImGuiDir_Right ? 1 :
+				nav.NavMoveDir==ImGuiDir_Up || nav.NavMoveDir==ImGuiDir_Left ? -1 : 0;
+			const bool vertical=nav.NavMoveDir==ImGuiDir_Up || nav.NavMoveDir==ImGuiDir_Down;
+			const float y=ImGui::GetScrollY(), start=index*pitch;
+			// A tall article must remain readable using only the D-pad.
+			const float end=w->ContentSize.y-(count-index-1)*pitch-room;
+			const bool stages=missions && missionId(index)==18;
+			if(vertical && ((delta>0 && y+2<end) || (delta<0 && y>start+2)))
+			{
+				ImGui::NavMoveRequestCancel();
+				ImGui::SetScrollY(delta>0 ? std::min(end,y+room*.76f) : std::max(start,y-room*.76f));
+			}
+			else if(delta && index+delta>=0 && index+delta<count && !(stages && vertical && delta>0))
+			{
+				ImGui::NavMoveRequestCancel();
+				requestedCard=index+delta;
+			}
+		}
+		for(int i=0;i<count;++i)
+		{
+			const auto item=topicName(i);
+			const auto name=item.c_str();
+			const bool active=index==i;
+			const auto p=ImGui::GetCursorScreenPos();
+			const float width=ImGui::GetContentRegionAvail().x-4;
+			ImGui::PushStyleVar(ImGuiStyleVar_Alpha,0.f);
+			const bool click=ImGui::Button(name,{width,height});
+			ImGui::PopStyleVar();
+			if(active && seek && !footer)
+			{
+				ImGui::SetFocusID(w->GetID(name),w);
+				nav.NavDisableHighlight=false;
+			}
+			if(!active && (click || (ImGui::IsItemFocused() && nav.NavJustMovedToId==w->GetID(name))))
+				requestedCard=i;
+			if(ImGui::IsItemVisible())
+			{
+				auto dl=ImGui::GetWindowDrawList();
+				const auto q=ImGui::GetItemRectMax();
+				const bool hot=ImGui::IsItemHovered();
+				dl->AddRectFilled(p,q,active ? IM_COL32(69,55,43,245) : hot ? IM_COL32(46,66,84,255) : IM_COL32(29,40,56,235),3);
+				if(active) dl->AddRectFilled(p,{p.x+3,q.y},cabinetMenuArt::amber);
+				char number[6]; SDL_snprintf(number,sizeof number,"%02d",i+1);
+				const float cy=p.y+height*.5f;
+				dl->AddText({p.x+10,cy-ImGui::GetFontSize()*.5f},active?cabinetMenuArt::amber:IM_COL32(145,162,183,255),number);
+				const float fs=std::min(ImGui::GetFontSize(),(width-54)/ImGui::GetFont()->CalcTextSizeA(1,FLT_MAX,0,name).x);
+				dl->AddText(ImGui::GetFont(),fs,{p.x+42,cy-fs*.5f},active?cabinetMenuArt::amber:IM_COL32(232,237,245,255),name);
+			}
+			if(active)
+			{
+				ImGui::Indent(10);
+				ImGui::PushTextWrapPos(ImGui::GetWindowContentRegionMax().x-9);
+				if(missions) missionManual(ft);
+				else tableManual(ft);
+				ImGui::PopTextWrapPos();
+				ImGui::Unindent(10);
+				ImGui::Spacing();
+			}
+		}
+		if(seek) ImGui::SetScrollY(index*pitch);
+		ImGui::EndChild();
+		const float width=(ImGui::GetContentRegionAvail().x-2*style.ItemSpacing.x)/3;
+		if(back) ImGui::SetKeyboardFocusHere();
+		ImGui::BeginDisabled(index==0);
+		if(button(cabinetLocale::label(Ui::Back),false,width)) requestedCard=index-1;
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		if(footer && !back) ImGui::SetKeyboardFocusHere();
+		ImGui::BeginDisabled(index+1==count);
+		if(button(cabinetLocale::label(Ui::GuideNext),false,width)) requestedCard=index+1;
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		if(button(cabinetLocale::label(Ui::GuideClose),false,width)) GameMenu::Help();
+	}
+
+	void helpSheet()
+	{
+		const Ui sections[]={Ui::Controls,Ui::GuideTab,Ui::FlightTab};
+		const float width=(ImGui::GetContentRegionAvail().x-2*ImGui::GetStyle().ItemSpacing.x)/3;
+		bool enter=focusNext;
+		focusNext=false;
+		for(int i=0;i<3;++i)
+		{
+			if(i) ImGui::SameLine();
+			if(button(cabinetLocale::label(sections[i]),helpTab==i,width))
+			{
+				helpTab=i;
+				resetScroll=enter=true;
+			}
+		}
+		if(!helpTab)
+		{
+			ImGui::BeginChild("##bindings",{0,-keyHeight()-ImGui::GetStyle().ItemSpacing.y},false,ImGuiWindowFlags_NavFlattened);
+			quickControls();
+			ImGui::EndChild();
+			if(enter) ImGui::SetKeyboardFocusHere();
+			if(button(cabinetLocale::label(Ui::GuideClose))) GameMenu::Help();
+			return;
+		}
+		// Changing a tab only changes the reference sheet. The manual
+		// variant is displayed here only when selected in settings.
+		const int tabs=pb::ManualRules?3:2;
+		const float tabWidth=(ImGui::GetContentRegionAvail().x-(tabs-1)*ImGui::GetStyle().ItemSpacing.x)/tabs;
+		for(int mode=0;mode<tabs;++mode)
+		{
+			if(mode) ImGui::SameLine();
+			if(button(rulesName(mode),readingRules==mode,tabWidth))
+			{
+				readingRules=mode;
+				enter=true;
+			}
+		}
+		if(helpTab==2)
+		{
+			const int target=pb::ManualRules ? (readingRules==0?0:1) : !pb::MaxisRules;
+			if(!pb::FullTiltMode && !high_score::pending() &&
+				button(cabinetLocale::rulesText(Ui::TryRules,target==1).c_str(),false,-1,Icon::Play))
+			{
+				trialRules=target;
+				if(pb::game_mode==GameModes::GameOver) startOtherRules();
+				else go(Page::TryRules);
+				return;
+			}
+			const int previous=rankFilter;
+			guidePicker("##rank",rankFilter,6,rankGroup);
+			if(rankFilter!=previous) { missionIndex=0; enter=true; }
+		}
+		reader(readingRules!=0,enter);
 	}
 	void record()
 	{
@@ -464,8 +934,9 @@ bool GameMenu::ViewingMeditativeScores() { return open && page==Page::Scores && 
 void GameMenu::SetTitleFont(ImFont* font) { titleFont=font; }
 void GameMenu::SetBodyFont(ImFont* font) { bodyFont=font; }
 void GameMenu::ReleaseArt() { cabinetMenuArt::release(); }
-void GameMenu::Help()
+void GameMenu::Help(int tab,int index,int stage)
 {
+	if (open && page==Page::TryRules) { go(Page::Help); return; }
 	if (open && page==Page::Help)
 	{
 		if (helpFromGame) resume(true);
@@ -474,15 +945,24 @@ void GameMenu::Help()
 	}
 	helpFromGame=!open;
 	if (!open) openHome();
+	helpTab=tab;
+	if(index>=0)
+	{
+		if(tab==1) guideIndex=Clamp(index,0,30);
+		if(tab==2) { rankFilter=0; missionIndex=Clamp(index,0,16); stormStep=Clamp(stage,0,7); }
+	}
+	readingRules=activeRules();
 	beforeHelp=page;
 	go(Page::Help);
 }
+int GameMenu::GuideTopic() { return helpTab==2 ? missionId(missionIndex) : guideIndex; }
 bool GameMenu::IsHelpOpen() { return open && page==Page::Help; }
 void GameMenu::ConfirmClearScores() { go(Page::ClearScores); }
 void GameMenu::QuitConfirmation() { if (!open) openHome(); go(Page::Quit); }
 void GameMenu::Toggle()
 {
 	if (!open) openHome();
+	else if (page==Page::TryRules) go(Page::Help);
 	else if (page==Page::Help) Help();
 	else if (page==Page::Record) endRecord(false);
 	else if (page==Page::ClearScores) go(Page::Scores);
@@ -495,6 +975,7 @@ bool GameMenu::IsOpen() { return open; }
 
 void GameMenu::Draw()
 {
+	render::GuideRect={};
 	if (!open && SDL_GetTicks64()<paintNoticeUntil) {
 		const char* text=paintName(2-options::Options.CabinetPaint.V);
 		const auto size=ImGui::CalcTextSize(text);
@@ -522,10 +1003,22 @@ void GameMenu::Draw()
 	const ImVec2 size=ImGui::GetIO().DisplaySize;
 	if (size.x<=0 || size.y<=0) return;
 	const bool controls=page==Page::Controls, help=page==Page::Help;
-	const float minWidth=controls ? 580.f : help ? 446.f : 330.f;
-	const float panelWidth=std::min(size.x,Clamp(size.x*(controls?.64f:help?.50f:.405f),
+	const float minWidth=controls ? 580.f : help ? (helpTab?340.f:446.f) : 330.f;
+	const float panelWidth=std::min(size.x,Clamp(size.x*(controls?.64f:help?(helpTab?.39f:.50f):.405f),
 		minWidth,controls?830.f:help?650.f:565.f));
 	float edge=size.x-panelWidth;
+	if(page==Page::Home || (help && helpTab))
+	{
+		// Freeze nudges and keep the whole board beside the open reference panel.
+		auto& r=render::GuideRect=render::DestinationRect;
+		const int edgePx=int(edge*ImGui::GetIO().DisplayFramebufferScale.x);
+		if(r.x+r.w*1095.f/1800.f>edgePx)
+		{
+			const int width=std::min(r.w,edgePx*1800/1095);
+			const int height=width*r.h/std::max(r.w,1);
+			r={std::max(0,edgePx-width*1095/1800),r.y+(r.h-height)/2,width,height};
+		}
+	}
 	cabinetMenuArt::bezel(edge,panelWidth,size.y);
 	ImGui::SetNextWindowBgAlpha(0.f);
 	ImGui::SetNextWindowPos(ImVec2(edge,0)); ImGui::SetNextWindowSize(ImVec2(panelWidth,size.y));
@@ -539,9 +1032,11 @@ void GameMenu::Draw()
 	ImGui::SetWindowFontScale(Clamp(size.y/640.f,.90f,1.20f));
 	if (page==Page::Home)
 	{
+		const bool compact=size.y<490.f;
+		if(compact) ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,ImVec2(8,3));
 		cabinetMenuArt::masthead("SPACE CADET",titleFont,true);
-		const bool change=pb::FairMode!=options::Options.FairRules.V;
-		ImGui::Dummy(ImVec2(0,Clamp(size.y*.015f,4.f,18.f)));
+		const bool change=pb::RulesChanged();
+		if(!compact) ImGui::Dummy(ImVec2(0,Clamp(size.y*.015f,4.f,18.f)));
 		primaryFocus();
 		const char* mode=cabinetLocale::label(Ui::Meditative);
 		float modeWidth=ImGui::CalcTextSize(mode).x+ImGui::GetFrameHeight()+ImGui::GetStyle().ItemInnerSpacing.x;
@@ -557,27 +1052,43 @@ void GameMenu::Draw()
 		}
 		if (ImGui::IsItemHovered())
 			cabinetLocale::tooltip(Ui::FairHelp);
+		if (!pb::FullTiltMode) ruleSelector();
 		if (button(cabinetLocale::label(Ui::Settings),false,-1,Icon::Settings)) Settings();
 		if (button(cabinetLocale::label(Ui::Controls),false,-1,Icon::Controls)) go(Page::Controls);
 		if (button(cabinetLocale::label(Ui::Scores),false,-1,Icon::Scores)) Scores();
-		if (button(cabinetLocale::label(Ui::Help),false,-1,Icon::Help)) Help();
+		if (button(cabinetLocale::label(Ui::GuideTab),false,-1,Icon::Help)) Help(1);
+		if (button(cabinetLocale::label(Ui::FlightTab),false,-1,Icon::Missions)) Help(2);
 		ImGui::Spacing();
 		if (button(cabinetLocale::label(Ui::QuitGame),false,-1,Icon::Power)) go(Page::Quit);
 		if (change) hint(cabinetLocale::label(Ui::ModeChange));
-		else if (pb::game_mode==GameModes::GameOver) hint(options::NewGamePrompt(cabinetLocale::label(Ui::NewGame)).c_str());
+		if (pb::game_mode!=GameModes::GameOver)
+			ImGui::TextColored(gold,"%s",rulesName(activeRules()));
+		currentMission();
+		if (!change && pb::game_mode==GameModes::GameOver) hint(options::NewGamePrompt(cabinetLocale::label(Ui::NewGame)).c_str());
 		cabinetMenuArt::starChart();
+		if(compact) ImGui::PopStyleVar();
 	}
 	else
 	{
 		const char* header = page==Page::Settings ? cabinetLocale::label(Ui::Settings) : page==Page::Controls ? cabinetLocale::label(Ui::Controls) :
 			page==Page::Scores ? cabinetLocale::label(Ui::Scores) : page==Page::Record ? cabinetLocale::label(Ui::NewScore) :
 			page==Page::ClearScores ? cabinetLocale::label(Ui::ClearQuestion) :
+			page==Page::TryRules ? cabinetLocale::label(Ui::TableRules) :
 			page==Page::Help ? cabinetLocale::label(Ui::HowToPlay) : cabinetLocale::label(Ui::Quit);
 		cabinetMenuArt::masthead(header,titleFont,false);
+		const bool tryRules=page==Page::TryRules;
 		if (page!=Page::Record && page!=Page::Scores && page!=Page::Help) primaryFocus();
 		if (page==Page::Settings) displayAndSound();
 		else if (page==Page::Controls) options::DrawControlBindings();
 		else if (page==Page::Help) helpSheet();
+		else if (page==Page::TryRules)
+		{
+			subhead(cabinetLocale::rulesText(Ui::RulesLabel,trialRules==1).c_str());
+			ImGui::TextWrapped("%s",cabinetLocale::label(Ui::ModeChange));
+			ImGui::Spacing();
+			if(button(cabinetLocale::label(Ui::Back))) go(Page::Help);
+			if(button(cabinetLocale::label(Ui::Play),true,-1,Icon::Play)) startOtherRules();
+		}
 		else if (page==Page::Scores) scores();
 		else if (page==Page::Record) record();
 		else if (page==Page::ClearScores)
@@ -596,10 +1107,11 @@ void GameMenu::Draw()
 			hint(cabinetLocale::label(Ui::QuitQuestion));
 			if (button(cabinetLocale::label(Ui::ConfirmQuit))) { SDL_Event quit{SDL_QUIT}; SDL_PushEvent(&quit); }
 		}
-		ImGui::Spacing();
-		if (help) ImGui::PushItemFlag(ImGuiItemFlags_NoNavDefaultFocus,true);
-		if (page!=Page::Record && button(cabinetLocale::label(Ui::Back),false,-1,Icon::Back)) Toggle();
-		if (help) ImGui::PopItemFlag();
+		if (!help && page!=Page::Record && !tryRules)
+		{
+			ImGui::Spacing();
+			if(button(cabinetLocale::label(Ui::Back),false,-1,Icon::Back)) Toggle();
+		}
 	}
 	if(bodyFont) ImGui::PopFont();
 	ImGui::End();

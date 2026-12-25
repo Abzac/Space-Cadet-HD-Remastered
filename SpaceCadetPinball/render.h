@@ -25,7 +25,7 @@ struct render_sprite
 {
 	TFlagSpinner* Spinner{};
 	TPlunger* HdPlunger{};
-	int HdMountX{};
+	int HdMountX{}, HdMountY{};
 	int PlungerPhase{-1};
 	rectangle_type BmpRect{};
 	gdrv_bitmap8* Bmp;
@@ -43,6 +43,15 @@ struct render_sprite
 	bool Emissive{};
 	bool HdBallVisible{};
 
+	bool HasHdMount() const { return HdMountX || HdMountY; }
+	rectangle_type HdRect() const
+	{
+		auto r = BmpRect;
+		r.XPosition += HdMountX;
+		r.YPosition += HdMountY;
+		return r;
+	}
+
 	render_sprite(VisualTypes visualType, gdrv_bitmap8* bmp, zmap_header_type* zMap,
 	              int xPosition, int yPosition, rectangle_type* boundingRect);
 	~render_sprite();
@@ -57,7 +66,7 @@ public:
 	static gdrv_bitmap8 *vscreen, *background_bitmap;
 	static zmap_header_type* background_zmap;
 	static int zmap_offsetX, zmap_offsetY;
-	static SDL_Rect DestinationRect;
+	static SDL_Rect DestinationRect, GuideRect;
 	static bool EnhancedGraphics;
 	static int HdAssetCount;
 	static std::vector<EmissiveRegion> EmissiveRegions;
@@ -65,7 +74,8 @@ public:
 	static void init(gdrv_bitmap8* bmp, int width, int height);
 	static void uninit();
 	static void recreate_screen_texture();
-	static void update();
+	static void update(bool presentationOnly = false);
+	static void Interpolate(float alpha);
 	static void AddSprite(render_sprite& sprite);
 	static void RemoveSprite(render_sprite& sprite);
 	static void set_background_zmap(zmap_header_type* zMap, int offsetX, int offsetY);

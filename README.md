@@ -4,12 +4,14 @@
 
 ![The Space Cadet table during play, with the original backglass layout and live mission display](docs/screenshots/table.webp)
 
+[What’s new in 7.6 — Christmas Update](docs/releases/7.6.md)
+
 ## At a glance
 
 - **4× upscaled artwork** with HDR and SDR support and three playfield saturation settings.
 - **Dynamic lighting** with lamp reflections on the steel ball.
-- **Original scoring, missions and table geometry** in Classic mode.
-- **Refined physics** with more precise rebounds, flipper sweeps and ball spin.
+- **Three rule sets** on the familiar table. Windows XP is the default. Choose Maxis Full Tilt! or Maxis (manual) for multiball.
+- **120 Hz physics** with interpolated ball and flipper motion. Auto follows your display up to 240 FPS.
 - **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
 - **4× as many sound-effect channels** (8 → 32), with all 60 original effects.
 - **[Five music options](#one-theme-five-versions)** — Original MIDI and four selectable SoundFont recordings.
@@ -29,8 +31,8 @@ https://github.com/user-attachments/assets/eb8e63a9-61d9-4f9d-af39-a0f3922615e8
 
 [gameplay]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4
 
-- **Original rules and scoring.** The Windows table data drives the layout, collision geometry, switches and mechanisms. Complete missions, advance through the ranks, light the return lanes and shoot the wormholes. Classic and Meditative each keep their own top five.
-- **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork. The artwork and its masks follow the original mechanisms as they move. Spinner blades rotate about their axles, the plunger spring compresses between its original poses, and raised rails pass in front of the lamps below. HD graphics and subtle edge smoothing each have a switch in Settings.
+- **Rules and scoring.** Press **Esc** and choose **Table rules** to set the rules for the next game. Each rule set has separate Classic and Meditative high scores. Your previous scores stay with Windows XP.
+- **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork. The artwork and its masks follow the original mechanisms as they move. Spinner blades rotate about their axles, the plunger spring compresses between its original poses, and raised rails pass in front of the lamps below. HD graphics and lighting stay on. You can toggle edge smoothing in Settings.
 - **Light with a source.** On compatible Windows displays, Direct3D 11 outputs linear scRGB HDR. Lit inserts, the dot-matrix displays and electrical flashes can rise above the brightness of the printed playfield. The steel ball traces reflection rays against relief reconstructed from the original depth data. Nearby lights and metal guides contribute to what you see as it rolls. The game also runs in SDR.
 - **More precise rebounds.** The solver locates the first contact in each step and uses the outgoing speed for the remaining time. A second contact can happen in the same step. Left and right flipper strokes receive the same angular precision. Friction at the table, rails and flippers gives the ball its own angular velocity. Side spin can change the direction of a glancing rebound, and the polish turns with the ball.
 
@@ -43,6 +45,12 @@ The plunger can be drawn before the ball arrives. Release it with the ball seate
 The galaxies turn independently, carrying their red star belts. The green planet turns slowly on the backglass. Current travels down the blue veins in the playfield and through the softly breathing central disc. The two stars behind the flippers light in turn while you wait to launch. Hit a slingshot to see its faint electrical pattern break into a flash. On the backglass, look for a glint crossing the title or a brief flare from the rocket exhaust. The cabinet wear setting adjusts occasional loose-contact flickers in lit inserts and individual display dots. Set it to zero for a steady cabinet.
 
 ![The ball among the upper bumpers, rails and mission lanes](docs/screenshots/upper-playfield.webp)
+
+### Playing with Maxis rules
+
+Choose **Maxis Full Tilt!** and start a new game. Match the wormhole colour three times to start Meteor Storm with three balls. Complete Maelstrom with one ball in play to release three more. A mission pays 100,000 points on acceptance. Finishing a mission other than Time Warp awards a Replay and the jackpot.
+
+Choose **Maxis (manual)** to try the printed rules where they differ from the original Full Tilt! game. For example, the manual asks for 12 hits in Alien Menace and 5 in Satellite Retrieval. The game uses 8 and 3.
 
 ### Meditative mode
 
@@ -74,11 +82,15 @@ When music is enabled, the opening light show plays to the sounds of the table. 
 
 ## At the cabinet
 
-Open the in-game menu with **Esc**. **F1** brings up a short guide at the table. Choose a proportional window size, cycle the presets or fill the display. Maximizing the window enters fullscreen. Switching away pauses the game. When a ball is in play, an optional countdown and a brief cue around the ball help you find it again.
+Open the in-game menu with **Esc**. **F1** opens the controls. **Guide** has 31 topics, and **Missions** covers all 17 missions. The playfield highlights the relevant targets as you browse. During a mission, the pause menu shows the current objective. Choose a proportional window size, cycle the presets or fill the display. Maximizing the window enters fullscreen. Switching away pauses the game. When a ball is in play, an optional countdown and a brief cue around the ball help you find it again.
 
 | In-game menu | High scores |
 | --- | --- |
 | ![The English cabinet menu with Resume and the Meditative option](docs/screenshots/cabinet-menu.webp) | ![The high-score panel with Classic and Meditative tabs](docs/screenshots/high-scores.webp) |
+
+### Frame rate
+
+Open **Esc → Settings → Frame rate**. Auto follows the current display up to 240 FPS and uses 60 FPS if the refresh rate is unavailable. You can also select 30, 60, 75, 90, 120, 144 or 240 FPS. The simulation always runs at 120 Hz.
 
 ### Default controls
 
@@ -88,7 +100,7 @@ Open the in-game menu with **Esc**. **F1** brings up a short guide at the table.
 | Launch the ball | Hold **Space** or the **Down Arrow (↓)** to pull back the plunger, then release the key to launch. The middle mouse button works the same way. | Hold and release **A / Cross**, or pull the **right stick** down and let it return |
 | Nudge left / right / up | **X / → / ↑**, or the side mouse buttons for left and right | **D-pad** or **left stick** in that direction |
 | Open the menu or go back | **Esc** | **Menu / Options** |
-| Open in-game help | **F1** | Choose **Help** in the menu |
+| Open in-game help | **F1** | Choose **Guide** or **Missions** in the menu |
 | Start a new game | **F2**, or **Space** after game over | **Cross** (PlayStation) or **A** (Xbox) after game over |
 | Pause or resume | **F3**, or **Space** to resume a manual pause with the menu closed | Can be bound in Controls |
 | Toggle fullscreen / cycle window sizes | **F4 / F7**. Double-clicking the backglass also toggles fullscreen. | Can be bound in Controls |
@@ -109,11 +121,11 @@ The game starts in English on a fresh profile. Select a language by its native n
 
 All 22 languages have dot-matrix status and mission text, including accented letters, kana, kanji, hangul and Chinese characters. Long messages wrap and can span several display pages. The original bitmap font in the upstream engine covered ASCII. This version supplies fixed dot patterns for the other scripts.
 
-Each language has a UTF-8 XML catalog in `SpaceCadetPinball/Locales` (the `Locales` folder next to the executable in a distribution). To edit wording, preserve the entry IDs and format placeholders and restart the game. If a translation needs new characters, regenerate the font subsets with `tools/build_cabinet_bitmap.py`. Arabic and Hebrew are outside the current language set.
+Each language has a UTF-8 XML catalog in `SpaceCadetPinball/Locales` (the `Locales` folder next to the executable in a distribution). To edit wording, preserve the entry IDs and format placeholders and restart the game. If a translation needs new characters, regenerate the font subsets with `tools/build_cabinet_bitmap.py`. The guide text is compiled from `SpaceCadetPinball/FlightGuideText.inc`. Arabic and Hebrew are outside the current language set.
 
 ## Run or build on Windows x64
 
-Windows x64 is the verified platform for 7.3. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
+Windows x64 is the verified platform for 7.6. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
 
 The repository contains the engine, remastered artwork masters and build recipes. Supply the original Windows game data from your own installation. The original executable, WAV effects, MIDI score and game DAT are distributed separately from this source tree.
 
@@ -128,7 +140,7 @@ $data = New-Item -ItemType Directory -Force .\bin\Release\Data
 Get-ChildItem -LiteralPath $original -File | Where-Object Extension -In '.DAT','.MID','.WAV' | Copy-Item -Destination $data.FullName
 ```
 
-**HD artwork.** If you have a packaged build, copy its `HD` folder beside the executable. To generate it yourself, follow the Python setup and weights download in [the artwork build notes](BUILD-HD.md), then run the command below in that Python environment. It builds the texture set from the original Windows DAT, the included art masters and the Real-ESRGAN weights.
+**HD artwork.** For the complete 7.6 artwork, copy the `HD` folder from the 7.6 distribution beside the executable. It includes eight additional artwork files. To generate the base texture set, follow the Python setup and weights download in [the artwork build notes](BUILD-HD.md), then run the command below in that Python environment. It builds the texture set from the original Windows DAT, the included art masters and the Real-ESRGAN weights.
 
 ```powershell
 python tools/art-v2/bake.py bin/Release/Data/PINBALL.DAT bin/Release/HD --weights realesr-general-x4v3.pth

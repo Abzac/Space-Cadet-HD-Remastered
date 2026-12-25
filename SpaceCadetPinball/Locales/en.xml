@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="en">
+  <ui id="ManualRules">Maxis (manual)</ui>
+  <ui id="AllMissions">All missions</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Finish</ui>
+  <ui id="ProgressLights">Progress lights</ui>
+  <ui id="PadTop">Top</ui>
+  <ui id="PadMiddle">Middle</ui>
+  <ui id="PadBottom">Bottom</ui>
+  <ui id="PadAll">All three</ui>
+  <ui id="CurrentMission">Current mission</ui>
+  <ui id="GuideNext">Next</ui>
+  <ui id="GuideClose">Close</ui>
+  <ui id="RulesLabel">{game} rules</ui>
+  <ui id="TryRules">Try {game} rules</ui>
   <ui id="EventVibration">Space effect vibration</ui>
   <ui id="RumbleStrength">Controller vibration</ui>
   <ui id="Listen">Listen</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Settings</ui>
   <ui id="SmoothEdges">Smooth object edges</ui>
   <ui id="BallSize">Ball size</ui>
+  <ui id="TableRules">Table rules</ui>
+  <ui id="GuideTab">Guide</ui>
+  <ui id="FlightTab">Missions</ui>
   <ui id="SoundBank">Instrument bank</ui>
   <ui id="Space">Space</ui>
   <ui id="Square">Square</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triangle</ui>
   <ui id="Up">Up</ui>
   <ui id="WindowHelp"> window size</ui>
+  <ui id="FrameRate">Frame rate</ui>
+  <ui id="AutoFrameRate">Auto</ui>
   <ui id="WindowSize">Window size</ui>
   <message id="STRING101">Replay Awarded</message>
   <message id="STRING102">Ball Locked</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot Awarded
 %ld</message>
   <message id="STRING116">Jackpot Activated</message>
-  <message id="STRING117">Multiball</message>
+  <message id="STRING117">Meteor Storm</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Ramp Bonus Awarded</message>
   <message id="STRING119">Light Added</message>
   <message id="STRING120">Ramp Bonus On</message>
@@ -284,15 +305,15 @@ Left: %d</message>
   <message id="STRING248">Hit Hyperspace Chute or Launch Ramp</message>
   <message id="STRING249">Drop Target Hits
 Left: %d</message>
-  <message id="STRING250">Spot Target Hits
+  <message id="STRING250">Fixed Target Hits
 Left: %d</message>
-  <message id="STRING251">Lanes Passes
+  <message id="STRING251">Lane Passes
 Left: %d</message>
-  <message id="STRING252">Shoot Ball Up Fuel Chute</message>
+  <message id="STRING252">Reach Fuel Sensor 6</message>
   <message id="STRING253">Hit Launch Ramp</message>
-  <message id="STRING254">Hit Flags</message>
-  <message id="STRING255">Hit Worm Hole</message>
-  <message id="STRING256">Hyperspace Chute to end Maelstrom</message>
+  <message id="STRING254">Spin Either Flag</message>
+  <message id="STRING255">Enter Any Wormhole</message>
+  <message id="STRING256">Hyperspace to end Maelstrom</message>
   <message id="TextBoxUseBitmapFont">1 UseBitmapFont</message>
   <message id="STRING270">Error:</message>
   <message id="STRING271">Unable to find other tables.</message>

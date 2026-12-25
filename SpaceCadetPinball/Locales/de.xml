@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="de">
+  <ui id="ManualRules">Maxis (Handbuch)</ui>
+  <ui id="AllMissions">Alle Missionen</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Belohnung</ui>
+  <ui id="ProgressLights">Fortschrittslichter</ui>
+  <ui id="PadTop">Oben</ui>
+  <ui id="PadMiddle">Mitte</ui>
+  <ui id="PadBottom">Unten</ui>
+  <ui id="PadAll">Alle drei</ui>
+  <ui id="CurrentMission">Aktuelle Mission</ui>
+  <ui id="GuideNext">Weiter</ui>
+  <ui id="GuideClose">Schließen</ui>
+  <ui id="RulesLabel">Regeln von {game}</ui>
+  <ui id="TryRules">Regeln von {game} ausprobieren</ui>
   <ui id="EventVibration">Vibration bei Weltraumeffekten</ui>
   <ui id="RumbleStrength">Controller-Vibration</ui>
   <ui id="Listen">Anhören</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Einstellungen</ui>
   <ui id="SmoothEdges">Objektkanten glätten</ui>
   <ui id="BallSize">Kugelgröße</ui>
+  <ui id="TableRules">Tischregeln</ui>
+  <ui id="GuideTab">Anleitung</ui>
+  <ui id="FlightTab">Missionen</ui>
   <ui id="SoundBank">Soundbank</ui>
   <ui id="Space">Leertaste</ui>
   <ui id="Square">Quadrat</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Dreieck</ui>
   <ui id="Up">Hoch</ui>
   <ui id="WindowHelp"> · Fenstergröße</ui>
+  <ui id="FrameRate">Bildrate</ui>
+  <ui id="AutoFrameRate">Automatisch</ui>
   <ui id="WindowSize">Fenstergröße</ui>
   <message id="STRING101">Wiederholung gewonnen</message>
   <message id="STRING102">Kugel gesperrt</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot gewonnen
 %ld</message>
   <message id="STRING116">Jackpot aktivierts</message>
-  <message id="STRING117">Multiball</message>
+  <message id="STRING117">Meteorsturm</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Rampenbonus gewonnen</message>
   <message id="STRING119">Licht ein</message>
   <message id="STRING120">Rampenbonus ein</message>
@@ -283,17 +304,17 @@ Soll: %d</message>
   <message id="STRING247">Abpralltreffer
 Soll: %d</message>
   <message id="STRING248">Hyperspace- oder Startrampe treffen</message>
-  <message id="STRING249">Treffer Zielkategorie 1
-Soll: %d</message>
-  <message id="STRING250">Treffer Zielkategorie 2
-Soll: %d</message>
-  <message id="STRING251">Bahndurchläufe
-Soll: %d</message>
-  <message id="STRING252">Kugel die Treibstofframpe hinaufschießen</message>
+  <message id="STRING249">Gelbe Ziele senken
+Noch %d</message>
+  <message id="STRING250">Feste Ziele treffen
+Noch %d</message>
+  <message id="STRING251">Bahnen durchlaufen
+Noch %d</message>
+  <message id="STRING252">Treibstoffsensor 6</message>
   <message id="STRING253">Startrampe treffen</message>
-  <message id="STRING254">Fahnen treffen</message>
+  <message id="STRING254">Eine Fahne drehen</message>
   <message id="STRING255">Wurmloch treffen</message>
-  <message id="STRING256">Maelstrom beenden mit Hyperspace-Rampe</message>
+  <message id="STRING256">Zum Abschluss in den Hyperspace</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Fehler:</message>
   <message id="STRING271">Es wurde kein anderer Tisch gefunden.</message>

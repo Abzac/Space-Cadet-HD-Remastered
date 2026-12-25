@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="es">
+  <ui id="ManualRules">Maxis (manual)</ui>
+  <ui id="AllMissions">Todas las misiones</ui>
+  <ui id="StartAward">Inicio</ui>
+  <ui id="EndAward">Premio</ui>
+  <ui id="ProgressLights">Luces de progreso</ui>
+  <ui id="PadTop">Superior</ui>
+  <ui id="PadMiddle">Central</ui>
+  <ui id="PadBottom">Inferior</ui>
+  <ui id="PadAll">Las tres</ui>
+  <ui id="CurrentMission">Misión actual</ui>
+  <ui id="GuideNext">Siguiente</ui>
+  <ui id="GuideClose">Cerrar</ui>
+  <ui id="RulesLabel">Reglas de {game}</ui>
+  <ui id="TryRules">Probar las reglas de {game}</ui>
   <ui id="EventVibration">Vibración de efectos espaciales</ui>
   <ui id="RumbleStrength">Vibración del mando</ui>
   <ui id="Listen">Escuchar</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Ajustes</ui>
   <ui id="SmoothEdges">Suavizar contornos</ui>
   <ui id="BallSize">Tamaño de la bola</ui>
+  <ui id="TableRules">Reglas de la mesa</ui>
+  <ui id="GuideTab">Guía</ui>
+  <ui id="FlightTab">Misiones</ui>
   <ui id="SoundBank">Banco de sonidos</ui>
   <ui id="Space">Espacio</ui>
   <ui id="Square">Cuadrado</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triángulo</ui>
   <ui id="Up">Arriba</ui>
   <ui id="WindowHelp"> · Tamaño de ventana</ui>
+  <ui id="FrameRate">Fotogramas por segundo</ui>
+  <ui id="AutoFrameRate">Automático</ui>
   <ui id="WindowSize">Tamaño de ventana</ui>
   <message id="STRING101">Premiado con otra partida</message>
   <message id="STRING102">Bola bloqueada</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Premiado con Jackpot
 %ld</message>
   <message id="STRING116">Jackpot activado</message>
-  <message id="STRING117">Multibola</message>
+  <message id="STRING117">Tormenta de meteoros</message>
+  <message id="MaxisJackpot">¡Bote!
+%ld</message>
   <message id="STRING118">Bonificación de rampa concedida</message>
   <message id="STRING119">Luz agregada</message>
   <message id="STRING120">Bonificación de rampa activada</message>
@@ -282,17 +303,17 @@ Restantes: %d</message>
   <message id="STRING247">Golpes a las bandas de rebote
 Restantes: %d</message>
   <message id="STRING248">Golpear el canal hiperespacial o la rampa de lanzamiento</message>
-  <message id="STRING249">Golpes a las dianas abatibles
+  <message id="STRING249">Dianas abatibles
 Restantes: %d</message>
-  <message id="STRING250">Golpes a las dianas puntuales
+  <message id="STRING250">Dianas fijas
 Restantes: %d</message>
-  <message id="STRING251">Pasajes
+  <message id="STRING251">Pasos por pasillos
 Restantes: %d</message>
-  <message id="STRING252">Disparar la bola por el canal de combustible</message>
-  <message id="STRING253">Golpear la rampa de lanzamiento</message>
-  <message id="STRING254">Golpear las trampillas</message>
-  <message id="STRING255">Golpear el túnel espacial</message>
-  <message id="STRING256">Canal hiperespacial para terminar vorágine</message>
+  <message id="STRING252">Llega al sensor 6 de combustible</message>
+  <message id="STRING253">Sube por la rampa</message>
+  <message id="STRING254">Gira una trampilla</message>
+  <message id="STRING255">Entra en un túnel espacial</message>
+  <message id="STRING256">Termina Vorágine en el hiperespacio</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Error:</message>
   <message id="STRING271">No se pueden encontrar otras mesas.</message>

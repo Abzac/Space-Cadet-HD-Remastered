@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="pt_BR">
+  <ui id="ManualRules">Maxis (manual)</ui>
+  <ui id="AllMissions">Todas as missões</ui>
+  <ui id="StartAward">Início</ui>
+  <ui id="EndAward">Prêmio</ui>
+  <ui id="ProgressLights">Luzes de progresso</ui>
+  <ui id="PadTop">Superior</ui>
+  <ui id="PadMiddle">Central</ui>
+  <ui id="PadBottom">Inferior</ui>
+  <ui id="PadAll">Todos os três</ui>
+  <ui id="CurrentMission">Missão atual</ui>
+  <ui id="GuideNext">Avançar</ui>
+  <ui id="GuideClose">Fechar</ui>
+  <ui id="RulesLabel">Regras de {game}</ui>
+  <ui id="TryRules">Testar as regras de {game}</ui>
   <ui id="EventVibration">Vibração dos efeitos espaciais</ui>
   <ui id="RumbleStrength">Vibração do controle</ui>
   <ui id="Listen">Ouvir</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Configurações</ui>
   <ui id="SmoothEdges">Suavizar contornos</ui>
   <ui id="BallSize">Tamanho da bola</ui>
+  <ui id="TableRules">Regras da mesa</ui>
+  <ui id="GuideTab">Guia</ui>
+  <ui id="FlightTab">Missões</ui>
   <ui id="SoundBank">Banco de timbres</ui>
   <ui id="Space">Espaço</ui>
   <ui id="Square">Quadrado</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triângulo</ui>
   <ui id="Up">Cima</ui>
   <ui id="WindowHelp"> · Tamanho da janela</ui>
+  <ui id="FrameRate">Taxa de quadros</ui>
+  <ui id="AutoFrameRate">Automática</ui>
   <ui id="WindowSize">Tamanho da janela</ui>
   <message id="STRING101">Ganhou repetição!</message>
   <message id="STRING102">Bola presa</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Ganhou superprêmio!!
 %ld</message>
   <message id="STRING116">Superprêmio ativado</message>
-  <message id="STRING117">Multibola</message>
+  <message id="STRING117">Chuva de meteoros</message>
+  <message id="MaxisJackpot">Prêmio!
+%ld</message>
   <message id="STRING118">Ganhou bônus da rampa</message>
   <message id="STRING119">Luz adicionada</message>
   <message id="STRING120">Bônus da rampa ativado</message>
@@ -282,17 +303,17 @@ restantes: %d</message>
   <message id="STRING247">Batidas de ricochete
 restantes: %d</message>
   <message id="STRING248">Acerte a rampa de hiperespaço ou de lançamento</message>
-  <message id="STRING249">Batidas nos alvos tipo Drop
-restantes: %d</message>
-  <message id="STRING250">Batidas nos alvos tipo Spot
-restantes: %d</message>
-  <message id="STRING251">Passagens de pistas
-restantes: %d</message>
-  <message id="STRING252">Lançar a bola pela rampa de combustível</message>
-  <message id="STRING253">Acerte na rampa de lançamento</message>
-  <message id="STRING254">Acerte nas bandeiras</message>
-  <message id="STRING255">Acerte na fenda espacial</message>
-  <message id="STRING256">Rampa do hiperespaço para acabar com o redemoinho</message>
+  <message id="STRING249">Derrube alvos amarelos
+Restantes: %d</message>
+  <message id="STRING250">Acerte alvos fixos
+Restantes: %d</message>
+  <message id="STRING251">Passe pelas pistas
+Restantes: %d</message>
+  <message id="STRING252">Chegue ao sexto sensor de combustível</message>
+  <message id="STRING253">Suba a rampa</message>
+  <message id="STRING254">Gire uma bandeira</message>
+  <message id="STRING255">Entre em uma fenda espacial</message>
+  <message id="STRING256">Termine no hiperespaço</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Erro:</message>
   <message id="STRING271">Não é possível localizar outras máquinas.</message>

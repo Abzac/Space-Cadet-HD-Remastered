@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ru">
+  <ui id="ManualRules">Maxis (по справке)</ui>
+  <ui id="AllMissions">Все миссии</ui>
+  <ui id="StartAward">Старт</ui>
+  <ui id="EndAward">Награда</ui>
+  <ui id="ProgressLights">Огни прогресса</ui>
+  <ui id="PadTop">Верхняя</ui>
+  <ui id="PadMiddle">Средняя</ui>
+  <ui id="PadBottom">Нижняя</ui>
+  <ui id="PadAll">Все три</ui>
+  <ui id="CurrentMission">Текущая миссия</ui>
+  <ui id="GuideNext">Вперёд</ui>
+  <ui id="GuideClose">Закрыть</ui>
+  <ui id="RulesLabel">Правила {game}</ui>
+  <ui id="TryRules">Попробовать правила {game}</ui>
   <ui id="EventVibration">Вибрация космических эффектов</ui>
   <ui id="RumbleStrength">Вибрация геймпада</ui>
   <ui id="Listen">Послушать</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Настройки</ui>
   <ui id="SmoothEdges">Сглаживание контуров</ui>
   <ui id="BallSize">Размер шарика</ui>
+  <ui id="TableRules">Правила стола</ui>
+  <ui id="GuideTab">Справка</ui>
+  <ui id="FlightTab">Миссии</ui>
   <ui id="SoundBank">Банк инструментов</ui>
   <ui id="Space">Пробел</ui>
   <ui id="Square">Квадрат</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Треугольник</ui>
   <ui id="Up">вверх</ui>
   <ui id="WindowHelp"> размер окна</ui>
+  <ui id="FrameRate">Частота кадров</ui>
+  <ui id="AutoFrameRate">Авто</ui>
   <ui id="WindowSize">Размер окна</ui>
   <message id="STRING101">Шар можно переиграть</message>
   <message id="STRING102">Шар захвачен</message>
@@ -141,7 +160,9 @@
   <message id="STRING115">Джекпот!
 %ld</message>
   <message id="STRING116">Джекпот активен</message>
-  <message id="STRING117">Мультишар</message>
+  <message id="STRING117">Метеорный шторм</message>
+  <message id="MaxisJackpot">Джекпот!
+%ld</message>
   <message id="STRING118">Бонус за рампу!</message>
   <message id="STRING119">Зажжена лампа</message>
   <message id="STRING120">Бонус рампы активен</message>
@@ -311,17 +332,14 @@
 Осталось ударов: %d</message>
   <message id="STRING248">Цель: гипертуннель
 или пусковая рампа</message>
-  <message id="STRING249">Сбейте мишени
-Осталось ударов: %d</message>
-  <message id="STRING250">Бейте по неподвижным
-мишеням
-Осталось ударов: %d</message>
-  <message id="STRING251">Дорожки стола
-Проходов до цели: %d</message>
-  <message id="STRING252">Пошлите шар вверх
-по топливному жёлобу</message>
-  <message id="STRING253">Пройдите
-по пусковой рампе</message>
+  <message id="STRING249">Сбейте жёлтые мишени
+Осталось: %d</message>
+  <message id="STRING250">Попадите по неподвижным мишеням
+Осталось: %d</message>
+  <message id="STRING251">Пройдите дорожки
+Осталось: %d</message>
+  <message id="STRING252">Шестой датчик топлива</message>
+  <message id="STRING253">Пройдите сиреневую рампу</message>
   <message id="STRING254">Раскрутите флажок</message>
   <message id="STRING255">Войдите в червоточину</message>
   <message id="STRING256">Финал «Водоворота»

@@ -99,6 +99,9 @@ public:
 	static void ToggleCabinetMenu();
 	static bool CabinetMenuOpen();
 	static void UpdateFrameRate();
+	static void SetDisplayRate(int hz);
+	static int DisplayFps, TargetFps;
+	static constexpr int TargetUps = 120;
 	static void HandleGameBinding(GameBindings binding, bool shortcut);
 private:
 	static void FinishPause();
@@ -112,8 +115,7 @@ private:
 	static bool ShowImGuiDemo;
 	static bool ShowSpriteViewer;
 	static bool ShowExitPopup;
-	static double UpdateToFrameRatio;
-	static DurationMs TargetFrameTime;
+	static const DurationMs TargetFrameTime;
 	static struct optionsStruct& Options;
 	static DurationMs SpinThreshold;
 	static WelfordState SleepState;

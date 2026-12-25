@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="it">
+  <ui id="ManualRules">Maxis (manuale)</ui>
+  <ui id="AllMissions">Tutte le missioni</ui>
+  <ui id="StartAward">Inizio</ui>
+  <ui id="EndAward">Premio</ui>
+  <ui id="ProgressLights">Luci di avanzamento</ui>
+  <ui id="PadTop">Alto</ui>
+  <ui id="PadMiddle">Centro</ui>
+  <ui id="PadBottom">Basso</ui>
+  <ui id="PadAll">Tutti e tre</ui>
+  <ui id="CurrentMission">Missione in corso</ui>
+  <ui id="GuideNext">Avanti</ui>
+  <ui id="GuideClose">Chiudi</ui>
+  <ui id="RulesLabel">Regole di {game}</ui>
+  <ui id="TryRules">Prova le regole di {game}</ui>
   <ui id="EventVibration">Vibrazione degli effetti spaziali</ui>
   <ui id="RumbleStrength">Vibrazione del controller</ui>
   <ui id="Listen">Ascolta</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Impostazioni</ui>
   <ui id="SmoothEdges">Smussa i contorni</ui>
   <ui id="BallSize">Dimensione della pallina</ui>
+  <ui id="TableRules">Regole del tavolo</ui>
+  <ui id="GuideTab">Guida</ui>
+  <ui id="FlightTab">Missioni</ui>
   <ui id="SoundBank">Banco strumenti</ui>
   <ui id="Space">Spazio</ui>
   <ui id="Square">Quadrato</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triangolo</ui>
   <ui id="Up">Su</ui>
   <ui id="WindowHelp"> · Dimensioni finestra</ui>
+  <ui id="FrameRate">Frequenza dei fotogrammi</ui>
+  <ui id="AutoFrameRate">Automatica</ui>
   <ui id="WindowSize">Dimensioni finestra</ui>
   <message id="STRING101">Altra partita vinta</message>
   <message id="STRING102">Pallina bloccata</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Monte premi vinto
 %ld</message>
   <message id="STRING116">Monte premi attivato</message>
-  <message id="STRING117">Più palline</message>
+  <message id="STRING117">Pioggia di meteore</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Bonus sulla rampa vinto</message>
   <message id="STRING119">Luci attivate</message>
   <message id="STRING120">Bonus sulla rampa attivato</message>
@@ -282,17 +303,17 @@ Sinistra: %d</message>
   <message id="STRING247">'Rebound Hits'
 Rimasti: %d</message>
   <message id="STRING248">Colpire l'iniettore iperspaziale o la rampa di lancio</message>
-  <message id="STRING249">Obiettivi da abbattere
+  <message id="STRING249">Bersagli da abbattere
 Rimasti: %d</message>
-  <message id="STRING250">Vedi obiettivi
+  <message id="STRING250">Colpi su bersagli fissi
 Rimasti: %d</message>
-  <message id="STRING251">Fortezze del valico
-Sinistra: %d</message>
-  <message id="STRING252">Lancia la pallina nell'iniettore del carburante</message>
-  <message id="STRING253">Colpire la rampa di lancio</message>
-  <message id="STRING254">Colpire bandiere</message>
-  <message id="STRING255">Colpire il tunnel spaziale</message>
-  <message id="STRING256">Iniettore iperspaziale per uscire dal vortice</message>
+  <message id="STRING251">Passaggi in corsia
+Rimasti: %d</message>
+  <message id="STRING252">Raggiungi il sesto sensore del carburante</message>
+  <message id="STRING253">Sali sulla rampa</message>
+  <message id="STRING254">Gira una bandiera</message>
+  <message id="STRING255">Entra in un tunnel spaziale</message>
+  <message id="STRING256">Termina Maelstrom nell'Iperspazio</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Errore:</message>
   <message id="STRING271">Impossibile trovare altre tabelle.</message>

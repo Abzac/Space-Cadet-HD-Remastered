@@ -139,6 +139,7 @@ optionsStruct options::Options
 	{"Uniform scaling", true},
 	{"Linear Filtering", true},
 	{"Frames Per Second", DefFps},
+	{"Automatic frame rate", true},
 	{"Updates Per Second", DefUps},
 	{"ShowMenu", true},
 	{"Uncapped Updates Per Second", false},
@@ -167,6 +168,7 @@ optionsStruct options::Options
 	{"Language", "en"},
 	{"Hide Cursor", false},
 	{"Meditative mode", false},
+	{"Full Tilt rules", 0},
 	{"Enhanced artwork", true},
 	{"Smooth HD silhouettes", true},
 	{"HD ball size", 105},
@@ -206,8 +208,15 @@ void options::InitPrimary()
 
 	const auto& right = Options.Key[~GameBindings::RightFlipper];
 	const bool addFourth = !settings.count(std::string(right.Name) + " 5 type");
+	const bool oldFrameRate = !settings.count(Options.AutoFrameRate.Name);
 	for (const auto opt : AllOptions)
 		opt->Load();
+	// Older builds wrote 60 even when the player had never picked a limit.
+	if (oldFrameRate && Options.FramesPerSecond.V != DefFps && Options.FramesPerSecond.V >= MinFps)
+	{
+		Options.AutoFrameRate = false;
+		Options.AutoFrameRate.Save();
+	}
 	if (addFourth)
 	{
 		// Only extend the factory keyboard layout. Keep existing custom bindings.
@@ -990,11 +999,18 @@ void options::PostProcessOptions()
 {
 	winmain::ImIO->FontGlobalScale = Options.UIScale;
 	Options.FramesPerSecond = Clamp(Options.FramesPerSecond.V, MinFps, MaxFps);
-	Options.UpdatesPerSecond = Clamp(Options.UpdatesPerSecond.V, MinUps, MaxUps);
-	Options.UpdatesPerSecond = std::max(Options.UpdatesPerSecond.V, Options.FramesPerSecond.V);
+	Options.UpdatesPerSecond = winmain::TargetUps;
+	Options.UncappedUpdatesPerSecond = false;
+	// Older profiles can still have the retired low-resolution switch off.
+	if (!Options.EnhancedArt)
+	{
+		Options.EnhancedArt = true;
+		Options.EnhancedArt.Save();
+	}
 	Options.SoundChannels = Clamp(Options.SoundChannels.V, MinSoundChannels, MaxSoundChannels);
 	Options.SoundVolume = Clamp(Options.SoundVolume.V, MinVolume, MaxVolume);
 	Options.CabinetPaint = Clamp(Options.CabinetPaint.V, 0, 2);
+	if (Options.MaxisRules.V < 0 || Options.MaxisRules.V > 2) Options.MaxisRules = 0;
 	if (Options.BallSize.V != 100 && Options.BallSize.V != 105 && Options.BallSize.V != 110)
 		Options.BallSize = 105;
 	Options.RumbleStrength = Clamp(Options.RumbleStrength.V, 0, 100);

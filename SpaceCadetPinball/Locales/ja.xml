@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ja">
+  <ui id="ManualRules">Maxis（説明書）</ui>
+  <ui id="AllMissions">全ミッション</ui>
+  <ui id="StartAward">開始</ui>
+  <ui id="EndAward">報酬</ui>
+  <ui id="ProgressLights">進捗ランプ</ui>
+  <ui id="PadTop">上</ui>
+  <ui id="PadMiddle">中</ui>
+  <ui id="PadBottom">下</ui>
+  <ui id="PadAll">全3個</ui>
+  <ui id="CurrentMission">現在のミッション</ui>
+  <ui id="GuideNext">次へ</ui>
+  <ui id="GuideClose">閉じる</ui>
+  <ui id="RulesLabel">{game} のルール</ui>
+  <ui id="TryRules">{game} のルールを試す</ui>
   <ui id="EventVibration">宇宙効果音の振動</ui>
   <ui id="RumbleStrength">コントローラーの振動</ui>
   <ui id="Listen">試聴</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">設定</ui>
   <ui id="SmoothEdges">輪郭を滑らかにする</ui>
   <ui id="BallSize">ボールの大きさ</ui>
+  <ui id="TableRules">テーブルのルール</ui>
+  <ui id="GuideTab">ガイド</ui>
+  <ui id="FlightTab">ミッション</ui>
   <ui id="SoundBank">音源バンク</ui>
   <ui id="Space">スペース</ui>
   <ui id="Square">四角</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">三角</ui>
   <ui id="Up">上</ui>
   <ui id="WindowHelp"> · ウィンドウサイズ</ui>
+  <ui id="FrameRate">フレームレート</ui>
+  <ui id="AutoFrameRate">自動</ui>
   <ui id="WindowSize">ウィンドウサイズ</ui>
   <message id="STRING101">リプレイ獲得!</message>
   <message id="STRING102">ボールがロックされた!</message>
@@ -138,7 +157,9 @@
 %ld</message>
   <message id="STRING116">ジャック
 ポット スタート!</message>
-  <message id="STRING117">マルチボール</message>
+  <message id="STRING117">流星嵐</message>
+  <message id="MaxisJackpot">ジャックポット！
+%ld</message>
   <message id="STRING118">ランプ ボーナス獲得!</message>
   <message id="STRING119">ライト追加</message>
   <message id="STRING120">ランプ ボーナス オン</message>
@@ -287,17 +308,17 @@
   <message id="STRING247">リバウンド ヒット
 残り: %d</message>
   <message id="STRING248">ハイパースペース シュートか発射ランプを狙え!</message>
-  <message id="STRING249">ドロップ ターゲット ヒット
-残り: %d</message>
-  <message id="STRING250">スポット ターゲット ヒット
-残り: %d</message>
-  <message id="STRING251">レーン通過
-残り: %d</message>
-  <message id="STRING252">燃料シュートを狙え!</message>
-  <message id="STRING253">発射ランプを狙え!</message>
-  <message id="STRING254">フラグを狙え!</message>
-  <message id="STRING255">ワームホールを狙え!</message>
-  <message id="STRING256">メールストロームを消滅させるにはハイパー スペース シュートを狙え!</message>
+  <message id="STRING249">黄色い的を倒せ
+あと%d回</message>
+  <message id="STRING250">固定の的に当てろ
+あと%d回</message>
+  <message id="STRING251">レーンを通れ
+あと%d回</message>
+  <message id="STRING252">燃料センサー6まで進め</message>
+  <message id="STRING253">発射ランプを上れ</message>
+  <message id="STRING254">旗を回せ</message>
+  <message id="STRING255">ワームホールに入れ</message>
+  <message id="STRING256">最後はハイパースペースへ</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">エラー:</message>
   <message id="STRING271">ほかのテーブルが見つかりません。</message>

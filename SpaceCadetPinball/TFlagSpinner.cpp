@@ -210,6 +210,8 @@ void TFlagSpinner::RefreshVisualPhase()
 		phase = (phase + SpinDirection * coast + 32) % 32;
 	}
 	phase = (phase + KickOffset()) % 32;
+    extern int phaseForMechanicsReview;
+    if(phaseForMechanicsReview>=0) phase=phaseForMechanicsReview;
 	if (phase != visualPhase)
 	{
 		visualPhase = phase;

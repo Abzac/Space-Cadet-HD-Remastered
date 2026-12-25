@@ -122,6 +122,14 @@ const char* label(Ui key)
     return text.empty() ? uiKeys[i].english : text.c_str();
 }
 
+std::string rulesText(Ui key, bool maxis, bool manual)
+{
+    std::string text=label(key);
+    const auto at=text.find("{game}");
+    if (at!=std::string::npos) text.replace(at,6,manual?label(Ui::ManualRules):maxis?"Maxis Full Tilt!":"Windows XP");
+    return text;
+}
+
 const char* tableMessage(Msg key)
 {
     if (key<Msg::Min || key>=Msg::Max) return "!Missing MsgId!";

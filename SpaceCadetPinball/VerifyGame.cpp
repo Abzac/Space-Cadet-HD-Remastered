@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "CabinetLocale.h"
+#include "proj.h"
 #include "VerifyGame.h"
 #include "CabinetHaptics.h"
 #include "TSound.h"
@@ -11,6 +12,8 @@
 #include "RuleChecks.h"
 #include "InputChecks.h"
 #include "GameMenu.h"
+#include "FlightGuideText.h"
+#include "FlightGuide.h"
 #include "HdrOutput.h"
 #include "Sound.h"
 #include "fullscrn.h"
@@ -41,9 +44,14 @@
 #include "SpinnerRestChecks62.h"
 #include "PausedArtChecks63.h"
 #include "TTextBox.h"
+#include "TLightRollover.h"
+#include "HdRenderer.h"
+extern int laneProbe38;
 #include "score.h"
 #include "MaximizeChecks631.h"
 #include "CabinetScreenshots.h"
+#include "TSoloTarget.h"
+int phaseForMechanicsReview=-1;
 
 namespace
 {
@@ -70,7 +78,7 @@ namespace
         int litPixels = 0;
         int hintPixels = 0;
         bool hintsAligned = false;
-        float displayGreenOverBlue[3]{};
+        float displayGreenOverBlue[5]{};
         int width = 0, height = 0;
         bool saved = false;
     };
@@ -115,6 +123,7 @@ namespace
             } else result.saved = fileName.empty() || SDL_SaveBMP(surface, fileName.c_str()) == 0;
             auto info=pb::InfoTextBox, mission=pb::MissTextBox;
             auto score=pb::MainTable->CurScoreStruct;
+            auto ballCount=pb::MainTable->ScoreBallcount, player=pb::MainTable->ScorePlayerNumber1;
             const SDL_Rect bounds{0,0,surface->w,surface->h};
             const auto& bezel=pb::BackglassRect;
             const auto outer=fullscrn::GetScreenRectFromPinballRect(bezel);
@@ -122,8 +131,10 @@ namespace
             const SDL_Rect apertures[]={{score->OffsetX,score->OffsetY,score->Width,score->Height},
                 {info->OffsetX,info->OffsetY,info->Width,info->Height},
                 {mission->OffsetX,mission->OffsetY,mission->Width,mission->Height},
+                {ballCount->OffsetX,ballCount->OffsetY,ballCount->Width,ballCount->Height},
+                {player->OffsetX,player->OffsetY,player->Width,player->Height},
                 {bezel.x-12,below,bezel.w+24,render::vscreen->Height-below}};
-            for (int i=0;i<4;++i)
+            for (int i=0;i<6;++i)
             {
                 auto box=fullscrn::GetScreenRectFromPinballRect(apertures[i]);
                 if (!SDL_IntersectRect(&bounds,&box,&box)) continue;
@@ -137,18 +148,20 @@ namespace
                         const Uint32 rgb=row[x];
                         if (i==1 || i==2) result.textHash=(result.textHash^rgb)*16777619u;
                         const int r=(rgb>>16)&255,g=(rgb>>8)&255,b=rgb&255;
-                        if (i==3) {
+                        if (i==5) {
                             if (r>28 && g>28 && b>28) {
                                 ++result.hintPixels;
                                 firstInk=std::min(firstInk,x);
                                 lastInk=std::max(lastInk,x);
                             }
                         }
-                        else if (b>40 && b>1.14*g && b>1.24*r) { green+=g; blue+=b; }
+                        // Include the cyan cores as well as violet edges. A G/B
+                        // cutoff biases exactly the ratio being measured.
+                        else if (b>40 && b>r) { green+=g; blue+=b; }
                     }
                 }
-                if (i<3 && blue) result.displayGreenOverBlue[i]=float(green)/blue;
-                if (i==3) {
+                if (i<5 && blue) result.displayGreenOverBlue[i]=float(green)/blue;
+                if (i==5) {
                     const int tolerance=std::max(3,int(std::ceil(4.f*outer.w/bezel.w)));
                     result.hintsAligned=firstInk>=outer.x && firstInk<=outer.x+tolerance &&
                         lastInk<outer.x+outer.w && lastInk>=outer.x+outer.w-1-tolerance;
@@ -205,6 +218,747 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     fprintf(report,"SDL audio driver: %s\n",audioDriver ? audioDriver : "none");
     inputChecks::windowEvent(SDL_WINDOWEVENT_FOCUS_GAINED);
     inputChecks::finishResumeCountdown();
+    if (const char* mode=SDL_getenv("SPACECADET_MECH_STUDY"))
+    {
+        const bool tipCheck=mode[0]=='p';
+        const bool brightLane=mode[0]=='b';
+        const bool sweeping=mode[0]=='s'||brightLane;
+        const bool laneTest=mode[0]=='l'||sweeping;
+        GameMenu::SetLanguage("en");
+        freshBall();
+        auto table=pb::MainTable;
+        SDL_SetWindowSize(winmain::MainWindow,2400,1664);
+        capture("",drawUi,false);
+        auto snap=[&](const std::string& tag,const SDL_Rect* roi=nullptr){
+            render::update();
+            auto frame=capture(prefix+tag+".bmp",drawUi,false,false,nullptr,false,0.f,roi);
+            check(tag.c_str(),frame.saved && frame.width==2400 && frame.height==1664);
+        };
+        if(tipCheck) {
+            step(360);
+            for(auto it:table->ComponentList) if(auto lamp=dynamic_cast<TLight*>(it))
+                lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+            const SDL_Rect seat{1200,1438,220,226};
+            for(int p=0;p<=112;++p) {
+                table->Plunger->SetAnalogPull(p/112.f);
+                snap("seat-"+std::to_string(p),&seat);
+                if(p%16==0){
+                    laneProbe38=2;
+                    snap("bare-"+std::to_string(p),&seat);
+                    laneProbe38=0;
+                }
+            }
+            return fclose(report)==0 && passed;
+        }
+        if (laneTest) {
+            step(360);
+            if (const char* sc=SDL_getenv("SPACECADET_LANE_SIZE"))
+                options::Options.BallSize.V=Clamp(atoi(sc),100,110);
+            auto ball=table->BallList.front();
+            for(auto it:table->ComponentList) if(auto lamp=dynamic_cast<TLight*>(it))
+                lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+            const auto key=options::Options.Key[static_cast<int>(GameBindings::Plunger)].Inputs[0];
+            if(sweeping){
+                const int scale=options::Options.BallSize.V;
+                bool passedLane=false;
+                inputChecks::key(key.Value,true);step(150);inputChecks::key(key.Value,false);
+                int n=0;
+                for(int t=0;t<400;++t){
+                    step(1);
+                    float radius{};
+                    const auto c=proj::BallImage(ball->Position,ball->Radius,radius);
+                    if (c.Y>376 || c.X<175) continue;
+                    if(c.Y<130)passedLane=true;
+                    if(c.Y<38 && c.X<250) break;
+                    const int u=Clamp(int(c.X*4)-50,0,2300),v=Clamp(int(c.Y*4)-50,0,1564);
+                    const SDL_Rect spot{u,v,100,100};
+                    const std::string tag="sweep-"+std::to_string(n++);
+                    fprintf(report,"Test %d %d %d %.4f %.4f %.4f %d\n",n-1,u,v,c.X*4-u,c.Y*4-v,radius*4*HdRenderer::BallScale(),scale);
+                    if(brightLane)for(auto it:table->ComponentList) if(auto lamp=dynamic_cast<TLight*>(it)){
+                        const int id=lamp->GroupIndex;
+                        if((id>=173 && id<=175)||(id>=193 && id<=195))
+                            lamp->Message(MessageCode::TLightResetAndTurnOn,0);
+                    }
+                    // Subdivide actual collision-aware motion, with no chords
+                    // between ticks. Include the approach from the plunger.
+                    for(int sub=0;sub<48;++sub) {
+                        auto pose=ball->Sample(sub/48.f);
+                        float rr{};
+                        const auto point=proj::BallImage(pose.position,ball->Radius,rr);
+                        fprintf(report,"Sub %d %d %.5f %.5f %.5f\n",n-1,sub,point.X*4,point.Y*4,rr*4*HdRenderer::BallScale());
+                    }
+                    snap(tag,&spot);
+                    if(scale==105 && !brightLane){
+                        RailReflections::SetDiagnosticBypass(true);
+                        snap(tag+"-matte",&spot);
+                        laneProbe38=1;
+                        snap(tag+"-pure",&spot);
+                        laneProbe38=0;
+                        RailReflections::SetDiagnosticBypass(false);
+                    }
+                    laneProbe38=2;snap(tag+"-empty",&spot);laneProbe38=0;
+                    if(n>=96)break;
+                }
+                check("travel measured",passedLane && n>20);
+                return fclose(report)==0 && passed;
+            }
+            const SDL_Rect lane{1136,910,316,754};
+            auto lanePose=[&](int i) {
+                float radius{};
+                auto c=proj::BallImage(ball->Position,ball->Radius,radius);
+                fprintf(report,"At %d %.3f %.3f %.3f %.3f %.4f\n",i,c.X*4-1136,c.Y*4-910,radius*4*HdRenderer::BallScale(),ball->Position.X,ball->Position.Y);
+                const std::string tag="lane-"+std::to_string(i);
+                snap(tag,&lane);
+                fprintf(report,"Samples %d\n",RailReflections::LastSampleCount());
+                RailReflections::SetDiagnosticBypass(true);
+                snap(tag+"-no-reflection",&lane);
+                laneProbe38=1;
+                snap(tag+"-no-shadow",&lane);
+                laneProbe38=2;
+                snap(tag+"-empty",&lane);
+                laneProbe38=0;
+                RailReflections::SetDiagnosticBypass(false);
+            };
+            lanePose(0);
+            inputChecks::key(key.Value,true);
+            step(150);
+            lanePose(1);
+            inputChecks::key(key.Value,false);
+            int i=2;
+            for(int t=0;t<500 && i<10;t++) {
+                step(1);
+                float r{};
+                const auto c=proj::BallImage(ball->Position,ball->Radius,r);
+                if(c.Y<=372.f-16.f*(i-2))lanePose(i++);
+            }
+            check("launch reaches sixth bridge",i==10);
+            return fclose(report)==0 && passed;
+        }
+        for(int p=0;p<4;++p) {
+            for(auto item:table->ComponentList) {
+                if(auto lamp=dynamic_cast<TLight*>(item)){
+                    lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+                    if(p && (lamp->GroupIndex==116 || lamp->GroupIndex==119 || lamp->GroupIndex==122)) {
+                        lamp->Message(MessageCode::TLightSetOnStateBmpIndex,float(p-1));
+                        lamp->Message(MessageCode::TLightResetAndTurnOn,0);
+                    }
+                }
+                if(dynamic_cast<TSoloTarget*>(item)){
+                    item->SpriteSet(p==1?1:0);
+                    if(p<2 && item->RenderSprite) {
+                        auto &s=*item->RenderSprite; auto r=s.BmpRect;
+                        fprintf(report,"Target %d %s %d %d %d %d %d\n",item->GroupIndex,item->GroupName,p,r.XPosition,r.YPosition,r.Width,r.Height);
+                    }
+                }
+            }
+            if(p)table->Plunger->SetAnalogPull(p==2?.5f:1.f);
+            table->FlipperL->SpriteSet(p==1?7:p==2?4:0);
+            table->FlipperR->SpriteSet(p==1?7:p==2?4:0);
+            snap("seat-"+std::to_string(p));
+            if(mode[0]=='q' && p==1)break;
+        }
+        if(mode[0]=='f'){
+            SDL_Rect left{186,316,234,232},right{864,404,279,248};
+            for(int p=0;p<32;++p){
+                phaseForMechanicsReview=p;
+                for(auto it:table->ComponentList)if(it->RenderSprite && it->RenderSprite->Spinner)it->RenderSprite->DirtyFlag=true;
+                snap("left-"+std::to_string(p),&left);
+                snap("right-"+std::to_string(p),&right);
+            }
+            phaseForMechanicsReview=-1;
+            SDL_Rect bottom{160,1190,1232,474};
+            for(int p=0;p<8;++p){
+                table->FlipperL->SpriteSet(p);
+                table->FlipperR->SpriteSet(p);
+                table->Plunger->SetAnalogPull(p/7.f);
+                snap("bottom-"+std::to_string(p),&bottom);
+            }
+        }
+        return fclose(report)==0 && passed;
+    }
+    if (const char* materials=SDL_getenv("SPACECADET_MOUNTS_STUDY"))
+    {
+        GameMenu::SetLanguage("en");
+        freshBall();
+        auto table=pb::MainTable;
+        SDL_SetWindowSize(winmain::MainWindow,2400,1664);
+        capture("",drawUi,false);
+        const auto axis=proj::ImagePoint({0,0,1});
+        const float focal=proj::ImagePoint({1,0,1}).X-axis.X;
+        const auto tilt=proj::CameraDirection({0,1,0});
+        fprintf(report,"Camera %.6f %.6f %.6f %.6f %.6f\n",axis.X,axis.Y,focal,tilt.Y,tilt.Z);
+        const bool quick=materials[0]=='q';
+        // Isolate normal lamp states for pixel comparisons. No artwork
+        // overrides here: the renderer uses the same materials as in play.
+        const bool details=strcmp(materials,"details")==0;
+        const int expectedDetails[]={0,1,10,23};
+        for(int phase=0;phase<=(details?3:8);++phase)
+        {
+            if(quick && phase>1 && phase!=8) continue;
+            const int frame=details?0:phase%8;
+            const bool lit=details?phase!=0:phase==8;
+            int mounts=0, emitters=0;
+            for(auto item:table->ComponentList)
+            {
+                if(auto lamp=dynamic_cast<TLight*>(item)){
+                    lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+                    if(!lit || !lamp->RenderSprite) continue;
+                    const int id=lamp->GroupIndex;
+                    if(details) {
+                        const bool bar=(id>=139 && id<=142)||(id>=173 && id<=175)||(id>=193 && id<=195);
+                        if(phase==1 ? id!=179 : phase==2 ? !bar : (id<232 || id>254)) continue;
+                    }
+                    lamp->Message(MessageCode::TLightResetAndTurnOn,0);
+                    auto &s=*lamp->RenderSprite;
+                    if(!s.Bmp) continue;
+                    auto r=s.BmpRect;
+                    // This report has a separate X offset column only.
+                    r.YPosition+=s.HdMountY;
+                    fprintf(report,"Lamp %d %s %d %d %d %d %d\n",id,lamp->GroupName?lamp->GroupName:"-",r.XPosition,r.YPosition,r.Width,r.Height,s.HdMountX);
+                    if(details){++emitters;continue;}
+                    if(!((id>=115 && id<=138) || (id>=143 && id<=172) || (id>=176 && id<=178) || (id>=182 && id<=192) || (id>=196 && id<=231))) {
+                        lamp->Message(MessageCode::TLightResetAndTurnOff,0);
+                        continue;
+                    }
+                    if (id==116 || id==122)lamp->Message(MessageCode::TLightSetOnStateBmpIndex,id==116?1.f:2.f);
+                    ++emitters;
+                }else if(auto b=dynamic_cast<TBumper*>(item)){
+                    if(!b->ListBitmap || b->ListBitmap->size()!=8 || !b->RenderSprite) continue;
+                    b->SpriteSet(frame);
+                    b->RenderSprite->Emissive=bool(frame%2);
+                    if(!b->RenderSprite->Bmp) continue;
+                    const auto& r=b->RenderSprite->BmpRect;
+                    fprintf(report,"Mount %d %s %d %d %d %d %d\n",b->GroupIndex,b->GroupName,frame,r.XPosition,r.YPosition,r.Width,r.Height);
+                    ++mounts;
+                }
+            }
+            render::update();
+            auto label=std::string("table-")+std::to_string(phase);
+            auto shot=capture(prefix+label+".bmp",drawUi,false);
+            const int expected=details?expectedDetails[phase]:(lit?97:0);
+            check(label.c_str(),mounts==7 && emitters==expected && shot.saved && shot.width==2400 && shot.height==1664);
+        }
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_getenv("SPACECADET_VIOLET_STUDY"))
+    {
+        GameMenu::SetLanguage("ru");
+        freshBall();
+        const char* lights[]={"lite198","literoll179","literoll180","literoll181","literoll182","literoll183","literoll184","lite17","lite169","lite170","lite171"};
+        for(int state=0;state<4;++state)
+        {
+            for(int i=0;i<IM_ARRAYSIZE(lights);++i)
+            {
+                auto lamp=dynamic_cast<TLight*>(pb::MainTable->find_component(lights[i]));
+                if (!lamp) { check(lights[i],false); continue; }
+                const bool on = state==1 || (state==2 && i>0) || (state==3 && !i);
+                lamp->Message(on ? MessageCode::TLightResetAndTurnOn : MessageCode::TLightResetAndTurnOff,0);
+                if(state==1 && lamp->RenderSprite->Bmp) {
+                    const auto& r=lamp->RenderSprite->BmpRect;
+                    fprintf(report,"%s %d,%d %dx%d\n",lights[i],r.XPosition,r.YPosition,r.Width,r.Height);
+                }
+            }
+            render::update();
+            for(int width : {2400,1200})
+            {
+                SDL_SetWindowSize(winmain::MainWindow,width,width*416/600);
+                capture("",drawUi,false);
+                auto label=std::to_string(width)+"-"+std::to_string(state);
+                auto shot=capture(prefix+label+".bmp",drawUi,false);
+                check(label.c_str(),shot.saved && shot.width==width && shot.height==width*416/600);
+            }
+        }
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_getenv("SPACECADET_WARP_STUDY"))
+    {
+        GameMenu::SetLanguage("ru");
+        freshBall();
+        auto roll=dynamic_cast<TLightRollover*>(pb::MainTable->find_component("a_roll9"));
+        check("Space Warp rollover exists",roll && roll->RenderSprite);
+        if(!passed) { fclose(report); return false; }
+        auto frame=[&](int state){
+            render::update();
+            for(int width : {2400,1200})
+            {
+                SDL_SetWindowSize(winmain::MainWindow,width,width*416/600);
+                capture("",drawUi,false);
+                auto label=std::to_string(width)+"-"+std::to_string(state);
+                auto shot=capture(prefix+label+".bmp",drawUi,false);
+                fprintf(report,"%s: %d x %d\n",label.c_str(),shot.width,shot.height);
+                check("Capture",shot.saved && shot.width==width && shot.height==width*416/600);
+            }
+        };
+        auto ball=pb::MainTable->BallList[0];
+        vector2 pos{ball->Position.X,ball->Position.Y};
+        check("Resting sensor",!roll->RenderSprite->Bmp);
+        frame(0);
+        // Exercise the real rollover and timer with the ball left in the shooter lane.
+        roll->Collision(ball,&pos,nullptr,0,nullptr);
+        check("Rollover triggers the emissive frame",roll->RenderSprite->Bmp && roll->RenderSprite->Emissive);
+        frame(1);
+        const auto& r=roll->RenderSprite->BmpRect;
+        fprintf(report,"Space Warp group %d at %d,%d size %dx%d duration %.3f\n",roll->GroupIndex,r.XPosition,r.YPosition,r.Width,r.Height,roll->FloatArr);
+        roll->Collision(ball,&pos,nullptr,0,nullptr);
+        step(int(ceilf(120.f*roll->FloatArr))+18);
+        check("Rollover resets",!roll->RenderSprite->Bmp && !roll->Timer);
+        frame(2);
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_getenv("SPACECADET_RAIL_STUDY"))
+    {
+        GameMenu::SetLanguage("ru");
+        freshBall();
+        const char* lights[]={"lite133","lite132","lite131","lite69","lite68","lite67"};
+        for(int width : {2400,1200})
+        {
+            SDL_SetWindowSize(winmain::MainWindow,width,width*416/600);
+            capture("",drawUi,false);
+            for(int state=0;state<=(width==1200?1:8);++state)
+            {
+                for(int i=0;i<6;++i)
+                {
+                    auto lamp=static_cast<TLight*>(pb::MainTable->find_component(lights[i]));
+                    lamp->Message((state==1 || state==i+2)?MessageCode::TLightResetAndTurnOn:MessageCode::TLightResetAndTurnOff,0);
+                }
+                if(state==8)
+                    for(auto key:{"lite185","lite186","lite187"})
+                        static_cast<TLight*>(pb::MainTable->find_component(key))->Message(MessageCode::TLightResetAndTurnOn,0);
+                render::update();
+                auto label=std::to_string(width)+"-"+std::to_string(state);
+                auto shot=capture(prefix+label+".bmp",drawUi,false);
+                fprintf(report,"%s: %d x %d\n",label.c_str(),shot.width,shot.height);
+                check("Capture",shot.saved);
+            }
+        }
+        return fclose(report)==0 && passed;
+    }
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_GUIDE",SDL_FALSE))
+    {
+        auto table=pb::MainTable;
+        winmain::SetWindowSize(1200);
+        GameMenu::SetLanguage("ru");
+        auto frame=[&](){ capture("",drawUi,false); };
+        auto key=[&](SDL_Keycode k) {
+            inputChecks::key(k,true); frame();
+            inputChecks::key(k,false); frame();
+        };
+        auto focus=[&](const char* id) {
+            auto w=ImGui::FindWindowByName("##FlightMenu");
+            for(int i=0;i<16 && w && ImGui::GetCurrentContext()->NavId!=w->GetID(id);++i) key(SDLK_DOWN);
+            return w && ImGui::GetCurrentContext()->NavId==w->GetID(id);
+        };
+        auto photo=[&](const char *name) {
+            frame(); frame();
+            auto shot=capture(prefix+name+".bmp",drawUi,false);
+            auto w=ImGui::FindWindowByName("##FlightMenu");
+            check(name,shot.saved && w && w->ScrollMax.x<=1.f);
+        };
+        check("XP default with HD resources",!pb::MaxisRules && !pb::FullTiltMode && render::HdAssetCount>0);
+        frame(); capture(prefix+"xp-field.bmp",drawUi,false);
+        auto selected=[](const char* title) {
+            auto& nav=*ImGui::GetCurrentContext();
+            return nav.NavWindow && nav.NavId==nav.NavWindow->GetID(title);
+        };
+        GameMenu::Help(); photo("keys");
+        check("Controls start on Close",selected(cabinetLocale::label(Ui::GuideClose)));
+        GameMenu::Help(); frame(); frame();
+        GameMenu::Toggle();
+        photo("home");
+        check("Home has the same rule picker as Settings",focus("##tableRules"));
+        key(SDLK_SPACE);frame();key(SDLK_DOWN);photo("home-rules");key(SDLK_SPACE);frame();
+        photo("home-pending");
+        check("Home stages Maxis without restarting XP",options::Options.MaxisRules.V==1 && pb::RulesChanged() &&
+              GameMenu::IsOpen() && !pb::MaxisRules && !table->MultiballFlag);
+        key(SDLK_SPACE);frame();key(SDLK_UP);key(SDLK_SPACE);frame();
+        check("Selecting XP again restores Resume",options::Options.MaxisRules.V==0 && !pb::RulesChanged() && GameMenu::IsOpen());
+        check("Home has direct guide access",focus(cabinetLocale::label(Ui::GuideTab)));
+        key(SDLK_SPACE); photo("guide");
+        check("Field guide starts on Next",GameMenu::IsHelpOpen() && selected(cabinetLocale::label(Ui::GuideNext)));
+        key(SDLK_SPACE); photo("scoring");
+        check("Next keeps focus",GameMenu::GuideTopic()==1 && selected(cabinetLocale::label(Ui::GuideNext)));
+        key(SDLK_SPACE); photo("plunger");
+        key(SDLK_LEFT); key(SDLK_SPACE); frame();
+        check("Back pages within the guide",GameMenu::GuideTopic()==1 && GameMenu::IsHelpOpen());
+        const ImVec2 close{1100,768};
+        for(bool held : {false,true,false}) capture("",drawUi,false,false,&close,held);
+        frame();frame();
+        check("Close returns to menu",GameMenu::IsOpen() && !GameMenu::IsHelpOpen());
+        check("Home has direct mission access",focus(cabinetLocale::label(Ui::FlightTab)));
+        key(SDLK_SPACE); photo("missions");
+        check("Mission list starts on Next",GameMenu::IsHelpOpen() && selected(cabinetLocale::label(Ui::GuideNext)));
+        for(int i=0;i<8;i++) key(SDLK_SPACE);
+        photo("alien");
+        check("Mission paging reaches Alien Menace",GameMenu::GuideTopic()==10);
+        GameMenu::Toggle();
+        GameMenu::Settings(); frame(); frame();
+        check("Settings has rule picker",focus("##tableRules"));
+        key(SDLK_SPACE); frame(); key(SDLK_DOWN); key(SDLK_SPACE);
+        photo("settings");
+        check("Maxis pending, same XP game",options::Options.MaxisRules.V && !pb::MaxisRules && !table->MultiballFlag);
+        GameMenu::Toggle(); frame(); frame(); key(SDLK_SPACE);
+        check("Play starts a new Maxis game",pb::MaxisRules && !GameMenu::IsOpen() && table->MultiballFlag);
+        if(GameMenu::IsOpen()) return fclose(report)==0 && false;
+        GameMenu::SetLanguage("en");
+        frame(); capture(prefix+"maxis-field.bmp",drawUi,false);
+        GameMenu::Toggle(); frame(); frame(); focus(cabinetLocale::label(Ui::FlightTab));
+        key(SDLK_SPACE); photo("maxis");
+        auto click=[&](float x,float y) {
+            const ImVec2 pos{x,y};
+            for(bool held : {false,true,false}) capture("",drawUi,false,false,&pos,held);
+            frame(); frame();
+        };
+        click(835,202);
+        check("Browsing XP does not switch the game",pb::MaxisRules && options::Options.MaxisRules.V==1 && GameMenu::IsHelpOpen());
+        click(1080,202);
+        for(int i=0;i<8;i++) key(SDLK_SPACE);
+        photo("maelstrom-guide");
+        check("Last mission is reachable",GameMenu::GuideTopic()==18);
+        for(int i=0;i<8;i++) key(SDLK_SPACE);
+        frame();
+        click(800,765);
+        check("Back on the reader selects the previous mission",GameMenu::IsHelpOpen() && GameMenu::GuideTopic()==9);
+        click(956,765);
+        check("Next on the reader restores Alien Menace",GameMenu::GuideTopic()==10);
+        click(860,263); photo("switch");
+        check("Trying XP requires confirmation without changing the table",pb::MaxisRules && options::Options.MaxisRules.V && !GameMenu::IsHelpOpen());
+        GameMenu::Toggle(); frame(); frame();
+        check("Cancelling returns to the same mission",GameMenu::IsHelpOpen() && GameMenu::GuideTopic()==10 && pb::MaxisRules);
+        winmain::SetWindowSize(600); photo("small");
+        winmain::SetWindowSize(1200); frame(); frame();
+        click(860,263); key(SDLK_DOWN);key(SDLK_SPACE);frame();
+        check("Confirm switches from Maxis to XP",!GameMenu::IsOpen() && !pb::MaxisRules && !table->MultiballFlag);
+        if(GameMenu::IsOpen()) return fclose(report)==0 && false;
+        GameMenu::Toggle(); frame(); frame(); focus(cabinetLocale::label(Ui::FlightTab));
+        key(SDLK_SPACE); frame();frame();
+        {
+            UsingSdlHint background(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+            inputChecks::VirtualPad pad(0x054c,0x0ce6,"Guide navigation");
+            if(pad.joystick) {
+                frame(); frame();
+                pad.button(SDL_CONTROLLER_BUTTON_A,true); frame();frame();
+                pad.button(SDL_CONTROLLER_BUTTON_A,false); frame();frame();
+            }
+            check("Pad confirm on Next advances to Rescue Mission",pad.joystick && GameMenu::GuideTopic()==11);
+            auto move=[&](int direction) {
+                pad.axis(SDL_CONTROLLER_AXIS_LEFTY,Sint16(direction*30000));frame();frame();
+                pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0);frame();frame();
+            };
+            if(pad.joystick) {
+                move(-1);
+                check("Up from footer focuses the current article",selected("Rescue Mission"));
+                move(1);
+                check("Left stick opens the following article",GameMenu::GuideTopic()==12);
+            }
+        }
+        click(860,263); key(SDLK_DOWN); key(SDLK_SPACE);frame();
+        check("Confirm switches from XP to Maxis",!GameMenu::IsOpen() && pb::MaxisRules && table->MultiballFlag);
+        if(GameMenu::IsOpen()) return fclose(report)==0 && false;
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_FRAMES",SDL_FALSE))
+        {
+            GameMenu::SetLanguage("ru");
+            GameMenu::Toggle();
+            for(int i=0;i<55;++i)
+            {
+                GameMenu::Help(i<31?1:2,i<31?i:std::min(i-31,16),std::max(0,i-47));
+                const auto shot=std::string("marker")+(i<10?"0":"")+std::to_string(i);
+                photo(shot.c_str());
+                GameMenu::Help();
+            }
+            GameMenu::Toggle();
+            GameMenu::SetLanguage("en");
+        }
+        GameMenu::Toggle(); GameMenu::Settings();frame();frame();
+        check("Rule picker on Full Tilt",focus("##tableRules"));
+        key(SDLK_SPACE);frame();key(SDLK_DOWN);photo("manual-picker");key(SDLK_SPACE);frame();
+        check("Manual pending in settings",options::Options.MaxisRules.V==2 && !pb::ManualRules);
+        GameMenu::Toggle();frame();frame();
+        check("Manual selection shared with Home",focus("##tableRules") && pb::RulesChanged());
+        key(SDLK_SPACE);frame();key(SDLK_UP);key(SDLK_SPACE);frame();
+        check("Original Maxis restores Resume",options::Options.MaxisRules.V==1 && !pb::RulesChanged());
+        key(SDLK_SPACE);frame();key(SDLK_DOWN);key(SDLK_SPACE);frame();
+        check("Manual staged from Home",options::Options.MaxisRules.V==2 && pb::RulesChanged() && !pb::ManualRules);
+        key(SDLK_UP);frame();key(SDLK_SPACE);frame();
+        check("Manual mode starts from menu",pb::ManualRules && pb::MaxisRules && !GameMenu::IsOpen());
+        if (SDL_GetHintBoolean("SPACECADET_VERIFY_CAPS",SDL_FALSE))
+        {
+            winmain::SetWindowSize(1800);
+            for(int phase=0;phase<8;++phase)
+            {
+                for(int i=1;i<=7;++i) {
+                    const auto name="a_bump"+std::to_string(i);
+                    auto bumper=dynamic_cast<TBumper*>(table->find_component(name.c_str()));
+                    if(!bumper || !bumper->ListBitmap || bumper->ListBitmap->size()!=8) {
+                        check("Missing bumper state",false);
+                        continue;
+                    }
+                    bumper->SpriteSet(phase);
+                    bumper->RenderSprite->Emissive=bool(phase%2);
+                }
+                render::update();
+                check("Seven bumper sprites",capture(prefix+"caps"+std::to_string(phase)+".bmp",drawUi,false).saved);
+            }
+            winmain::SetWindowSize(1200);
+        }
+        auto advance=[](int ticks){ while(ticks--){pb::time_ticks+=10; timer::check();} };
+        auto fresh=[&](int ft) {
+            options::Options.MaxisRules=ft;
+            table->Message(MessageCode::Reset,0);
+            winmain::new_game();
+            pb::replay_level(false);
+            advance(112);
+        };
+        auto component=[&](const char* name){return table->find_component(name);};
+        auto light=[&](const char* name){return static_cast<TLight*>(component(name));};
+        auto active=[&](){int n=0; for(auto ball:table->BallList) if(ball->ActiveFlag) ++n;return n;};
+        auto hit=[&](TCollisionComponent* actor, TEdgeSegment* edge){
+            vector2 p{(actor->AABB.XMin+actor->AABB.XMax)*.5f,(actor->AABB.YMin+actor->AABB.YMax)*.5f},d{0,-1};
+            auto ball=table->BallList[0];
+            ball->Direction={0,1,0};ball->Speed=20;
+            actor->Collision(ball,&p,&d,0,edge);
+        };
+        auto touch=[&](const char* name){auto obj=static_cast<TCollisionComponent*>(component(name));hit(obj,obj->EdgeList.front());};
+        auto queued=[&](Msg id) {
+            for(auto m=pb::InfoTextBox->CurrentMessage;m;m=m->NextMessage)
+                if(m->Content.key==id) return true;
+            return false;
+        };
+        for(bool ft:{false,true})
+        {
+            fresh(ft);
+            touch("a_kout2");advance(400);
+            pb::InfoTextBox->Clear();
+            table->JackpotScore=800000;
+            touch("a_kout2");
+            check("One blue bar selects the correct jackpot and display message",
+                table->JackpotScore==(ft?1600000:20000) && queued(ft?Msg::ControlJackpotDoubled:Msg::STRING115));
+            fprintf(report,"Rules %s\n",ft?"Full Tilt!":"XP");
+            fresh(ft);
+            check("One opening ball, correct jackpot",active()==1 && table->JackpotScore==(ft?500000:20000));
+            auto chute=static_cast<TOneway*>(component("s_onewy10"));
+            hit(chute,chute->Line);touch("a_roll184");touch("a_targ13");
+            auto ramp=static_cast<TRamp*>(component("ramp"));
+            int score=table->CurScore;
+            hit(ramp,ramp->Line1);
+            check("Launch Training acceptance",table->CurScore-score==(ft?100000:10000));
+            hit(ramp,ramp->Line1);hit(ramp,ramp->Line1);
+            score=table->CurScore;
+            hit(ramp,ramp->Line1);
+            check("Launch Training completion",table->CurScore-score==(ft?1005000:505000));
+            check("Mission replay light follows rules",bool(light("lite199")->light_on())==ft);
+            bool announced=false;
+            for(auto m=pb::MissTextBox->CurrentMessage;m;m=m->NextMessage)
+                if(m->Content.key==Msg::MaxisJackpot) announced=true;
+            check("Maxis announces the payout on the matrix",announced==ft);
+            for(int id:{12,20})
+            {
+                fresh(ft);
+                light("lite198")->MessageField=id;
+                control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+                const int needed=id==12?3:8;
+                check("Mission count initialized",light("lite56")->MessageField==needed);
+                for(int i=1;i<needed;i++)control::MissionControl(MessageCode::ControlCollision,component("a_bump4"));
+                check("Still in progress at one remaining",light("lite56")->MessageField==1);
+                control::MissionControl(MessageCode::ControlCollision,component("a_bump4"));
+                check(id==12?"Satellite completed after three hits":"Alien Menace completed after eight hits",light("lite198")->MessageField==1);
+            }
+            fresh(ft);
+            auto lane=static_cast<TRollover*>(component("a_roll1"));
+            for(int i=0;i<2;++i){hit(lane,lane->EdgeList.front());hit(lane,lane->EdgeList.back());advance(14);}
+            check("Repeat lane follows selected rules",bool(light("lite10")->light_on())==ft);
+            table->JackpotScore=900000;
+            check("Mission award with raised jackpot",control::SpecialAddScore(1000000,true)==(ft?1900000:1000000) && table->JackpotScore==(ft?500000:900000));
+        }
+        // Exercise the mission event handlers independently of shot physics.
+        // Set the prerequisites normally supplied by the lane and target banks.
+        for(int mode=0;mode<3;++mode)
+        {
+            for(int id=2;id<=18;++id)
+            {
+                fresh(mode);
+                auto state=light("lite198");
+                state->MessageField=id;
+                control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+                const auto before=table->CurScore;
+                auto send=[&](const char* name,int hits=1){
+                    for(int i=0;i<hits;++i) control::MissionControl(MessageCode::ControlCollision,component(name));
+                };
+                auto upgrade=[&](const char* name){
+                    auto bumper=static_cast<TBumper*>(component(name));
+                    bumper->BmpIndex=1;
+                    control::MissionControl(MessageCode::TBumperSetBmpIndex,bumper);
+                };
+                switch(id)
+                {
+                case 2:send("a_bump2",8);break;
+                case 3:send("ramp",3);break;
+                case 4:send("a_roll2",3);break;
+                case 5:send("a_targ1",9);break;
+                case 6:light("lite107")->MessageField=7;send("a_targ19");send("a_kout2");break;
+                case 7:upgrade("a_bump5");send("a_kout3");break;
+                case 8:light("lite104")->MessageField=7;send("a_targ16");send("v_sink1");break;
+                case 9:send("a_targ3",7);send("a_targ14",8);break;
+                case 10:upgrade("a_bump1");send("a_bump3",mode==2?12:8);break;
+                case 11:light("lite20")->Message(MessageCode::TLightResetAndTurnOn,0);send("a_kout2");break;
+                case 12:send("a_bump4",mode==2?5:3);break;
+                case 13:send("a_roll1",5);send("a_roll110",5);send("a_roll8",5);break;
+                case 14:send("a_roll4",3);break;
+                case 15:send("a_flag1",75);send("a_roll9");break;
+                case 16:send("v_sink3");send("v_sink1");send("v_sink2");break;
+                case 17:send("v_rebo1",25);send("ramp");break;
+                case 18:
+                    send("a_targ2",3);send("a_targ10",3);send("a_roll1",5);
+                    send("a_roll184");send("ramp");send("a_flag1");send("v_sink1");send("a_kout2");break;
+                }
+                const int base=mode==2 && id==7?1500000:flightGuide::missions[id-2].award;
+                const int expected=base+((mode==2 || (mode==1 && id!=17))?500000:0);
+                fprintf(report,"  rules %d, mission %d, next %d, payout %d / %d, replay %d\n",mode,id,
+                    state->MessageField,table->CurScore-before,expected,int(light("lite199")->light_on()));
+                check(flightGuide::missions[id-2].name,state->MessageField==1 && table->CurScore-before==expected &&
+                    bool(light("lite199")->light_on())==(mode>0 && id!=17));
+            }
+        }
+        fresh(false);
+        high_score::highscore_table[0]={{'X',0},31415};
+        fresh(true);
+        check("Maxis board is independent", high_score::highscore_table[0].Score==-999);
+        high_score::highscore_table[0]={{'M',0},27182};
+        fresh(false);
+        check("XP score preserved", high_score::highscore_table[0].Score==31415);
+        fresh(true);
+        check("Maxis score preserved", high_score::highscore_table[0].Score==27182);
+        fresh(2);
+        check("Manual scores are independent",pb::MaxisRules && pb::ManualRules && high_score::highscore_table[0].Score==-999);
+        for(int id:{12,20})
+        {
+            fresh(2);
+            light("lite198")->MessageField=id;
+            control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+            const int needed=id==12?5:12;
+            check("Manual counts",light("lite56")->MessageField==needed);
+            for(int i=1;i<needed;i++)control::MissionControl(MessageCode::ControlCollision,component("a_bump4"));
+            check("Manual mission remains live",light("lite56")->MessageField==1);
+            GameMenu::Toggle(); photo(id==12?"satellite":"alien-live");
+            if(id==20)
+            {
+                winmain::SetWindowSize(600); photo("small-live");
+                winmain::SetWindowSize(1200);
+                GameMenu::Help(2,8);photo("manual");GameMenu::Help();
+            }
+            GameMenu::Toggle();
+            control::MissionControl(MessageCode::ControlCollision,component("a_bump4"));
+            check("Manual mission resolves with a replay",light("lite198")->MessageField==1 && light("lite199")->light_on());
+        }
+        fresh(1);
+        touch("a_kout2");advance(400);
+        table->JackpotScore=6500000;
+        touch("a_kout2");
+        check("Maxis jackpot ceiling",table->JackpotScore==10000000);
+        for(int id:{6,8,11,26})
+        {
+            fresh(1);
+            pb::MissTextBox->Clear();
+            light("lite198")->MessageField=id;
+            control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+            check("Initial Maxis objective is present on the matrix",pb::MissTextBox->CurrentMessage!=nullptr);
+            if(id==26){GameMenu::SetLanguage("ru");GameMenu::Toggle();photo("maelstrom-live");
+                winmain::SetWindowSize(600);photo("small-current");
+                winmain::SetWindowSize(1200);GameMenu::Toggle();GameMenu::SetLanguage("en");}
+        }
+        options::Options.Players=2;fresh(true);
+        table->JackpotScore=800000;
+        table->Message(MessageCode::SwitchToNextPlayer,0);
+        check("Second player starts at 500000",table->CurrentPlayer==1 && table->JackpotScore==500000);
+        table->Message(MessageCode::SwitchToNextPlayer,0);
+        check("First player keeps own jackpot",table->CurrentPlayer==0 && table->JackpotScore==800000);
+        options::Options.Players=1;fresh(false);
+        for(int i=1;i<=3;i++)
+        {
+            touch("a_targ22");
+            auto sink=control::WormholeSinkArray[0].get();
+            const auto prior=table->CurScore;
+            hit(sink,sink->EdgeList.front());
+            check("XP match awards 5000 and never locks",table->CurScore-prior==5000 && table->BallLockedCounter==0 && table->MultiballCount==1);
+            advance(420);
+        }
+        fresh(true);
+        for(int i=1;i<=3;i++)
+        {
+            touch("a_targ22");
+            auto sink=control::WormholeSinkArray[0].get();
+            const auto prior=table->CurScore;
+            pb::InfoTextBox->Clear();
+            hit(sink,sink->EdgeList.front());
+            check("Maxis match awards 10000 and shows its event",table->CurScore-prior==10000 && queued(i==3?Msg::STRING117:Msg::STRING102));
+            if(i==3) {
+                check("Three Meteor Storm lights flash",light("lite38")->FlasherOnFlag && light("lite39")->FlasherOnFlag && light("lite40")->FlasherOnFlag);
+            }
+            advance(420);
+            fprintf(report,"Lock %d, held %d, active %d, counter %d\n",i,table->BallLockedCounter,active(),table->MultiballCount);
+            check("Wormhole lock and timed release",table->BallLockedCounter==i%3 && active()==(i<3?1:3) && active()==table->MultiballCount);
+        }
+        for(int i=0;i<20;i++) pb::frame(5.f);
+        auto sprites=[&](){
+            int n=0;
+            for(auto ball:table->BallList)
+                if(ball->ActiveFlag && ball->RenderSprite && ball->RenderSprite->Bmp) ++n;
+            return n;
+        };
+        auto multiFrame=[&](const std::string& tag) {
+            capture(prefix+tag+".bmp",drawUi,false);
+            int visible=0;
+            fprintf(report,"%s",tag.c_str());
+            for(auto ball:table->BallList) if(ball->ActiveFlag && ball->RenderSprite) {
+                const auto p=proj::xform_to_2d(ball->Position);
+                fprintf(report," (%d,%d)%s",p.X,p.Y,ball->RenderSprite->HdBallVisible?"":" hidden");
+                if(ball->RenderSprite->HdBallVisible) ++visible;
+            }
+            fprintf(report,"\n");
+            return visible;
+        };
+        int drawn=0;
+        for(int i=0;i<7;i++) {
+            step(9);
+            drawn=std::max(drawn,multiFrame("multiball"+std::to_string(i)));
+        }
+        check("HD renderer draws three simultaneous balls",drawn==3);
+        check("All three balls have active sprites",sprites()==3);
+        check("Three balls advance in the simulator",active()==3);
+        light("lite200")->Message(MessageCode::TLightResetAndTurnOff,0);
+        light("lite199")->Message(MessageCode::TLightResetAndTurnOn,0);
+        for(int i=2;i>=1;i--)
+        {
+            if (int(table->BallList.size())>i)
+                table->Drain->Collision(table->BallList[i],nullptr,nullptr,0,nullptr);
+            advance(100);
+            check("Drain keeps the other balls in play",active()==i && table->MultiballCount==i && table->BallCount==3);
+            check("Replay remains lit until last ball",light("lite199")->light_on());
+        }
+        for(auto ball:table->BallList)
+            if(ball->ActiveFlag) { table->Drain->Collision(ball,nullptr,nullptr,0,nullptr); break; }
+        check("Replay saves last drain once",!light("lite199")->light_on() && table->BallCount==3 && light("lite200")->light_on());
+        fresh(true);
+        light("lite198")->MessageField=31;
+        control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+        touch("a_kout2");advance(900);
+        fprintf(report,"Maelstrom active %d, counter %d\n",active(),table->MultiballCount);
+        check("Maelstrom releases three and returns Hyperspace ball",active()==4 && table->MultiballCount==4 && !table->BallList[0]->CollisionComp);
+        drawn=0;
+        for(int i=0;i<9 && active()==4;i++) {
+            step(9);
+            drawn=std::max(drawn,multiFrame("maelstrom"+std::to_string(i)));
+        }
+        check("HD renderer draws four simultaneous balls",drawn==4);
+        fresh(false);
+        light("lite198")->MessageField=31;
+        control::MissionControl(MessageCode::ControlMissionComplete,nullptr);
+        touch("a_kout2");advance(900);
+        check("XP Maelstrom stays single-ball",active()==1 && table->MultiballCount==1);
+        fresh(false);
+        check("Return to XP restores a single ball",active()==1 && !table->MultiballFlag && !pb::MaxisRules);
+        check("All original XP table tests after switching back", verifyTableRules(report));
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_BALL_PREVIEW",SDL_FALSE))
     {
         auto& size = options::Options.BallSize;
@@ -217,6 +971,63 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     }
     check("cold start enters a live game and its native lamp show with the entire table visible",
           !GameMenu::IsOpen() && !winmain::single_step && pb::game_mode==GameModes::InGame && pb::MainTable->LightShowTimer);
+    if (SDL_GetHintBoolean("SPACECADET_VERIFY_INTERPOLATION",SDL_FALSE))
+    {
+        auto table=pb::MainTable;
+        check("HD graphics active even for old profiles",render::EnhancedGraphics && options::Options.EnhancedArt);
+        for (bool underside : {false,true})
+        for (auto bat : {table->FlipperL,table->FlipperR})
+        {
+            table->Message(MessageCode::Reset,0);
+            for (auto b : table->BallList) b->Disable();
+            auto edge=bat->FlipperEdge;
+            edge->set_control_points(edge->CurrentAngle);
+            const bool sideA=(edge->A1.Y+edge->A2.Y>edge->B1.Y+edge->B2.Y)==underside;
+            const auto a=sideA?edge->A1:edge->B1, b=sideA?edge->A2:edge->B2;
+            vector2 normal{a.Y-b.Y,b.X-a.X};
+            maths::normalize_2d(normal);
+            if ((normal.Y>0.f)!=underside) { normal.X*=-1; normal.Y*=-1; }
+            const float dt=1000.f/120.f;
+            const float speed=std::min(pb::BallMaxSpeed*.8f,26.f);
+            const float gap=speed*dt*.0005f;
+            auto ball=table->AddBall({(a.X+b.X)*.5f+normal.X*gap,(a.Y+b.Y)*.5f+normal.Y*gap});
+            if (!ball) { fclose(report); return false; }
+            ball->Direction={-normal.X,-normal.Y,0};
+            ball->Speed=speed;
+            pb::frame(dt);
+            auto distance=[&](const vector3& p){return (p.X-a.X)*normal.X+(p.Y-a.Y)*normal.Y;};
+            const auto end=ball->Position;
+            float closest=gap, impact=0.f;
+            for (int i=0;i<=1000;++i)
+            {
+                const float d=distance(ball->Sample(i/1000.f).position);
+                if (d<closest) { closest=d; impact=i/1000.f; }
+            }
+            const auto side=std::string(bat==table->FlipperL?"left":"right")+(underside?"-back":"");
+            fprintf(report,"%s: start %.6f impact %.6f at %.3f end %.6f\n",side.c_str(),
+                distance(ball->Sample(0.f).position),closest,impact,distance(end));
+            check("ball reaches the real flipper and rebounds without crossing its collision plane",
+                closest>=-.00001f && closest<.002f && impact>.3f && impact<.7f && distance(end)>.002f);
+            const auto center=proj::xform_to_2d(end);
+            SDL_Rect crop{center.X-30,center.Y-21,60,42};
+            const int tick=pb::time_ticks;
+            uint32_t hash{};
+            bool ok=true;
+            int index=0;
+            for (float alpha : {0.f,impact*.5f,impact,(1.f+impact)*.5f,1.f})
+            {
+                render::Interpolate(alpha);
+                ok &= visualChecks::capture(prefix+side+std::to_string(index++)+".bmp",crop,hash);
+                ok &= ball->RenderSprite->HdBallVisible && distance(ball->VisualPosition)>=-.00001f && pb::time_ticks==tick &&
+                    ball->Position.X==end.X && ball->Position.Y==end.Y && ball->Position.Z==end.Z;
+            }
+            check("five visible samples leave physics and game time untouched",ok);
+            ball->Disable();
+            render::update();
+            check("background captured",visualChecks::capture(prefix+side+"-base.bmp",crop,hash));
+        }
+        return fclose(report)==0 && passed;
+    }
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_BALL_CONTACT",SDL_FALSE))
     {
         auto table=pb::MainTable;
@@ -237,9 +1048,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         const int steps[]={8,18,42,150,240};
         for (int i=0;i<5;++i)
         {
-            for (int t=0;t<steps[i];++t) pb::frame(1000.f/120.f);
+            for (int t=0;t<steps[i];++t)
+            {
+                pb::frame(1000.f/120.f);
+                render::Interpolate(.5f);
+            }
             ball->Repaint();
             render::update();
+            render::Interpolate(.5f);
             float radius;
             const auto center=proj::BallImage(ball->Position,ball->Radius,radius);
             fprintf(report,"Contact %d: %.2f %.2f radius %.3f\n",i,center.X,center.Y,radius);
@@ -517,6 +1333,12 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         menuFrame(); menuFrame();
         auto panel=ImGui::FindWindowByName("##FlightMenu");
         const auto settingsId=panel->GetID(cabinetLocale::label(Ui::Settings));
+        if (!pb::FullTiltMode)
+        {
+            pad.axis(SDL_CONTROLLER_AXIS_LEFTY,28500); menuFrame(); menuFrame();
+            pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0); menuFrame();
+            check("left stick Down focuses table rules",ImGui::GetCurrentContext()->NavId==panel->GetID("##tableRules"));
+        }
         pad.axis(SDL_CONTROLLER_AXIS_LEFTY,28500);
         menuFrame(); menuFrame();
         pad.axis(SDL_CONTROLLER_AXIS_LEFTY,0);
@@ -860,7 +1682,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 const auto id=static_cast<Msg>(i);
                 if (!((id>=Msg::STRING101 && id<=Msg::STRING136) || (id>=Msg::STRING145 && id<=Msg::STRING201) ||
                       (id>=Msg::STRING205 && id<=Msg::STRING256) || (id>=Msg::STRING272 && id<=Msg::STRING277) ||
-                      (id>=Msg::STRING280 && id<=Msg::STRING288) || id==Msg::ControlJackpotDoubled)) continue;
+                      (id>=Msg::STRING280 && id<=Msg::STRING288) || id==Msg::ControlJackpotDoubled || id==Msg::MaxisJackpot)) continue;
                 ok &= cabinetLocale::hasTranslation(id);
                 const auto pattern=translations::GetTranslation(id);
                 if (id!=Msg::STRING123 && strstr(pattern,"%s")) {
@@ -882,7 +1704,29 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                     for (auto font : ImGui::GetIO().Fonts->Fonts) ok &= font->FindGlyphNoFallback((ImWchar)c)!=nullptr;
                 }
             }
+            auto readable=[&](const std::string& value){
+                if(value.empty() || value.find_first_of("{%}")!=std::string::npos) return false;
+                for(auto p=value.c_str();*p;) {
+                    unsigned c;
+                    p+=ImTextCharFromUtf8(&c,p,nullptr);
+                    if(c>=32) for(auto font:ImGui::GetIO().Fonts->Fonts)
+                        if(!font->FindGlyphNoFallback((ImWchar)c)) {
+                            fprintf(report,"  missing guide glyph %04x\\n",c);return false;
+                        }
+                }
+                return true;
+            };
+            for(int mode=0;mode<3;++mode) {
+                for(int i=0;i<31;++i) ok &= readable(guideText::title(i)) && readable(guideText::help(i,mode>0,mode==2));
+                for(int i=2;i<=18;++i) {
+                    const auto note=guideText::note(i,mode>0,mode==2);
+                    ok &= readable(guideText::mission(i,mode>0,mode==2)) && (note.empty() || readable(note));
+                }
+                for(int i=0;i<8;++i) ok &= readable(guideText::stage(i));
+            }
             GameMenu::Toggle(); ok &= panel("home");
+            GameMenu::Help(1,21); ok &= panel("guide"); GameMenu::Help();
+            GameMenu::Help(2,16,2); ok &= panel("missions"); GameMenu::Help();
             GameMenu::Settings(); ok &= panel("settings");
             GameMenu::Controls(); ok &= panel("controls");
             GameMenu::Scores(); ok &= panel("scores");
@@ -951,7 +1795,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         }
         options::Options.Music.V=true; // Expose the instrument selector in this isolated test profile.
         capture("",drawUi,false);
-        for (const char* key : {"##size","##ballSize","##cabinetPaint","##musicBank"}) {
+        for (const char* key : {"##tableRules","##size","##frameRate","##ballSize","##cabinetPaint","##musicBank"}) {
             const auto id=settings->GetID(key);
             ImGui::SetScrollY(settings,strcmp(key,"##musicBank")==0 ? settings->ScrollMax.y : 0.f);
             capture("",drawUi,false);
@@ -1267,6 +2111,18 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         }
         else if (strcmp(scoreTest,"settings-write")==0)
         {
+            const int refresh=fullscrn::GetRefreshRate();
+            fprintf(report,"Active monitor %d Hz, Auto %d FPS, %d updates/s\n",refresh,winmain::TargetFps,winmain::TargetUps);
+            check("new profiles follow the display",options::Options.AutoFrameRate.V &&
+                  winmain::TargetFps==(refresh<30 ? 60 : std::min(refresh,240)));
+            for (int hz : {0,-1,1,30,60,75,90,120,144,165,240,360,480,600})
+            {
+                winmain::SetDisplayRate(hz);
+                const int target=hz<30?60:std::min(hz,240);
+                check("Auto resolves the display rate, with fallback and cap",
+                      winmain::TargetFps==target && winmain::TargetUps==120);
+            }
+            winmain::UpdateFrameRate();
             check("a new profile enables the resume countdown by default", options::Options.ResumeCountdown.V);
             check("new profiles select GeneralUser GS at volume 50", options::Options.MusicBank.V == 1 && options::Options.MusicVolume.V == 50);
             inputChecks::tap(SDLK_F3);
@@ -1277,6 +2133,7 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                 inputChecks::key(key,false); menuFrame();
             };
             menuFrame(); menuFrame();
+            if (!pb::FullTiltMode) menuKey(SDLK_DOWN);
             menuKey(SDLK_DOWN);
             menuKey(SDLK_SPACE);
             menuFrame();
@@ -1292,6 +2149,22 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             capture(prefix+"settings-en.bmp",drawUi,false);
             GameMenu::SetLanguage("ru");
             menuFrame();
+            const auto rateId=settingsPanel->GetID("##frameRate");
+            for (int i=0;i<12 && ImGui::GetCurrentContext()->NavId!=rateId;++i) menuKey(SDLK_DOWN);
+            check("keyboard reaches frame rate",ImGui::GetCurrentContext()->NavId==rateId);
+            menuKey(SDLK_SPACE); menuFrame();
+            capture(prefix+"fps-ru.bmp",drawUi,false);
+            menuKey(SDLK_DOWN); menuKey(SDLK_SPACE);
+            check("30 FPS keeps 120 updates",!options::Options.AutoFrameRate.V &&
+                  winmain::TargetFps==30 && winmain::TargetUps==120);
+            menuKey(SDLK_SPACE); menuFrame(); menuKey(SDLK_UP); menuKey(SDLK_SPACE);
+            check("Auto re-reads this monitor",options::Options.AutoFrameRate.V &&
+                  winmain::TargetFps==(refresh<30 ? 60 : std::min(refresh,240)));
+            menuKey(SDLK_SPACE); menuFrame(); menuKey(SDLK_DOWN); menuKey(SDLK_DOWN); menuKey(SDLK_SPACE);
+            winmain::SetDisplayRate(240);
+            check("manual 60 FPS survives a display change",!options::Options.AutoFrameRate.V &&
+                  winmain::TargetFps==60 && winmain::TargetUps==120);
+            winmain::UpdateFrameRate();
             if (midi::HasInstrumentChoice())
             {
                 auto focusDown = [&](const char* label) {
@@ -1326,6 +2199,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         }
         else if (strcmp(scoreTest,"settings-read")==0)
         {
+            check("a fresh process restores explicit 60 FPS", !options::Options.AutoFrameRate.V &&
+                  winmain::TargetFps==60 && winmain::TargetUps==120);
             check("a fresh process restores the disabled countdown preference", !options::Options.ResumeCountdown.V);
             if (midi::HasInstrumentChoice())
                 check("a fresh process restores the HD edge preference", !options::Options.SmoothSilhouettes);
@@ -1583,12 +2458,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     const std::string initialLanguage=options::Options.Language.V;
     GameMenu::SetLanguage("en");
     auto english=capture(prefix+"game-en.bmp",drawUi,false);
-    fprintf(report,"Blue cabinet palette, integrated green/blue by aperture: score %.3f, status %.3f, mission %.3f.\n",
-            english.displayGreenOverBlue[0],english.displayGreenOverBlue[1],english.displayGreenOverBlue[2]);
-    for (int i : {1,2})
-        check(i==1?"status LEDs match the blue numeric display":"mission LEDs match the blue numeric display",
-              english.displayGreenOverBlue[i]>.40f &&
-              std::abs(english.displayGreenOverBlue[i]-english.displayGreenOverBlue[0])<.055f);
+    const auto& ratios=english.displayGreenOverBlue;
+    fprintf(report,"Blue cabinet palette, integrated green/blue: score %.3f, status %.3f, mission %.3f, ball %.3f, player %.3f.\n",
+            ratios[0],ratios[1],ratios[2],ratios[3],ratios[4]);
+    check("score keeps the reference cyan and violet palette",std::abs(ratios[0]-.57f)<.055f);
+    const char* panels[]={"score","status","mission","ball","player"};
+    for (int i : {1,2,3,4})
+        check((std::string(panels[i])+" LEDs match the blue numeric display").c_str(),
+              ratios[i]>.40f && std::abs(ratios[i]-ratios[0])<.055f);
     GameMenu::SetLanguage("ru");
     auto russian=capture(prefix+"game-ru.bmp",drawUi,false);
     check("Russian and English captures at the same simulation tick",
@@ -1601,10 +2478,10 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     check("cabinet menu rendered over game", menu.saved && menu.boardHash != moving.boardHash);
     for (const auto confirm : {SDLK_RETURN, SDLK_KP_ENTER, SDLK_SPACE})
     {
-        // From Resume, navigate past Settings and Controls to High scores.
+        // From Resume, navigate past the rule picker, Settings and Controls.
         capture("",drawUi,false);
         capture("",drawUi,false);
-        for (int i=0;i<3;++i)
+        for (int i=0;i<(pb::FullTiltMode?3:4);++i)
         {
             inputChecks::key(SDLK_DOWN,true);
             capture("",drawUi,false);
@@ -1635,6 +2512,9 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     inputChecks::tap(SDLK_F3);
     check("F3 pauses and starts the return countdown", paused && winmain::ResumeStage()==3 && !winmain::CanAdvanceGame());
     inputChecks::finishResumeCountdown();
+    // Hidden SDL windows accept fullscreen flags but keep their windowed
+    // framebuffer. Physical placement requires -showtest on a real desktop.
+    const bool shown = (SDL_GetWindowFlags(winmain::MainWindow) & SDL_WINDOW_SHOWN)!=0;
     inputChecks::tap(SDLK_F4);
     const bool fullscreen = (SDL_GetWindowFlags(winmain::MainWindow) & SDL_WINDOW_FULLSCREEN) != 0;
     const auto fullscreenLanguage=options::Options.Language.V;
@@ -1645,21 +2525,29 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
               fullscreen && shot.saved && shot.hintsAligned);
     }
     GameMenu::SetLanguage(fullscreenLanguage.c_str());
-    if (nativeHdr)
+    if (nativeHdr && shown)
     {
         auto full = capture("", drawUi, true);
+        SDL_DisplayMode desktop{};
+        check("fullscreen framebuffer matches the active display",
+              SDL_GetDesktopDisplayMode(SDL_GetWindowDisplayIndex(winmain::MainWindow),&desktop)==0 &&
+              full.width==desktop.w && full.height==desktop.h);
         fprintf(report, "HDR fullscreen %d x %d, peak %.1f encoded nits.\n", full.width,full.height,HdrOutput::LastPeak()*80);
         check("native fullscreen HDR", fullscreen && HdrOutput::Active() && HdrOutput::LastPeak()>2.0f);
         check("fullscreen cabinet letters and digits share HDR diode optics",matrixChecks61::compare(report));
     }
+    else if (nativeHdr)
+        fprintf(report,"SKIP  Physical fullscreen HDR requires -verify -showtest.\n");
     inputChecks::tap(SDLK_F4);
     check("F4 toggles fullscreen and returns to windowed", fullscreen &&
           (SDL_GetWindowFlags(winmain::MainWindow) & SDL_WINDOW_FULLSCREEN) == 0);
     check("first frames after changing size fill the canvas at the original aspect ratio",
           maximizeChecks631::checkFrameSize(report,prefix));
 #ifdef _WIN32
-    if (strcmp(SDL_GetCurrentVideoDriver(),"windows")==0)
+    if (shown && strcmp(SDL_GetCurrentVideoDriver(),"windows")==0)
         check("Windows maximize fills the monitor and F4 restores the previous window",maximizeChecks631::run(report));
+    else if (!shown)
+        fprintf(report,"SKIP  Native Windows maximize requires -verify -showtest.\n");
 #endif
     auto doubleClick=[&](bool poster) {
         fullscrn::window_size_changed();
@@ -1774,18 +2662,18 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
           russianTask==objective->Text && russianNext==queued->Text && options::GetSetting("Language","")=="ru");
     if (nativeHdr)
     {
-        fullscrn::set_screen_mode(1);
+        if (shown) fullscrn::set_screen_mode(1);
         capture("",drawUi,true);
         bool readable=true;
         for (unsigned i=0;i<2;++i)
         {
             auto matrix=HdrOutput::LastMatrix(i);
-            fprintf(report,"Fullscreen HDR %s panel: LEDs %.1f nits, unlit %.3f nits (Rec.709 Y).\n",
-                    i?"mission":"information",matrix.brightest,matrix.darkest);
+            fprintf(report,"%s HDR %s panel: LEDs %.1f nits, unlit %.3f nits (Rec.709 Y).\n",
+                    shown?"Fullscreen":"Windowed",i?"mission":"information",matrix.brightest,matrix.darkest);
             readable &= matrix.brightest>160.f && matrix.darkest<2.f;
         }
         check("both independent dynamic matrix panels exceed 160 nit reference white and keep black between LEDs",readable);
-        fullscrn::set_screen_mode(0);
+        if (shown) fullscrn::set_screen_mode(0);
     }
     fullscrn::set_screen_mode(1);
     const auto originalMode = pb::FairMode;

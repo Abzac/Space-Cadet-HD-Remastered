@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="hu">
+  <ui id="ManualRules">Maxis (kézikönyv)</ui>
+  <ui id="AllMissions">Minden küldetés</ui>
+  <ui id="StartAward">Kezdés</ui>
+  <ui id="EndAward">Jutalom</ui>
+  <ui id="ProgressLights">Haladásjelző fények</ui>
+  <ui id="PadTop">Felső</ui>
+  <ui id="PadMiddle">Középső</ui>
+  <ui id="PadBottom">Alsó</ui>
+  <ui id="PadAll">Mindhárom</ui>
+  <ui id="CurrentMission">Aktuális küldetés</ui>
+  <ui id="GuideNext">Tovább</ui>
+  <ui id="GuideClose">Bezárás</ui>
+  <ui id="RulesLabel">{game} szabályai</ui>
+  <ui id="TryRules">{game} szabályainak kipróbálása</ui>
   <ui id="EventVibration">Űreffektek rezgése</ui>
   <ui id="RumbleStrength">Kontrollerrezgés</ui>
   <ui id="Listen">Meghallgatás</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Beállítások</ui>
   <ui id="SmoothEdges">Élsimítás</ui>
   <ui id="BallSize">Golyó mérete</ui>
+  <ui id="TableRules">Asztalszabályok</ui>
+  <ui id="GuideTab">Útmutató</ui>
+  <ui id="FlightTab">Küldetések</ui>
   <ui id="SoundBank">Hangszínkészlet</ui>
   <ui id="Space">Szóköz</ui>
   <ui id="Square">Négyzet</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Háromszög</ui>
   <ui id="Up">Fel</ui>
   <ui id="WindowHelp"> · Ablakméret</ui>
+  <ui id="FrameRate">Képkockasebesség</ui>
+  <ui id="AutoFrameRate">Automatikus</ui>
   <ui id="WindowSize">Ablakméret</ui>
   <message id="STRING101">Jutalomjáték</message>
   <message id="STRING102">Zárolt golyó</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot
 %ld</message>
   <message id="STRING116">Jackpot kijátszva</message>
-  <message id="STRING117">Golyóözön</message>
+  <message id="STRING117">Meteorvihar</message>
+  <message id="MaxisJackpot">Főnyeremény!
+%ld</message>
   <message id="STRING118">Rámpa bónusz</message>
   <message id="STRING119">Fények bekapcsolva</message>
   <message id="STRING120">Rámpa bónusz kijátszva</message>
@@ -282,17 +303,17 @@ Maradt: %d</message>
   <message id="STRING247">Csúzlitalálatok
 Maradt: %d</message>
   <message id="STRING248">Cél a hipertér csatorna és kilövőállás</message>
-  <message id="STRING249">Dominócélok kilövése
-Maradt: %d</message>
-  <message id="STRING250">Vegyes célpontok kilövése
-Maradt: %d</message>
-  <message id="STRING251">Belépés a folyosóba
-Maradt: %d</message>
-  <message id="STRING252">Lője fel a golyót az üzemanyagcsatornán</message>
-  <message id="STRING253">Találja el a kilövőállást</message>
-  <message id="STRING254">Találja el a zászlócélokat</message>
-  <message id="STRING255">Találjon el egy féreglyukat</message>
-  <message id="STRING256">Maelström megfékezéséhez fel a hipertér csatornán</message>
+  <message id="STRING249">Sárga célok ledöntése
+Hátra van %d</message>
+  <message id="STRING250">Fix célok eltalálása
+Hátra van %d</message>
+  <message id="STRING251">Áthaladás a sávokon
+Hátra van %d</message>
+  <message id="STRING252">Érd el a 6. üzemanyag-érzékelőt</message>
+  <message id="STRING253">Lőj fel a rámpára</message>
+  <message id="STRING254">Forgass meg egy zászlót</message>
+  <message id="STRING255">Lépj be egy féreglyukba</message>
+  <message id="STRING256">A végén lőj a hipertérbe</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Hiba:</message>
   <message id="STRING271">Nincs másik asztal.</message>

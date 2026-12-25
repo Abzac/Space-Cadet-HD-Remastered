@@ -97,6 +97,7 @@ int TFlipper::Message(MessageCode code, float value)
 		break;
 	case MessageCode::PlayerChanged:
 	case MessageCode::Reset:
+		BeginMotion();
 		if (MessageField)
 		{
 			FlipperEdge->CurrentAngle = 0;
@@ -122,15 +123,23 @@ void TFlipper::Collision(TBall*, vector2*, vector2*, float, TEdgeSegment*)
 	// TFlipperEdge handles contacts for the moving and stationary bat.
 }
 
-void TFlipper::UpdateSprite()
+int TFlipper::CurrentSprite() const
 {
 	auto bmpCountSub1 = static_cast<int>(ListBitmap->size()) - 1;
 	auto newBmpIndex = static_cast<int>(floor(FlipperEdge->CurrentAngle / FlipperEdge->AngleMax * bmpCountSub1 + 0.5f));
-	newBmpIndex = Clamp(newBmpIndex, 0, bmpCountSub1);
-	if (BmpIndex == newBmpIndex)
-		return;
+	return Clamp(newBmpIndex, 0, bmpCountSub1);
+}
 
-	BmpIndex = newBmpIndex;
+void TFlipper::DrawSample(float alpha) const
+{
+	// Show the bat used by the collision solver for that same sweep.
+	const auto index = static_cast<size_t>(alpha * slices.size());
+	SpriteSet(index < slices.size() ? slices[index] : BmpIndex);
+}
+
+void TFlipper::UpdateSprite()
+{
+	BmpIndex = CurrentSprite();
 	SpriteSet(BmpIndex);
 }
 

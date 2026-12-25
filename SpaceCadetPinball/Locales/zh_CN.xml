@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="zh_CN">
+  <ui id="ManualRules">Maxis（按手册）</ui>
+  <ui id="AllMissions">所有任务</ui>
+  <ui id="StartAward">开始</ui>
+  <ui id="EndAward">奖励</ui>
+  <ui id="ProgressLights">进度灯</ui>
+  <ui id="PadTop">上</ui>
+  <ui id="PadMiddle">中</ui>
+  <ui id="PadBottom">下</ui>
+  <ui id="PadAll">全部三个</ui>
+  <ui id="CurrentMission">当前任务</ui>
+  <ui id="GuideNext">下一项</ui>
+  <ui id="GuideClose">关闭</ui>
+  <ui id="RulesLabel">{game} 规则</ui>
+  <ui id="TryRules">试用 {game} 规则</ui>
   <ui id="EventVibration">太空音效振动</ui>
   <ui id="RumbleStrength">手柄振动</ui>
   <ui id="Listen">试听</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">设置</ui>
   <ui id="SmoothEdges">平滑物体边缘</ui>
   <ui id="BallSize">弹球大小</ui>
+  <ui id="TableRules">球桌规则</ui>
+  <ui id="GuideTab">指南</ui>
+  <ui id="FlightTab">任务</ui>
   <ui id="SoundBank">音色库</ui>
   <ui id="Space">空格</ui>
   <ui id="Square">方块</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">三角</ui>
   <ui id="Up">上</ui>
   <ui id="WindowHelp"> · 窗口大小</ui>
+  <ui id="FrameRate">帧率</ui>
+  <ui id="AutoFrameRate">自动</ui>
   <ui id="WindowSize">窗口大小</ui>
   <message id="STRING101">奖励重玩</message>
   <message id="STRING102">锁定的球</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">中头奖了
 %ld</message>
   <message id="STRING116">启动头奖</message>
-  <message id="STRING117">多个球</message>
+  <message id="STRING117">流星暴</message>
+  <message id="MaxisJackpot">大奖！
+%ld</message>
   <message id="STRING118">坡道奖分</message>
   <message id="STRING119">增加灯光</message>
   <message id="STRING120">已设好坡道奖分</message>
@@ -282,17 +303,17 @@
   <message id="STRING247">弹回击中
 剩余次数：%d</message>
   <message id="STRING248">击中超空间斜槽或发射坡道</message>
-  <message id="STRING249">丢弃目标击中
-剩余次数：%d</message>
-  <message id="STRING250">发现目标击中
-剩余次数：%d</message>
-  <message id="STRING251">航道通行
-剩余次数：%d</message>
-  <message id="STRING252">将球射到燃料斜槽</message>
-  <message id="STRING253">击中发射坡道</message>
-  <message id="STRING254">击中旗帜</message>
-  <message id="STRING255">击中虫孔</message>
-  <message id="STRING256">进入超空间斜槽，结束大旋涡</message>
+  <message id="STRING249">击倒黄靶
+还剩%d次</message>
+  <message id="STRING250">击中固定靶
+还剩%d次</message>
+  <message id="STRING251">通过球道
+还剩%d次</message>
+  <message id="STRING252">到达第六个燃料感应器</message>
+  <message id="STRING253">上紫色坡道</message>
+  <message id="STRING254">转动任意一面旗</message>
+  <message id="STRING255">进入任意虫洞</message>
+  <message id="STRING256">进入超空间，结束大旋涡</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">错误：</message>
   <message id="STRING271">无法找到其它桌面。</message>

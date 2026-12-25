@@ -251,7 +251,7 @@ int TPinballTable::AddScore(int score)
 	if (JackpotScoreFlag)
 	{
 		JackpotScore += score;
-		const auto jackpotLimit = !pb::FullTiltMode ? 5000000 : 10000000;
+		const auto jackpotLimit = pb::MaxisRules ? 10000000 : 5000000;
 		if (JackpotScore > jackpotLimit)
 			JackpotScore = jackpotLimit;
 	}
@@ -458,12 +458,6 @@ int TPinballTable::Message(MessageCode code, float value)
 			LightShowTimer = timer::set(time, this, LightShow_timeout);
 		}
 
-		if (pb::FullTiltMode)
-		{
-			// Multi-ball is FT exclusive feature, at least for now.
-			MultiballFlag = true;
-			JackpotScore = 500000;
-		}
 		midi::play_track(MidiTracks::Track1, pb::FullTiltMode);
 		break;
 	case MessageCode::PlungerRelaunchBall:
@@ -581,13 +575,14 @@ int TPinballTable::Message(MessageCode code, float value)
 		ReflexShotScore = 0;
 		BonusScore = 10000;
 		BonusScoreFlag = false;
-		JackpotScore = 20000;
+		// Seed before the new game copies this value to every player.
+		JackpotScore = pb::MaxisRules ? 500000 : 20000;
 		JackpotScoreFlag = false;
 		UnknownP71 = 0;
 		ExtraBalls = 0;
 		MultiballCount = 0;
 		BallLockedCounter = 0;
-		MultiballFlag = false;
+		MultiballFlag = pb::MaxisRules;
 		UnknownP78 = 0;
 		ReplayActiveFlag = 0;
 		ReplayTimer = 0;

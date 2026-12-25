@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="nb">
+  <ui id="ManualRules">Maxis (håndbok)</ui>
+  <ui id="AllMissions">Alle oppdrag</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Belønning</ui>
+  <ui id="ProgressLights">Fremdriftslys</ui>
+  <ui id="PadTop">Øverst</ui>
+  <ui id="PadMiddle">Midten</ui>
+  <ui id="PadBottom">Nederst</ui>
+  <ui id="PadAll">Alle tre</ui>
+  <ui id="CurrentMission">Aktivt oppdrag</ui>
+  <ui id="GuideNext">Neste</ui>
+  <ui id="GuideClose">Lukk</ui>
+  <ui id="RulesLabel">Regler for {game}</ui>
+  <ui id="TryRules">Prøv reglene for {game}</ui>
   <ui id="EventVibration">Vibrasjon ved romeffekter</ui>
   <ui id="RumbleStrength">Kontrollervibrasjon</ui>
   <ui id="Listen">Lytt</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Innstillinger</ui>
   <ui id="SmoothEdges">Glatt ut kanter</ui>
   <ui id="BallSize">Kulestørrelse</ui>
+  <ui id="TableRules">Bordregler</ui>
+  <ui id="GuideTab">Guide</ui>
+  <ui id="FlightTab">Oppdrag</ui>
   <ui id="SoundBank">Lydbank</ui>
   <ui id="Space">Mellomrom</ui>
   <ui id="Square">Firkant</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Trekant</ui>
   <ui id="Up">Opp</ui>
   <ui id="WindowHelp"> · Vindusstørrelse</ui>
+  <ui id="FrameRate">Bildefrekvens</ui>
+  <ui id="AutoFrameRate">Automatisk</ui>
   <ui id="WindowSize">Vindusstørrelse</ui>
   <message id="STRING101">Vunnet nytt spill</message>
   <message id="STRING102">Låst ball</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot
 %ld</message>
   <message id="STRING116">Jackpot aktivert</message>
-  <message id="STRING117">Multiball</message>
+  <message id="STRING117">Meteorstorm</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Rampebonus</message>
   <message id="STRING119">Lagt til lys</message>
   <message id="STRING120">Rampebonus på</message>
@@ -282,17 +303,17 @@ passeringer: %d</message>
   <message id="STRING247">Trampoline-
 treff: %d</message>
   <message id="STRING248">Traff Hyperromsjakt eller utskytingsrampe</message>
-  <message id="STRING249">Gjenstående trufne
-bombemål: %d</message>
-  <message id="STRING250">Gjenstående
-blinkmåltreff: %d</message>
-  <message id="STRING251">Gjenstående
-banepasseringer: %d</message>
-  <message id="STRING252">Skyt ball opp drivstoffsjakt</message>
-  <message id="STRING253">Truffet utskytingsrampe</message>
-  <message id="STRING254">Traff flagg</message>
-  <message id="STRING255">Traff ormebol</message>
-  <message id="STRING256">Hyperromsjakt for å avslutte malstrøm</message>
+  <message id="STRING249">Skyt ned gule mål
+Gjenstår %d</message>
+  <message id="STRING250">Treff faste mål
+Gjenstår %d</message>
+  <message id="STRING251">Passer baner
+Gjenstår %d</message>
+  <message id="STRING252">Nå drivstoffsensor 6</message>
+  <message id="STRING253">Ta den lilla rampen</message>
+  <message id="STRING254">Snurr på et flagg</message>
+  <message id="STRING255">Treff et ormehull</message>
+  <message id="STRING256">Avslutt i hyperrommet</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Feil:</message>
   <message id="STRING271">Finner ikke andre bord.</message>

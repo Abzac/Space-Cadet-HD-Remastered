@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="cs">
+  <ui id="ManualRules">Maxis (dle příručky)</ui>
+  <ui id="AllMissions">Všechny mise</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Odměna</ui>
+  <ui id="ProgressLights">Světla postupu</ui>
+  <ui id="PadTop">Horní</ui>
+  <ui id="PadMiddle">Prostřední</ui>
+  <ui id="PadBottom">Dolní</ui>
+  <ui id="PadAll">Všechny tři</ui>
+  <ui id="CurrentMission">Aktuální mise</ui>
+  <ui id="GuideNext">Další</ui>
+  <ui id="GuideClose">Zavřít</ui>
+  <ui id="RulesLabel">Pravidla {game}</ui>
+  <ui id="TryRules">Vyzkoušet pravidla {game}</ui>
   <ui id="EventVibration">Vibrace vesmírných efektů</ui>
   <ui id="RumbleStrength">Vibrace ovladače</ui>
   <ui id="Listen">Poslechnout</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Nastavení</ui>
   <ui id="SmoothEdges">Vyhlazení hran</ui>
   <ui id="BallSize">Velikost kuličky</ui>
+  <ui id="TableRules">Pravidla stolu</ui>
+  <ui id="GuideTab">Průvodce</ui>
+  <ui id="FlightTab">Mise</ui>
   <ui id="SoundBank">Zvuková banka</ui>
   <ui id="Space">Mezerník</ui>
   <ui id="Square">Čtverec</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Trojúhelník</ui>
   <ui id="Up">Nahoru</ui>
   <ui id="WindowHelp"> · Velikost okna</ui>
+  <ui id="FrameRate">Snímková frekvence</ui>
+  <ui id="AutoFrameRate">Automaticky</ui>
   <ui id="WindowSize">Velikost okna</ui>
   <message id="STRING101">Ocenění novým míčkem</message>
   <message id="STRING102">Míček uzamčen</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Ocenění jackpotem
 %ld</message>
   <message id="STRING116">Jackpot aktivován</message>
-  <message id="STRING117">Více míčků</message>
+  <message id="STRING117">Meteorický roj</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Ocenění bonusem rampy</message>
   <message id="STRING119">Odlehčení</message>
   <message id="STRING120">Bonus rampy zapnut</message>
@@ -282,17 +303,17 @@ Zbývá: %d</message>
   <message id="STRING247">Odražené trefy
 Zbývá: %d</message>
   <message id="STRING248">Trefte hyperprostorovou klouzačku nebo odpalovací rampu</message>
-  <message id="STRING249">Trefa zničení cíle
-Zbývá: %d</message>
-  <message id="STRING250">Trefa zobrazeného cíle
-Zbývá: %d</message>
-  <message id="STRING251">Překročení pruhu
-Zbývá: %d</message>
-  <message id="STRING252">Trefte míčkem palivovou klouzačku</message>
-  <message id="STRING253">Trefte odpalovací rampu</message>
-  <message id="STRING254">Trefte vlajky</message>
-  <message id="STRING255">Trefte červí díru</message>
-  <message id="STRING256">Hyperprostorová klouzačka, ukončující hvězdný vír</message>
+  <message id="STRING249">Srazte žluté terče
+Zbývá %d</message>
+  <message id="STRING250">Trefte pevné terče
+Zbývá %d</message>
+  <message id="STRING251">Projeďte drahami
+Zbývá %d</message>
+  <message id="STRING252">Šesté palivové čidlo</message>
+  <message id="STRING253">Vyjeďte po rampě</message>
+  <message id="STRING254">Roztočte vlajku</message>
+  <message id="STRING255">Vjeďte do červí díry</message>
+  <message id="STRING256">Dokončete vír v hyperprostoru</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Chyba:</message>
   <message id="STRING271">Nelze nalézt další stoly.</message>

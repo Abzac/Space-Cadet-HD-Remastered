@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "RailReflections.h"
 #include "HdRenderer.h"
+#include "GuideProfile35.h"
 
 namespace
 {
@@ -18,6 +19,7 @@ namespace
         uint16_t x, y;
         float rx, ry, rz, strength;
         bool extra;
+        bool shooter = false;
     };
     std::vector<Site> sites[Rows][Cols];
     std::vector<uint32_t> buffer;
@@ -28,12 +30,6 @@ namespace
     // Center and width of the exposed face of each stamped guide, in table
     // pixels. Sections end at each painted coupler. The plunger trough itself
     // has an orange wear strip; only its steel sidewall is designated here.
-    const Point leftWire[] = {
-        {58.1f,319.8f,.74f}, {64.3f,325.0f,.90f}, {79.4f,336.9f,1.02f},
-        {98.6f,351.4f,1.05f}, {117.6f,365.3f,1.0f}, {131.0f,375.5f,.82f}};
-    const Point rightWire[] = {
-        {235.7f,375.4f,.82f}, {247.7f,366.2f,1.0f}, {266.2f,352.4f,1.1f},
-        {279.8f,340.6f,1.0f}, {285.2f,335.9f,.80f}};
     const Point shooterInner[] = {
         {295.8f,260.0f,1.48f}, {297.5f,277,1.65f}, {300.6f,300,1.68f},
         {303.9f,325,1.63f}, {306.4f,345,1.57f}, {308.6f,365,1.62f}, {310.1f,375,1.40f}};
@@ -75,7 +71,39 @@ namespace
             2*nz*nx,2*nz*ny,2*nz*nz-1.f,strength,extra});
     }
 
-    template<size_t N> void trace(const Point (&points)[N], const SDL_Surface* art, float polish, bool extra=false, bool wire=false)
+    // Both mask and reflections follow the actual new metal, including
+    // the rounded end. 107.bmp alone still contains the original curved art.
+    void traceWire(const guideProfile35::Rail& rail)
+    {
+        using namespace guideProfile35;
+        const float length=hypotf(rail.x1-rail.x0,rail.y1-rail.y0);
+        const float tx=(rail.x1-rail.x0)/length, ty=(rail.y1-rail.y0)/length;
+        const float sign=tx<0 ? -1.f : 1.f;
+        const int x0=int(std::min(rail.x0,rail.x1))-16, x1=int(std::max(rail.x0,rail.x1))+16;
+        for(int iy=WireTop;iy<WireBottom;++iy)
+            for(int ix=x0;ix<=x1;++ix)
+            {
+                const float u=ix+.5f-rail.x0, v=iy+.5f-rail.y0;
+                const float s=u*tx+v*ty, q=(-u*ty+v*tx)*sign;
+                if(s<=-8.f || s>=length+radius+fringe || fabsf(q)>=radius+fringe) continue;
+                const float r=hypotf(q,std::max(0.f,s-length));
+                const float alpha=edge(r)*curve((s+8.f)/7.f);
+                if(alpha<=0.f) continue;
+                returnMask[iy-WireTop][ix]=uint8_t(255.f*alpha+.5f);
+                if(r>=radius) continue;
+                const auto metal=steel(s,q,r);
+                const float neutral=sat((metal.b-34.f)/32.f);
+                const float strength=.32f*neutral*alpha*sat((184.f-metal.g)/64.f);
+                if(strength<.02f) continue;
+                const float transverse=q/radius*sign;
+                const float nx=-ty*transverse, ny=tx*transverse;
+                const float nz=sqrtf(std::max(0.f,1.f-transverse*transverse));
+                sites[iy/(S*Tile)][ix/(S*Tile)].push_back({uint16_t(ix),uint16_t(iy),
+                    2*nz*nx,2*nz*ny,2*nz*nz-1.f,strength,false});
+            }
+    }
+
+    template<size_t N> void trace(const Point (&points)[N], const SDL_Surface* art, float polish, bool extra=false)
     {
         float xmin = Width, xmax = 0, ymin = Height, ymax = 0;
         for (const auto& p : points)
@@ -97,18 +125,6 @@ namespace
                     const float dx = x-a.x-u*vx, dy = y-a.y-u*vy;
                     const float w = a.halfWidth+u*(b.halfWidth-a.halfWidth);
                     const float r2 = (dx*dx+dy*dy)/(w*w);
-                    if (wire && r2<2.56f && iy>=WireTop && iy<WireBottom)
-                    {
-                        // The painted ridge varies by a few HD texels along
-                        // the curve. Use the actual silver outline at its edges.
-                        const auto row = reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(art->pixels)+iy*art->pitch);
-                        const auto c=row[ix];
-                        const int low=std::min({int(c&255),int(c>>8&255),int(c>>16&255)});
-                        const float edge=sat((float(low)-64.f)/80.f);
-                        const float core=sat((1.f-sqrtf(r2))*7.f);
-                        auto& alpha=returnMask[iy-WireTop][ix];
-                        alpha=std::max(alpha,uint8_t(255.f*std::max(edge,core)));
-                    }
                     if (r2 >= best) continue;
                     best = r2;
                     const float t = (dx*vy-dy*vx)/(w*length2);
@@ -116,11 +132,6 @@ namespace
                 }
                 if (best >= 1) continue;
                 float shine=polish*sat((1-best)*9.f);
-                if (wire)
-                {
-                    const auto row=reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(art->pixels)+iy*art->pitch);
-                    shine*=sat((184.f-float((row[ix]>>8)&255))/64.f);
-                }
                 bakeSite(art,ix,iy,nx,ny,shine,extra);
             }
     }
@@ -181,7 +192,15 @@ float RailReflections::ReturnCoverage(int x,int y)
     return returnMask[y-WireTop][x]/255.f;
 }
 
-void RailReflections::Init(const std::string& dir)
+void RailReflections::AddShooterSample(int x, int y, float nx, float ny, float strength)
+{
+    if (!ready || strength < .012f) return;
+    const float nz = std::sqrt(std::max(0.f, 1.f-nx*nx-ny*ny));
+    sites[y/(S*Tile)][x/(S*Tile)].push_back({uint16_t(x),uint16_t(y),
+        2*nz*nx,2*nz*ny,2*nz*nz-1.f,strength,false,true});
+}
+
+void RailReflections::Init(const std::string& dir, bool mappedShooter)
 {
     Shutdown();
     auto src = SDL_LoadBMP((dir+"107.bmp").c_str());
@@ -191,10 +210,12 @@ void RailReflections::Init(const std::string& dir)
     if (!art) return;
     if (art->w==Width*S && art->h==Height*S)
     {
-        trace(leftWire,art,.32f,false,true); trace(rightWire,art,.32f,false,true);
-        trace(shooterInner,art,.73f); trace(shooterOuter,art,.73f);
+        traceWire(guideProfile35::leftRail); traceWire(guideProfile35::rightRail);
+        if (!mappedShooter) {
+            trace(shooterInner,art,.73f); trace(shooterOuter,art,.73f);
+            trace(upperCorner,art,.67f); trace(shooterCorner,art,.67f);
+        }
         trace(upperReturn,art,.69f); trace(upperRun,art,.69f);
-        trace(upperCorner,art,.67f); trace(shooterCorner,art,.67f);
         trace(leftReturn,art,.55f,true);
         stampedFace(art,{282.6f,252.7f,2.69f},{297.7f,245.8f,2.74f}, .42f,.29f,.57f);
         stampedFace(art,{136.2f,30.4f,2.29f},{141.4f,37.9f,2.38f}, .39f,.28f,.52f);
@@ -255,15 +276,17 @@ void RailReflections::Draw(SDL_Renderer* renderer, const SDL_FRect& dest, int vi
                 const uint32_t c=ball[by*side+bx];
                 if ((c>>24)<190) continue;
                 const float falloff = sat((11.2f-dist2)/7.f);
-                const float edge = sat((1-impact2)*(p.extra ? 2.5f : 6.f));
+                const float edge = sat((1-impact2)*(p.shooter ? 1.55f : p.extra ? 2.5f : 6.f));
                 // Preserve the bright ridge on the thin return wires. The
                 // steel reflection belongs to the shoulders of the wire.
                 const float wire = ReturnCoverage(p.x,p.y);
                 const float ridge = wire>0.f ? sat((p.rz-.35f)/.5f) : 0.f;
-                const int alpha = int(255*p.strength*falloff*edge*(1.f-ridge));
+                // Fade the last samples when the real sphere slips behind a bridge.
+                const float uncovered=p.shooter ? sat((float(c>>24)-190.f)/65.f) : 1.f;
+                const int alpha = int(255*p.strength*falloff*edge*(1.f-ridge)*uncovered);
                 if (alpha<3) continue;
                 if (!visibleCount) buffer.assign(w*h,0);
-                const auto reflected = p.extra || wire>0 ?
+                const auto reflected = p.extra || wire>0 || p.shooter ?
                     brushedBall(ball,side,bx,by,std::max(1,int(radius*S*.09f))) : c;
                 buffer[(p.y-top)*w+p.x-left] = (uint32_t(alpha)<<24) | (reflected&0xffffff);
                 ++visibleCount;

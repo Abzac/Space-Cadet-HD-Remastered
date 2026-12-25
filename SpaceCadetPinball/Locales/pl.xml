@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="pl">
+  <ui id="ManualRules">Maxis (wg instrukcji)</ui>
+  <ui id="AllMissions">Wszystkie misje</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Nagroda</ui>
+  <ui id="ProgressLights">Lampki postępu</ui>
+  <ui id="PadTop">Górny</ui>
+  <ui id="PadMiddle">Środkowy</ui>
+  <ui id="PadBottom">Dolny</ui>
+  <ui id="PadAll">Wszystkie trzy</ui>
+  <ui id="CurrentMission">Bieżąca misja</ui>
+  <ui id="GuideNext">Dalej</ui>
+  <ui id="GuideClose">Zamknij</ui>
+  <ui id="RulesLabel">Zasady {game}</ui>
+  <ui id="TryRules">Wypróbuj zasady {game}</ui>
   <ui id="EventVibration">Wibracje efektów kosmicznych</ui>
   <ui id="RumbleStrength">Wibracje kontrolera</ui>
   <ui id="Listen">Odsłuchaj</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Ustawienia</ui>
   <ui id="SmoothEdges">Wygładzanie krawędzi</ui>
   <ui id="BallSize">Rozmiar kulki</ui>
+  <ui id="TableRules">Zasady stołu</ui>
+  <ui id="GuideTab">Poradnik</ui>
+  <ui id="FlightTab">Misje</ui>
   <ui id="SoundBank">Bank brzmień</ui>
   <ui id="Space">Spacja</ui>
   <ui id="Square">Kwadrat</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Trójkąt</ui>
   <ui id="Up">Góra</ui>
   <ui id="WindowHelp"> · Rozmiar okna</ui>
+  <ui id="FrameRate">Liczba klatek na sekundę</ui>
+  <ui id="AutoFrameRate">Automatycznie</ui>
   <ui id="WindowSize">Rozmiar okna</ui>
   <message id="STRING101">Powtórzenie gry</message>
   <message id="STRING102">Kulka zablokowana</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Pula nagród przyznana
 %ld</message>
   <message id="STRING116">Pula nagród aktywna</message>
-  <message id="STRING117">Kilka kulek</message>
+  <message id="STRING117">Deszcz meteorów</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Premia pomostu przyznana</message>
   <message id="STRING119">Światełko dodane</message>
   <message id="STRING120">Premia pomostu włączona</message>
@@ -282,17 +303,17 @@ Pozostało: %d</message>
   <message id="STRING247">Trafienia odbicia
 Pozostało: %d</message>
   <message id="STRING248">Celuj w rynnę hiperprzestrzeni lub pomost ładowania</message>
-  <message id="STRING249">Trafienia tarcz strącania
+  <message id="STRING249">Zbij żółte cele
 Pozostało: %d</message>
-  <message id="STRING250">Trafienia tarcz punktowych
+  <message id="STRING250">Traf w stałe cele
 Pozostało: %d</message>
-  <message id="STRING251">Przejścia po torach
+  <message id="STRING251">Przejedź przez tory
 Pozostało: %d</message>
-  <message id="STRING252">Wprowadź kulkę w rynnę paliwa</message>
-  <message id="STRING253">Celuj w pomost ładowania</message>
-  <message id="STRING254">Celuj we flagi</message>
-  <message id="STRING255">Celuj w tunel czasoprzestrzenny</message>
-  <message id="STRING256">Rynna hiperprzestrzeni zamyka Wir</message>
+  <message id="STRING252">Dotrzyj do 6. czujnika paliwa</message>
+  <message id="STRING253">Wjedź na rampę</message>
+  <message id="STRING254">Obróć flagę</message>
+  <message id="STRING255">Wjedź do tunelu</message>
+  <message id="STRING256">Na koniec wleć w hiperprzestrzeń</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Błąd:</message>
   <message id="STRING271">Nie można odnaleźć innych stołów.</message>

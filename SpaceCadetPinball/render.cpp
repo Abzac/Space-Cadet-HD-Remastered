@@ -8,6 +8,7 @@
 #include "score.h"
 #include "TPinballTable.h"
 #include "TBall.h"
+#include "TFlipper.h"
 #include "TFlagSpinner.h"
 #include "winmain.h"
 #include "DebugOverlay.h"
@@ -20,7 +21,7 @@ int render::zmap_offsetX, render::zmap_offsetY, render::offset_x, render::offset
 rectangle_type render::vscreen_rect;
 gdrv_bitmap8 *render::vscreen, *render::background_bitmap, *render::ball_bitmap[20];
 zmap_header_type* render::zscreen;
-SDL_Rect render::DestinationRect{};
+SDL_Rect render::DestinationRect{}, render::GuideRect{};
 bool render::EnhancedGraphics = true;
 int render::HdAssetCount{};
 std::vector<EmissiveRegion> render::EmissiveRegions;
@@ -150,16 +151,28 @@ void render::recreate_screen_texture()
 	vscreen->CreateTexture(options::Options.LinearFiltering ? "linear" : "nearest", SDL_TEXTUREACCESS_STREAMING);
 }
 
-void render::update()
+void render::Interpolate(float alpha)
+{
+	if (!pb::MainTable) return;
+	alpha = Clamp(alpha, 0.f, 1.f);
+	for (auto ball : pb::MainTable->BallList)
+		if (ball->ActiveFlag && ball->RenderSprite->Bmp)
+			ball->DrawPose(ball->Sample(alpha));
+	for (auto bat : pb::MainTable->FlipperList)
+		bat->DrawSample(alpha);
+	update(true);
+}
+
+void render::update(bool presentationOnly)
 {
 	unpaint_balls();
-	HdRenderer::AnimateDischarges(sprite_list);
+	if (!presentationOnly) HdRenderer::AnimateDischarges(sprite_list);
 
 	// Clip dirty sprites with vScreen, clear clipping (dirty) rectangles
 	for (const auto sprite : sprite_list)
 	{
-		if (sprite->Spinner) sprite->Spinner->RefreshVisualPhase();
-		if (sprite->HdPlunger) HdRenderer::UpdatePlunger(*sprite);
+		if (!presentationOnly && sprite->Spinner) sprite->Spinner->RefreshVisualPhase();
+		if (!presentationOnly && sprite->HdPlunger) HdRenderer::UpdatePlunger(*sprite);
 		if (!sprite->DirtyFlag)
 			continue;
 
@@ -167,7 +180,7 @@ void render::update()
 		switch (sprite->VisualType)
 		{
 		case VisualTypes::Sprite:
-			if (sprite->Spinner || sprite->HdPlunger || sprite->HdMountX)
+			if (sprite->Spinner || sprite->HdPlunger || sprite->HasHdMount())
 				sprite->DirtyRect = sprite->BoundingRect;
 			else if (sprite->DirtyRectPrev.Width > 0)
 				maths::enclosing_box(sprite->DirtyRectPrev, sprite->BmpRect, sprite->DirtyRect);
@@ -250,7 +263,7 @@ void render::repaint(const render_sprite& sprite)
 		{
 			if (refSprite->Spinner) refSprite->Spinner->PaintHd(sprite.DirtyRect);
 			if (refSprite->HdPlunger) HdRenderer::PaintPlunger(*refSprite, sprite.DirtyRect);
-			if (refSprite->HdMountX) HdRenderer::PaintMountedLamp(*refSprite, sprite.DirtyRect);
+			if (refSprite->HasHdMount()) HdRenderer::PaintMountedLamp(*refSprite, sprite.DirtyRect);
 			if (maths::rectangle_clip(refSprite->BmpRect, sprite.DirtyRect, &clipRect))
 				zdrv::paint(
 					clipRect.Width,
@@ -267,7 +280,7 @@ void render::repaint(const render_sprite& sprite)
 					refSprite->ZMap,
 					clipRect.XPosition + refSprite->ZMapOffestY - refSprite->BmpRect.XPosition,
 					clipRect.YPosition + refSprite->ZMapOffestX - refSprite->BmpRect.YPosition,
-					!refSprite->Spinner && !refSprite->HdPlunger && !refSprite->HdMountX);
+					!refSprite->Spinner && !refSprite->HdPlunger && !refSprite->HasHdMount());
 		}
 	}
 }
@@ -481,7 +494,7 @@ bool render::GetVisibleBallImage(const TBall& ball, SDL_FRect& image, SDL_FRect&
 	{
 		// The HD sphere pass has already tested every sample against the raised hardware.
 		if (!sprite->HdBallVisible) return false;
-		const auto center = proj::BallImage(ball.Position, ball.Radius, rx);
+		const auto center = proj::BallImage(ball.VisualPosition, ball.Radius, rx);
 		rx *= HdRenderer::BallScale();
 		cx = center.X;
 		cy = center.Y;
@@ -522,6 +535,8 @@ bool render::GetVisibleBallImage(const TBall& ball, SDL_FRect& image, SDL_FRect&
 
 void render::PresentVScreen(float decorTime)
 {
+	const auto& target=GuideRect.w?GuideRect:DestinationRect;
+	const int dx=GuideRect.w?0:offset_x, dy=GuideRect.w?0:offset_y;
 	EmissiveRegions.clear();
 	SDL_Texture* texture = EnhancedGraphics ? HdRenderer::Frame() : nullptr;
 	const int scale = texture ? HdRenderer::Scale : 1;
@@ -531,9 +546,9 @@ void render::PresentVScreen(float decorTime)
 		texture = vscreen->Texture;
 	}
 
-	if (offset_x == 0 && offset_y == 0)
+	if (dx == 0 && dy == 0)
 	{
-		SDL_RenderCopy(winmain::Renderer, texture, nullptr, &DestinationRect);
+		SDL_RenderCopy(winmain::Renderer, texture, nullptr, &target);
 	}
 	else
 	{
@@ -552,17 +567,17 @@ void render::PresentVScreen(float decorTime)
 
 #if SDL_VERSION_ATLEAST(2, 0, 10)
 		// SDL_RenderCopyF was added in 2.0.10
-		auto dstSeparationX = DestinationRect.w * tableWidthCoef;
+		auto dstSeparationX = target.w * tableWidthCoef;
 		auto dstBoardRect = SDL_FRect
 		{
-			DestinationRect.x + offset_x * fullscrn::ScaleX,
-			DestinationRect.y + offset_y * fullscrn::ScaleY,
-			dstSeparationX, static_cast<float>(DestinationRect.h)
+			target.x + dx * fullscrn::ScaleX,
+			target.y + dy * fullscrn::ScaleY,
+			dstSeparationX, static_cast<float>(target.h)
 		};
 		auto dstSidebarRect = SDL_FRect
 		{
-			DestinationRect.x + dstSeparationX, static_cast<float>(DestinationRect.y),
-			DestinationRect.w - dstSeparationX, static_cast<float>(DestinationRect.h)
+			target.x + dstSeparationX, static_cast<float>(target.y),
+			target.w - dstSeparationX, static_cast<float>(target.h)
 		};
 
 		SDL_RenderCopyF(winmain::Renderer, texture, &srcBoardRect, &dstBoardRect);
@@ -570,23 +585,23 @@ void render::PresentVScreen(float decorTime)
 #else
 		// SDL_RenderCopy cannot express sub pixel offset.
 		// Vscreen shift is required for that.
-		auto dstSeparationX = static_cast<int>(DestinationRect.w * tableWidthCoef);
-		auto scaledOffX = static_cast<int>(round(offset_x * fullscrn::ScaleX));
-		if (offset_x != 0 && scaledOffX == 0)
-			scaledOffX = Sign(offset_x);
-		auto scaledOffY = static_cast<int>(round(offset_y * fullscrn::ScaleY));
-		if (offset_y != 0 && scaledOffX == 0)
-			scaledOffY = Sign(offset_y);
+		auto dstSeparationX = static_cast<int>(target.w * tableWidthCoef);
+		auto scaledOffX = static_cast<int>(round(dx * fullscrn::ScaleX));
+		if (dx != 0 && scaledOffX == 0)
+			scaledOffX = Sign(dx);
+		auto scaledOffY = static_cast<int>(round(dy * fullscrn::ScaleY));
+		if (dy != 0 && scaledOffX == 0)
+			scaledOffY = Sign(dy);
 
 		auto dstBoardRect = SDL_Rect
 		{
-			DestinationRect.x + scaledOffX, DestinationRect.y + scaledOffY,
-			dstSeparationX, DestinationRect.h
+			target.x + scaledOffX, target.y + scaledOffY,
+			dstSeparationX, target.h
 		};
 		auto dstSidebarRect = SDL_Rect
 		{
-			DestinationRect.x + dstSeparationX, DestinationRect.y,
-			DestinationRect.w - dstSeparationX, DestinationRect.h
+			target.x + dstSeparationX, target.y,
+			target.w - dstSeparationX, target.h
 		};
 
 		SDL_RenderCopy(winmain::Renderer, texture, &srcBoardRect, &dstBoardRect);
@@ -597,8 +612,8 @@ void render::PresentVScreen(float decorTime)
 	if (scale > 1 && pb::MainTable)
 	{
 		const SDL_FRect dest{
-			DestinationRect.x + offset_x * fullscrn::ScaleX, DestinationRect.y + offset_y * fullscrn::ScaleY,
-			static_cast<float>(DestinationRect.w), static_cast<float>(DestinationRect.h)};
+			target.x + dx * fullscrn::ScaleX, target.y + dy * fullscrn::ScaleY,
+			static_cast<float>(target.w), static_cast<float>(target.h)};
 		HdRenderer::Effects(sprite_list, ball_list, *zscreen, pb::MainTable->Width, dest, decorTime);
 	}
 	if (options::Options.DebugOverlay)

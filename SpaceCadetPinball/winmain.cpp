@@ -166,8 +166,9 @@ bool winmain::DemoActive = false;
 int winmain::MainMenuHeight = 0;
 std::string winmain::FpsDetails, winmain::PrevSdlError;
 unsigned winmain::PrevSdlErrorCount = 0;
-double winmain::UpdateToFrameRatio;
-winmain::DurationMs winmain::TargetFrameTime;
+int winmain::DisplayFps = options::DefFps;
+int winmain::TargetFps = options::DefFps;
+const winmain::DurationMs winmain::TargetFrameTime{1000.0 / TargetUps};
 optionsStruct& winmain::Options = options::Options;
 winmain::DurationMs winmain::SpinThreshold = DurationMs(0.005);
 WelfordState winmain::SleepState{};
@@ -391,6 +392,8 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		// Second step: run updates that depend on .DAT file selection
 		options::InitSecondary();
 		pb::FairMode = Options.FairRules;
+		pb::MaxisRules = pb::FullTiltMode || Options.MaxisRules.V;
+		pb::ManualRules = !pb::FullTiltMode && Options.MaxisRules.V == 2;
 		render::EnhancedGraphics = Options.EnhancedArt;
 
 		Sound::Init(mixOpened, Options.SoundChannels, Options.Sounds, Options.SoundVolume);
@@ -429,6 +432,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		UpdateWindowTitle();
 		if (!verifyDir || strstr(lpCmdLine, "-showtest")) SDL_ShowWindow(window);
 		if (!fullscrn::set_screen_mode(Options.FullScreen)) Options.FullScreen = false;
+		UpdateFrameRate();
 
 		if (strstr(lpCmdLine, "-demo"))
 			pb::toggle_demo();
@@ -476,11 +480,14 @@ void winmain::MainLoop()
 	bQuit = false;
 	unsigned updateCounter = 0, frameCounter = 0;
 	auto frameStart = Clock::now();
-	double UpdateToFrameCounter = 0;
-	DurationMs sleepRemainder(0), frameDuration(TargetFrameTime);
+	const double stepMs = TargetFrameTime.count();
+	double accumulated = 0, untilDraw = 0, cursorFraction = 0;
+	bool simulating = false, haveStep = false;
 	auto prevTime = frameStart;
 	const auto cabinetStarted = SDL_GetTicks64();
 	Uint64 lastBackgroundFrame = 0;
+	auto nextDisplayCheck = cabinetStarted + 2000;
+	int previousFps = TargetFps;
 
 	while (true)
 	{
@@ -504,8 +511,32 @@ void winmain::MainLoop()
 			break;
 
 		const auto now = SDL_GetTicks64();
+		// A mode change on the same display need not move or resize the window.
+		if (has_focus && (Options.AutoFrameRate || CabinetMenuOpen()) && now >= nextDisplayCheck)
+		{
+			UpdateFrameRate();
+			nextDisplayCheck = now + 2000;
+		}
 		UpdateResumeCountdown(now);
 		CabinetHaptics::Update(now);
+		const auto stamp = Clock::now();
+		const double elapsed = DurationMs(stamp - frameStart).count();
+		frameStart = stamp;
+		const bool active = has_focus && CanAdvanceGame() && !no_time_loss;
+		// Pause, lost focus and the countdown must never create simulation debt.
+		if (!active || !simulating)
+		{
+			accumulated = 0;
+			haveStep = false;
+			if (simulating) render::Interpolate(1.f);
+		}
+		else
+			accumulated += std::min(elapsed, 12 * stepMs);
+		simulating = active;
+		untilDraw -= elapsed;
+		if (previousFps != TargetFps || !has_focus || no_time_loss)
+			untilDraw = 0;
+		previousFps = TargetFps;
 		if (!has_focus && BackgroundArtVisible())
 		{
 			if (now - lastBackgroundFrame >= 66)
@@ -543,13 +574,15 @@ void winmain::MainLoop()
 				last_mouse_x = x;
 				last_mouse_y = y;
 			}
-			if (CanAdvanceGame() && !no_time_loss)
+			while (accumulated >= stepMs && CanAdvanceGame() && !no_time_loss)
 			{
-				auto dt = static_cast<float>(frameDuration.count());
+				accumulated -= stepMs;
+				const auto dt = static_cast<float>(stepMs);
 				pb::frame(dt);
+				haveStep = true;
 				if (DispGRhistory)
 				{
-					auto targetSize = static_cast<unsigned>(static_cast<float>(Options.UpdatesPerSecond) * gfrWindow);
+					auto targetSize = static_cast<unsigned>(TargetUps * gfrWindow);
 					if (gfrDisplay.size() != targetSize)
 					{
 						gfrDisplay.resize(targetSize, static_cast<float>(TargetFrameTime.count()));
@@ -562,12 +595,16 @@ void winmain::MainLoop()
 			}
 			no_time_loss = false;
 
-			if (UpdateToFrameCounter >= UpdateToFrameRatio)
+			if (untilDraw <= 0)
 			{
+				// Skip missed presentations, retaining the original deadline phase.
+				const double period = 1000.0 / TargetFps;
+				untilDraw += period * (1.0 + std::floor(-untilDraw / period));
+				if (haveStep)
+					render::Interpolate(static_cast<float>(accumulated / stepMs));
 				RenderFrame(float(double(SDL_GetTicks64() - cabinetStarted) * .001));
 				if (resumeStage == clearFieldStage) ResumeFramePresented(SDL_GetTicks64());
 				frameCounter++;
-				UpdateToFrameCounter -= UpdateToFrameRatio;
 			}
 
 			auto sdlError = SDL_GetError();
@@ -595,31 +632,19 @@ void winmain::MainLoop()
 				}
 			}
 
-			auto updateEnd = Clock::now();
-			auto targetTimeDelta = TargetFrameTime - DurationMs(updateEnd - frameStart) - sleepRemainder;
-
-			TimePoint frameEnd;
-			if (targetTimeDelta > DurationMs::zero() && !Options.UncappedUpdatesPerSecond)
+			// Wake for either clock. At 30 FPS input still runs at the physics rate.
+			const auto targetTimeDelta = DurationMs(std::min(stepMs - accumulated, untilDraw))
+				- DurationMs(Clock::now() - stamp);
+			if (targetTimeDelta > DurationMs::zero())
 			{
 				if (Options.HybridSleep)
 					HybridSleep(targetTimeDelta);
 				else
 					std::this_thread::sleep_for(targetTimeDelta);
-				frameEnd = Clock::now();
 			}
-			else
-			{
-				frameEnd = updateEnd;
-			}
-
-			// Limit duration to 2 * target time
-			sleepRemainder = Clamp(DurationMs(frameEnd - updateEnd) - targetTimeDelta, -TargetFrameTime,
-			                       TargetFrameTime);
-			frameDuration = std::min<DurationMs>(DurationMs(frameEnd - frameStart), 2 * TargetFrameTime);
-			frameStart = frameEnd;
-			UpdateToFrameCounter++;
-
-			CursorIdleCounter = std::max(CursorIdleCounter - static_cast<int>(frameDuration.count()), 0);
+			cursorFraction += std::min(elapsed, 1000.0);
+			CursorIdleCounter = std::max(CursorIdleCounter - static_cast<int>(cursorFraction), 0);
+			cursorFraction -= static_cast<int>(cursorFraction);
 		}
 	}
 
@@ -697,6 +722,15 @@ void winmain::RenderUi()
 			const float left = strip.x / scale.x, top = strip.y / scale.y;
 			float x = left;
 			auto draw = ImGui::GetBackgroundDrawList();
+			const auto upper=fullscrn::GetScreenRectFromPinballRect(
+				{bezel.x+inset, 0, bezel.w-2*inset, bezel.y});
+			if (upper.h>0)
+			{
+				const auto rules=cabinetLocale::rulesText(Ui::RulesLabel,pb::MaxisRules,pb::ManualRules);
+				const float h=upper.h/scale.y;
+				const float ruleSize=std::min({size,h*.98f,width/std::max(.01f,font->CalcTextSizeA(1.f,FLT_MAX,0.f,rules.c_str()).x)});
+				draw->AddText(font,ruleSize,{left,upper.y/scale.y+(h-ruleSize)*.5f},IM_COL32(181,193,206,235),rules.c_str());
+			}
 			draw->PushClipRect({left, top}, {left + width, top + height}, true);
 			for (int i = 0; i < count; ++i)
 			{
@@ -906,11 +940,24 @@ int winmain::event_handler(const SDL_Event* event)
 			SDL_SetWindowGrab(MainWindow, SDL_FALSE);
 		}
 		break;
+#if SDL_VERSION_ATLEAST(2, 0, 9)
+	case SDL_DISPLAYEVENT:
+		UpdateFrameRate();
+		break;
+#endif
 	case SDL_WINDOWEVENT:
 		if (event->window.windowID && event->window.windowID != SDL_GetWindowID(MainWindow)) break;
 		switch (event->window.event)
 		{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+		case SDL_WINDOWEVENT_DISPLAY_CHANGED:
+#else
+		case SDL_WINDOWEVENT_MOVED:
+#endif
+			UpdateFrameRate();
+			break;
 		case SDL_WINDOWEVENT_FOCUS_GAINED:
+			UpdateFrameRate();
 			activated = true;
 			has_focus = true;
 			no_time_loss = true;
@@ -1268,7 +1315,7 @@ void winmain::new_game()
 	resumeStage = -1;
 	resumeOnFocus = false;
 	if (single_step) FinishPause();
-	if (pb::FairMode != Options.FairRules.V)
+	if (pb::RulesChanged())
 	{
 		auto table = pb::MainTable;
 		if (table->EndGameTimeoutTimer)
@@ -1280,6 +1327,8 @@ void winmain::new_game()
 		nudge::reset();
 		table->Message(MessageCode::Reset, 0);
 		pb::FairMode = Options.FairRules.V;
+		pb::MaxisRules = pb::FullTiltMode || Options.MaxisRules.V;
+		pb::ManualRules = !pb::FullTiltMode && Options.MaxisRules.V == 2;
 		high_score::read();
 		UpdateWindowTitle();
 	}
@@ -1314,10 +1363,13 @@ void winmain::Restart()
 
 void winmain::UpdateFrameRate()
 {
-	// UPS >= FPS
-	auto fps = Options.FramesPerSecond.V, ups = Options.UpdatesPerSecond.V;
-	UpdateToFrameRatio = static_cast<double>(ups) / fps;
-	TargetFrameTime = DurationMs(1000.0 / ups);
+	SetDisplayRate(fullscrn::GetRefreshRate());
+}
+
+void winmain::SetDisplayRate(int hz)
+{
+	DisplayFps = hz >= options::MinFps ? std::min(hz, options::MaxFps) : options::DefFps;
+	TargetFps = Options.AutoFrameRate ? DisplayFps : Options.FramesPerSecond.V;
 }
 
 void winmain::HandleGameBinding(GameBindings binding, bool shortcut)

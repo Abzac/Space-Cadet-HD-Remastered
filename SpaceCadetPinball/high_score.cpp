@@ -7,6 +7,17 @@
 std::vector<high_score_entry> high_score::ScoreQueue;
 high_score_struct high_score::highscore_table[5];
 static bool fairScores;
+static const char* board(bool meditative)
+{
+	if (pb::ManualRules) return meditative ? "Manual.Fair." : "Manual.";
+	if (pb::MaxisRules) return meditative ? "Maxis.Fair." : "Maxis.";
+	return meditative ? "Fair." : "";
+}
+
+static std::string verificationKey(bool meditative)
+{
+	return std::string(board(meditative)) + "Verification";
+}
 
 static uint32_t checksumPart(const high_score_struct& entry)
 {
@@ -18,23 +29,23 @@ static uint32_t checksumPart(const high_score_struct& entry)
 
 void high_score::view(bool meditative, high_score_struct (&entries)[5])
 {
-	char Buffer[20];
+	char Buffer[32];
 	uint32_t checkSum = 0;
 	for (auto position = 0; position < 5; ++position)
 	{
 		auto& tablePtr = entries[position];
 
-		snprintf(Buffer, sizeof Buffer, "%s%d.Name", meditative ? "Fair." : "", position);
+		snprintf(Buffer, sizeof Buffer, "%s%d.Name", board(meditative), position);
 		auto name = options::GetSetting(Buffer, "");
 		SDL_utf8strlcpy(tablePtr.Name, name.c_str(), sizeof tablePtr.Name);
 
-		snprintf(Buffer, sizeof Buffer, "%s%d.Score", meditative ? "Fair." : "", position);
+		snprintf(Buffer, sizeof Buffer, "%s%d.Score", board(meditative), position);
 		tablePtr.Score = options::get_int(Buffer, -999);
 
 		checkSum += checksumPart(tablePtr);
 	}
 
-	auto verification = options::get_int(meditative ? "Fair.Verification" : "Verification", 7);
+	auto verification = options::get_int(verificationKey(meditative).c_str(), 7);
 	if (checkSum != static_cast<uint32_t>(verification))
 		for (auto& row : entries) row = {{0}, -999};
 }
@@ -49,23 +60,23 @@ int high_score::read()
 
 int high_score::write()
 {
-	char Buffer[20];
+	char Buffer[32];
 
 	uint32_t checkSum = 0;
 	for (auto position = 0; position < 5; ++position)
 	{
 		auto& tablePtr = highscore_table[position];
 
-		snprintf(Buffer, sizeof Buffer, "%s%d.Name", fairScores ? "Fair." : "", position);
+		snprintf(Buffer, sizeof Buffer, "%s%d.Name", board(fairScores), position);
 		options::SetSetting(Buffer, tablePtr.Name);
 
-		snprintf(Buffer, sizeof Buffer, "%s%d.Score", fairScores ? "Fair." : "", position);
+		snprintf(Buffer, sizeof Buffer, "%s%d.Score", board(fairScores), position);
 		options::set_int(Buffer, tablePtr.Score);
 
 		checkSum += checksumPart(tablePtr);
 	}
 
-	options::set_int(fairScores ? "Fair.Verification" : "Verification", static_cast<int32_t>(checkSum));
+	options::set_int(verificationKey(fairScores).c_str(), static_cast<int32_t>(checkSum));
 	return 0;
 }
 
@@ -148,13 +159,13 @@ void high_score::erase_records(bool meditative)
 		return;
 	}
 	// Clearing the other board keeps the active table and any names in progress.
-	const char* prefix = meditative ? "Fair." : "";
+	const char* prefix = board(meditative);
 	for (int row = 0; row < 5; ++row)
 	{
 		const auto key = prefix + std::to_string(row);
 		options::SetSetting(key + ".Name", "");
 		options::SetSetting(key + ".Score", "-999");
 	}
-	options::set_int(meditative ? "Fair.Verification" : "Verification", -999 * 5);
+	options::set_int(verificationKey(meditative).c_str(), -999 * 5);
 	if (const char* path = ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(path);
 }

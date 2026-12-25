@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="zh_TW">
+  <ui id="ManualRules">Maxis（依手冊）</ui>
+  <ui id="AllMissions">所有任務</ui>
+  <ui id="StartAward">開始</ui>
+  <ui id="EndAward">獎勵</ui>
+  <ui id="ProgressLights">進度燈</ui>
+  <ui id="PadTop">上</ui>
+  <ui id="PadMiddle">中</ui>
+  <ui id="PadBottom">下</ui>
+  <ui id="PadAll">全部三個</ui>
+  <ui id="CurrentMission">目前任務</ui>
+  <ui id="GuideNext">下一項</ui>
+  <ui id="GuideClose">關閉</ui>
+  <ui id="RulesLabel">{game} 規則</ui>
+  <ui id="TryRules">試用 {game} 規則</ui>
   <ui id="EventVibration">太空音效震動</ui>
   <ui id="RumbleStrength">控制器震動</ui>
   <ui id="Listen">試聽</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">設定</ui>
   <ui id="SmoothEdges">平滑物件邊緣</ui>
   <ui id="BallSize">彈珠大小</ui>
+  <ui id="TableRules">球桌規則</ui>
+  <ui id="GuideTab">指南</ui>
+  <ui id="FlightTab">任務</ui>
   <ui id="SoundBank">音色庫</ui>
   <ui id="Space">空白鍵</ui>
   <ui id="Square">方塊</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">三角</ui>
   <ui id="Up">上</ui>
   <ui id="WindowHelp"> · 視窗大小</ui>
+  <ui id="FrameRate">幀率</ui>
+  <ui id="AutoFrameRate">自動</ui>
   <ui id="WindowSize">視窗大小</ui>
   <message id="STRING101">贈獎：再玩一次</message>
   <message id="STRING102">鎖定彈珠</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">您中了幸運大獎
 %ld</message>
   <message id="STRING116">啟動幸運大獎</message>
-  <message id="STRING117">多重彈珠</message>
+  <message id="STRING117">流星暴</message>
+  <message id="MaxisJackpot">大獎！
+%ld</message>
   <message id="STRING118">超級額外加分</message>
   <message id="STRING119">新增光線</message>
   <message id="STRING120">超級加分開啟</message>
@@ -282,17 +303,17 @@
   <message id="STRING247">彈回命中
 剩餘：%d</message>
   <message id="STRING248">命中超空間滑道或啟動斜道</message>
-  <message id="STRING249">命中棄置目標
-剩餘：%d</message>
-  <message id="STRING250">命中偵查目標
-剩餘：%d</message>
-  <message id="STRING251">巷道通行
-剩餘：%d</message>
-  <message id="STRING252">將球射上油道</message>
-  <message id="STRING253">命中啟動斜道</message>
-  <message id="STRING254">命中旗標</message>
-  <message id="STRING255">命中蟲孔</message>
-  <message id="STRING256">超空間滑道以終止動亂</message>
+  <message id="STRING249">擊倒黃靶
+還剩%d次</message>
+  <message id="STRING250">擊中固定靶
+還剩%d次</message>
+  <message id="STRING251">通過球道
+還剩%d次</message>
+  <message id="STRING252">到達第六個燃料感應器</message>
+  <message id="STRING253">上紫色坡道</message>
+  <message id="STRING254">轉動任意一面旗</message>
+  <message id="STRING255">進入任意蟲洞</message>
+  <message id="STRING256">進入超空間，結束大動亂</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">錯誤：</message>
   <message id="STRING271">無法找到其他表格。</message>

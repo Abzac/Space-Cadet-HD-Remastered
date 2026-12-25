@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="ko">
+  <ui id="ManualRules">Maxis (설명서)</ui>
+  <ui id="AllMissions">모든 임무</ui>
+  <ui id="StartAward">시작</ui>
+  <ui id="EndAward">보상</ui>
+  <ui id="ProgressLights">진행 표시등</ui>
+  <ui id="PadTop">위</ui>
+  <ui id="PadMiddle">가운데</ui>
+  <ui id="PadBottom">아래</ui>
+  <ui id="PadAll">세 개 모두</ui>
+  <ui id="CurrentMission">현재 임무</ui>
+  <ui id="GuideNext">다음</ui>
+  <ui id="GuideClose">닫기</ui>
+  <ui id="RulesLabel">{game} 규칙</ui>
+  <ui id="TryRules">{game} 규칙으로 플레이</ui>
   <ui id="EventVibration">우주 효과음 진동</ui>
   <ui id="RumbleStrength">컨트롤러 진동</ui>
   <ui id="Listen">미리 듣기</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">설정</ui>
   <ui id="SmoothEdges">윤곽선 다듬기</ui>
   <ui id="BallSize">공 크기</ui>
+  <ui id="TableRules">테이블 규칙</ui>
+  <ui id="GuideTab">가이드</ui>
+  <ui id="FlightTab">임무</ui>
   <ui id="SoundBank">음색 뱅크</ui>
   <ui id="Space">스페이스</ui>
   <ui id="Square">네모</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">세모</ui>
   <ui id="Up">위</ui>
   <ui id="WindowHelp"> · 창 크기</ui>
+  <ui id="FrameRate">프레임 속도</ui>
+  <ui id="AutoFrameRate">자동</ui>
   <ui id="WindowSize">창 크기</ui>
   <message id="STRING101">보너스 게임</message>
   <message id="STRING102">구슬이 갇힘</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">잭팟
 %ld</message>
   <message id="STRING116">잭팟 기회</message>
-  <message id="STRING117">둘 이상의 구슬</message>
+  <message id="STRING117">유성 폭풍</message>
+  <message id="MaxisJackpot">잭팟!
+%ld</message>
   <message id="STRING118">발사대 보너스</message>
   <message id="STRING119">라이트 추가</message>
   <message id="STRING120">발사대 보너스 설정</message>
@@ -282,17 +303,17 @@
   <message id="STRING247">리바운드 맞히기
 남은 횟수: %d</message>
   <message id="STRING248">하이퍼스페이스 슈트 또는 발사대 맞히기</message>
-  <message id="STRING249">낙하 표적 맞히기
+  <message id="STRING249">노란 표적 쓰러뜨리기
 남은 횟수: %d</message>
-  <message id="STRING250">지정한 표적 맞히기
+  <message id="STRING250">고정 표적 맞히기
 남은 횟수: %d</message>
-  <message id="STRING251">레인 통과 수
-남은 개수: %d</message>
-  <message id="STRING252">연료 슈트에 구슬 집어넣기</message>
-  <message id="STRING253">발사대 맞히기</message>
-  <message id="STRING254">깃발 맞히기</message>
-  <message id="STRING255">웜홀 맞히기</message>
-  <message id="STRING256">하이퍼스페이스 슈트를 맞혀 소용돌이 제거</message>
+  <message id="STRING251">레인 통과하기
+남은 횟수: %d</message>
+  <message id="STRING252">6번째 연료 센서까지 가세요</message>
+  <message id="STRING253">경사로를 오르세요</message>
+  <message id="STRING254">깃발을 돌리세요</message>
+  <message id="STRING255">웜홀에 들어가세요</message>
+  <message id="STRING256">마지막은 초공간으로</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">오류:</message>
   <message id="STRING271">다른 테이블을 찾을 수 없습니다.</message>

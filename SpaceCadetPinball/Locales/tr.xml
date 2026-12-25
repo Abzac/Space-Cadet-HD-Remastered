@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="tr">
+  <ui id="ManualRules">Maxis (kılavuz)</ui>
+  <ui id="AllMissions">Tüm görevler</ui>
+  <ui id="StartAward">Başlangıç</ui>
+  <ui id="EndAward">Ödül</ui>
+  <ui id="ProgressLights">İlerleme ışıkları</ui>
+  <ui id="PadTop">Üst</ui>
+  <ui id="PadMiddle">Orta</ui>
+  <ui id="PadBottom">Alt</ui>
+  <ui id="PadAll">Üçü birden</ui>
+  <ui id="CurrentMission">Geçerli görev</ui>
+  <ui id="GuideNext">İleri</ui>
+  <ui id="GuideClose">Kapat</ui>
+  <ui id="RulesLabel">{game} kuralları</ui>
+  <ui id="TryRules">{game} kurallarını dene</ui>
   <ui id="EventVibration">Uzay efektlerinde titreşim</ui>
   <ui id="RumbleStrength">Oyun kumandası titreşimi</ui>
   <ui id="Listen">Dinle</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Ayarlar</ui>
   <ui id="SmoothEdges">Kenarları yumuşat</ui>
   <ui id="BallSize">Top boyutu</ui>
+  <ui id="TableRules">Masa kuralları</ui>
+  <ui id="GuideTab">Rehber</ui>
+  <ui id="FlightTab">Görevler</ui>
   <ui id="SoundBank">Ses bankası</ui>
   <ui id="Space">Boşluk</ui>
   <ui id="Square">Kare</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Üçgen</ui>
   <ui id="Up">Yukarı</ui>
   <ui id="WindowHelp"> · Pencere boyutu</ui>
+  <ui id="FrameRate">Kare hızı</ui>
+  <ui id="AutoFrameRate">Otomatik</ui>
   <ui id="WindowSize">Pencere boyutu</ui>
   <message id="STRING101">Yeniden Oynama Ödülü</message>
   <message id="STRING102">Top Kilitli</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">İkramiye Verildi
 %ld</message>
   <message id="STRING116">İkramiye Etkin</message>
-  <message id="STRING117">Çok Top</message>
+  <message id="STRING117">Meteor fırtınası</message>
+  <message id="MaxisJackpot">Büyük ödül!
+%ld</message>
   <message id="STRING118">Pist Ödülü Verildi</message>
   <message id="STRING119">Işık Eklendi</message>
   <message id="STRING120">Pist Ödülü Var</message>
@@ -282,17 +303,17 @@ Sol: %d</message>
   <message id="STRING247">Yay Vuruşları
 Sol: %d</message>
   <message id="STRING248">Uzay Boşluğu Oluğu ya da Kalkış Pistini Vur</message>
-  <message id="STRING249">Hedef Bırakma Vuruşları
-Sol: %d</message>
-  <message id="STRING250">Gösterme Hedef Vuruşları
-Sol: %d</message>
-  <message id="STRING251">Kulvar Geçişleri
-Sol: %d</message>
-  <message id="STRING252">Topu Yakıt Oluğuna Ateşle</message>
-  <message id="STRING253">Kalkış Pisti Vur</message>
-  <message id="STRING254">Fırıldak Vur</message>
-  <message id="STRING255">Solucan Deliği Vur</message>
-  <message id="STRING256">Girdabı bitirmek için Uzay Boşluğu Oluğu</message>
+  <message id="STRING249">Sarı hedefleri devirin
+Kalan: %d</message>
+  <message id="STRING250">Sabit hedeflere vurun
+Kalan: %d</message>
+  <message id="STRING251">Şeritlerden geçin
+Kalan: %d</message>
+  <message id="STRING252">6. yakıt sensörüne ulaşın</message>
+  <message id="STRING253">Mor rampayı çıkın</message>
+  <message id="STRING254">Bir bayrak döndürün</message>
+  <message id="STRING255">Solucan deliğine girin</message>
+  <message id="STRING256">Son adımda hiperuzaya girin</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Hata:</message>
   <message id="STRING271">Başka masa bulunamadı.</message>

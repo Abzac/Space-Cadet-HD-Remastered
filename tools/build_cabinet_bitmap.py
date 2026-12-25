@@ -13,7 +13,7 @@ chars = set(range(32, 127))
 for file in sorted((src / "Locales").glob("*.xml")):
     for entry in ET.parse(file).getroot():
         chars.update(ord(c) for c in (entry.text or "") if ord(c) >= 32)
-for filename in ("CabinetLocale.cpp", "CabinetMessages.inc", "GameMenu.cpp", "options.cpp", "winmain.cpp"):
+for filename in ("FlightGuideText.inc", "FlightGuideText.h", "CabinetLocale.cpp", "CabinetMessages.inc", "GameMenu.cpp", "options.cpp", "winmain.cpp"):
     chars.update(ord(c) for c in (src / filename).read_text(encoding="utf-8-sig") if ord(c) >= 128)
 chars -= {0xfeff}
 glyphs = {}

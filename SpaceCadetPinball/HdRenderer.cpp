@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "HdRenderer.h"
 #include "CabinetWear.h"
+#include "CabinetDisplay.h"
 #include "HdrOutput.h"
 #include "DomeVeins.h"
 #include "RailReflections.h"
@@ -19,6 +20,7 @@
 #include "proj.h"
 #include "render.h"
 #include "winmain.h"
+int laneProbe38=0;
 
 namespace
 {
@@ -38,7 +40,7 @@ struct SpriteArt
 	Layer frames[3];
 	std::vector<uint32_t> spinnerFrames;
 	unsigned group{}, frame{};
-	int mountX{};
+	int mountX{}, mountY{};
 	float pulseStart{-1};
 	bool isArc() const { return group == 180 || group == 181; }
 	Layer& current() { return frames[frame]; }
@@ -87,88 +89,98 @@ uint32_t pixel(float r, float g, float b, int alpha = 255)
 	return (uint32_t(alpha) << 24) | (channel(r) << 16) | (channel(g) << 8) | channel(b);
 }
 
-// Paired samples along the two edges of the ramp floor, excluding the raised
-// walls. Coordinates in the 4x artwork relative to (36,116). Station 0 leads
-// into the print and the last station aims at the red lamp without inking it.
-void printRamp(SDL_Surface* plate)
+#include "LaunchRailStudy.h"
+#include "WarpGlassStudy.h"
+#include "Decals35.h"
+#include "Inserts34.h"
+#include "Guides35.h"
+#include "PrintedTraces45.h"
+#include "Spinner35.h"
+#include "Lane38.h"
+#include "Spring35.h"
+#include "Meteor36.h"
+#include "Screw37.h"
+#include "Lettering42.h"
+#include "Bars42.h"
+#include "Arrows42.h"
+// The left exit lamp sits behind the purple lip. Follow one subpixel
+// contour across the two breaks in the original depth mask (4x table).
+float exitLip(int y)
 {
-	if (!plate || S != 4 || plate->w != 365*S || plate->h != 470*S) return;
-	struct Section { float ix, iy, ox, oy, depth, halfSpan, reach=1.f, sweep=0.f; };
-	static constexpr Section track[] = {
-		{394,298, 478,282, 32,.25f},
-		{376,254, 454,234, 31,.25f},
-		{360,216, 430,192, 26,.25f,1.04f,1.f},
-		{336,182, 396,152, 24,.245f,1.06f,2.f},
-		{309,155, 355,119, 21,.24f,1.09f,5.f},
-		{278,136, 304, 98, 18,.235f,1.07f,4.4f},
-		{241,121, 249, 85, 15,.22f,1.025f,5.25f},
-		{199,119, 191, 87, 14,.205f,.95f,6.7f},
-		{154,139, 124,121, 10,.17f},
-		{143,164,  95,150, 14,.19f,1.08f},
-		{143,185,  81,185, 13,.19f}
-	};
-	constexpr int width = 512, height = 336;
-	std::vector<float> mask(width*height);
-	constexpr int last = sizeof(track)/sizeof(track[0])-1;
-	for (int i=1; i<last; ++i)
+	const float dy=float(y-1151);
+	return 225.05f+.0057f*dy*dy;
+}
+
+void seatExitLamp(SDL_Surface* plate)
+{
+	if (!plate || S!=4 || plate->w!=365*S || plate->h!=470*S) return;
+	for (int y=1122;y<=1160;++y)
 	{
-		const auto& s=track[i];
-		const auto& next=track[i+1];
-		// In the perspective projection the arms need not be equal. Align
-		// the axis from their midpoint through the tip to the next tip.
-		const float dx=.5f*(next.ix+next.ox-s.ix-s.ox), dy=.5f*(next.iy+next.oy-s.iy-s.oy);
-		const float pitch=hypotf(dx,dy), back=s.depth/pitch;
-		for (int k=-64; k<=64; ++k)
+		auto row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(plate->pixels)+y*plate->pitch);
+		const float lip=exitLip(y);
+		const float fade=Clamp(std::min(y-1122,1160-y)*.48f,0.f,1.f);
+		const auto glass=rgb(row[int(lip)-6]);
+		for (int x=int(lip)-4;x<=int(lip)+2;++x)
 		{
-			// Feather the ink in ramp coordinates, leaving the plastic sharp.
-			const float feather=5.8f/pitch;
-			const float t=k*(s.halfSpan-.035f+.5f*feather)/64.f;
-			auto curve = [&](float Section::*p, float offset) {
-				const int j=offset<0 ? i-1 : i;
-				const float u=offset<0 ? offset+1.f : offset;
-				const float a=track[std::max(0,j-1)].*p, b=track[j].*p;
-				const float c=track[j+1].*p, d=track[std::min(last,j+2)].*p;
-				return b+.5f*u*((c-a)+u*((2*a-5*b+4*c-d)+u*(3*(b-c)+d-a)));
+			const float d=x-lip;
+			const auto old=rgb(row[x]);
+			const float rim=Clamp(.5f+d,0.f,1.f);
+			const float shine=Clamp(1.f-fabsf(d-1.6f)*.65f,0.f,1.f);
+			const float amount=fade*Clamp(std::min(5.f+d,3.2f-d),0.f,1.f);
+			auto mix=[&](float base,float lens,float edge) {
+				const float colour=lens*(1.f-rim)+(edge+shine*51.f)*rim;
+				return base+(colour-base)*amount;
 			};
-			const float mx=.5f*(curve(&Section::ix,t)+curve(&Section::ox,t));
-			const float my=.5f*(curve(&Section::iy,t)+curve(&Section::oy,t));
-			// Sample the width further back, where the ends meet the rails.
-			const float tail=t-back;
-			const float wx=.5f*(curve(&Section::ox,tail)-curve(&Section::ix,tail));
-			const float wy=.5f*(curve(&Section::oy,tail)-curve(&Section::iy,tail));
-			const float edge=Clamp(.5f+(s.halfSpan-.035f-std::abs(t))/feather,0.f,1.f);
-			for (int column=-160; column<=160; ++column)
-			{
-				const float u=column/160.f;
-				// Bow both arms gently, preserving the centreline and aim.
-				const float v=std::abs(u);
-				const float bend=v*(.12f+.88f*v*(3.f-2.f*v));
-				const float rim=Clamp((1.f-v)*5.5f,0.f,1.f);
-				// The raised back wall foreshortens the outer arms at the crest.
-				// Project their ends down onto the floor of the channel.
-				const int x=int(mx+wx*u*s.reach-dx*back*bend);
-				const int y=int(my+wy*u*s.reach-dy*back*bend+s.sweep*bend);
-				auto& alpha=mask[y*width+x];
-				alpha=std::max(alpha,rim*rim*(3-2*rim)*edge*edge*(3-2*edge));
-			}
-		}
-	}
-	for (int y=0; y<height; ++y)
-	{
-		auto row = reinterpret_cast<Uint32*>(static_cast<Uint8*>(plate->pixels)+(116*S+y)*plate->pitch);
-		for (int x=0; x<width; ++x)
-		{
-			const float coverage = mask[y*width+x];
-			if (!coverage) continue;
-			auto& dest = row[36*S+x];
-			const auto c = rgb(dest);
-			// Retain the reflected light and the grain of the violet plastic.
-			const float violet = Clamp((std::min(c.b,c.r)-c.g-6.f)/12.f,0.f,1.f);
-			const float ink = .78f*coverage*violet*Clamp(.55f*c.g+62.f,65.f,111.f);
-			dest = pixel(c.r+ink*.94f,c.g+ink*.92f,c.b+ink*1.08f,dest>>24);
+			row[x]=pixel(mix(old.r,glass.r,124),mix(old.g,glass.g,86),mix(old.b,glass.b,136));
 		}
 	}
 }
+
+// Two local bulges at the second yellow bar. Resample the trim together
+// with its highlights from the original plate, tapering before the cap.
+// Positions are 4x artwork pixels. No change to the depth or collision map.
+void fairLaunchRail(SDL_Surface* plate)
+{
+	if (!plate || S!=4 || plate->w!=365*S || plate->h!=470*S) return;
+	struct Section { int y; float center, shift; };
+	static constexpr Section outer[]={
+		{197,1073,0},{207,1087,.4f},{217,1098,1.4f},{225,1106,2.1f},
+		{235,1114,2.3f},{241,1118,1.6f},{245,1120,.4f},{249,1121,-.5f},{252,1123,0}};
+	static constexpr Section inner[]={
+		{249,1046,0},{258,1055,.5f},{269,1064,1.5f},{278,1072,2.3f},
+		{282,1074,1.6f},{286,1075,0}};
+	auto smooth=[&](const Section* path, int count) {
+		for(int i=1;i<count;++i)
+		{
+			const auto& a=path[i-1];
+			const auto& b=path[i];
+			for(int y=a.y;y<b.y;++y)
+			{
+				auto row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(plate->pixels)+y*plate->pitch);
+				const float t=float(y-a.y)/(b.y-a.y);
+				const float center=a.center+t*(b.center-a.center);
+				const float shift=a.shift+t*(b.shift-a.shift);
+				const int x0=int(center)-32;
+				Uint32 original[64];
+				memcpy(original,row+x0,sizeof original);
+				for(int j=5;j<59;++j)
+				{
+					const float d=fabsf(x0+j-center);
+					float f=Clamp((26.f-d)/16.f,0.f,1.f);
+					const float source=j+shift*f*f*(3-2*f);
+					const int lo=int(source);
+					const auto p=rgb(original[lo]), q=rgb(original[lo+1]);
+					const float u=source-lo;
+					row[x0+j]=pixel(p.r+(q.r-p.r)*u,p.g+(q.g-p.g)*u,p.b+(q.b-p.b)*u);
+				}
+			}
+		}
+	};
+	smooth(outer,IM_ARRAYSIZE(outer));
+	smooth(inner,IM_ARRAYSIZE(inner));
+}
+
+#include "VioletRampStudy.h"
 
 void mark(int x, int y, int w, int h)
 {
@@ -290,6 +302,7 @@ Lamp bakeLamp(const render_sprite& sprite, int boardWidth, const SpriteArt& art)
 {
 	auto bmp = sprite.Bmp;
 	Lamp lamp;
+	const auto mount = sprite.HdRect();
 	int w = bmp->Width, h = bmp->Height;
 	lamp.pad = Clamp((w + h) / 3, 4, 16);
 	lamp.width = w + 2 * lamp.pad;
@@ -413,11 +426,10 @@ Lamp bakeLamp(const render_sprite& sprite, int boardWidth, const SpriteArt& art)
 		for (int x = 0; x < lw; ++x)
 		{
 			auto c = output[y * lw + x];
-			const int originX=sprite.BmpRect.XPosition+sprite.HdMountX;
-			int px = originX + x - lamp.pad, py = sprite.BmpRect.YPosition + y - lamp.pad;
+			int px = mount.XPosition + x - lamp.pad, py = mount.YPosition + y - lamp.pad;
 			auto surface = sample(px + 0.5f, py + 0.5f, boardWidth);
-			float gain = surfaceResponse(px, py, originX + lamp.x,
-										 sprite.BmpRect.YPosition + lamp.y, surface);
+			float gain = surfaceResponse(px, py, mount.XPosition + lamp.x,
+										 mount.YPosition + lamp.y, surface);
 			// The pool belongs to the mounting face. Nearby raised steel can
 			// receive real reflected light in lightReceivers, below.
 			const auto boardZ = render::background_zmap;
@@ -467,6 +479,137 @@ SDL_Surface* readSurface(const std::string& path, int width, int height)
 					  : nullptr;
 	SDL_FreeSurface(input);
 	return result;
+}
+
+// The playfield sockets are fixed. DAT hit frames have different origins
+// and sizes, so project the cap and washer in table space, not sprite space.
+struct FootEdge { int x,y; Rgb c; float opacity; };
+void mountBumper(std::vector<FootEdge>& foot, Layer& layer, const SDL_Surface* material, unsigned group, int x0, int y0)
+{
+	struct Mount { unsigned first; float x,y,rx,ry,baseX,baseY,baseR,baseH; };
+	 // Two real sizes on the table. Factor for the tilted playfield at projected y:
+    // 0.913545 - 0.406737*(238-y)/400. Nominal widths 29.40 and 21.12.
+    // The leg stays registered to the socket, including during the stroke.
+    static constexpr Mount mounts[] = {
+		{372,183.17f,118.85f,11.648f,8.472f,183.39f,126.1f,9.4f,6.65f},
+		{380,203.22f,85.65f,11.152f,8.055f,203.05f,93.85f,9.45f,6.04f},
+		{388,163.62f,92.65f,11.256f,8.143f,164.02f,101.4f,9.55f,6.35f},
+		{396,103.05f,39.55f,10.463f,7.484f,103.68f,47.78f,8.44f,6.12f},
+		{405,85.19f,222.05f,9.476f,7.482f,86.18f,226.98f,8.42f,6.94f},
+		{413,52.53f,214.12f,9.391f,7.403f,54.29f,219.03f,8.6f,6.89f},
+		{421,62.25f,237.31f,9.64f,7.634f,63.95f,242.12f,8.7f,6.81f}
+    };
+    if(!material || !layer.authored || group<372 || group>428) return;
+	for(const auto& m : mounts)
+	{
+		if(group<m.first || group>=m.first+8) continue;
+		const int frame=group-m.first;
+		const bool hit=frame%2, blue=group>=405;
+		const float yCap=m.y+(hit ? (m.first==396?1.65f:1.04f) : 0.f);
+		constexpr Rgb colours[]={{.05f,.21f,1.f},{.04f,.91f,.29f},{1.f,.7f,.01f},{1.f,.083f,.045f}};
+		const auto hue=colours[frame/2];
+		// Sample the approved ivory artwork in the cap's tangent plane.
+		// Separate the blue glass and red enamel by chroma to retain specular highlights.
+		auto shade=[&](float x,float y,Rgb& c) {
+			const float u=(x-m.x)/m.rx, v=(y-yCap)/m.ry;
+			const float r=u*u+v*v;
+			if(r<=1.f)
+			{
+				const int tx=int(616.f+524.f*u), ty=int(527.f+430.f*v);
+				const auto row=reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(material->pixels)+ty*material->pitch);
+				c=rgb(row[tx]);
+				if(r>.963f) { c={136.f,119.f,94.f}; return true; }
+				const float lens=u*u*9.68f+(v+.108f)*(v+.108f)*8.94f;
+				if(lens<1.f)
+				{
+					const float light=std::max(0.f,c.b-(c.r+c.g)*.5f);
+					const float glow=hit?std::min(1.f,(1.f-lens)*2.6f):0.f;
+					const float core=glow*std::max(0.f,1.f-lens*1.52f)*234.f;
+					const float tint=light+glow*150.f;
+					c={c.r+core+(hue.r-.05f)*tint+glow*16.f,
+					   c.g+core+(hue.g-.21f)*tint+glow*38.f,
+					   c.b+core+(hue.b-1.f)*light+hue.b*glow*150.f};
+				}
+				else if(blue)
+				{
+					const float red=std::max(0.f,c.r-std::max(c.b,c.g));
+					c={c.r-red*.966f,c.g+red*.12f,c.b+red*.46f};
+				}
+				return true;
+			}
+			if(y<yCap) return false;
+			if(m.first==372)
+			{
+				// Printed top edge of the target bank, including the shallow
+				// return arc around the screw on the right. Keep it stationary.
+				const float bend=std::max(0.f,x-187.4f);
+				if(y>std::min(125.1f+.318f*(x-174.f),128.88f-.185f*bend*bend)) return false;
+			}
+			const float depth=Clamp((m.baseY-y)/(m.baseY-m.y),0.f,1.f);
+            const float stemX=m.baseX+(m.x-m.baseX)*depth;
+            const float a=(x-stemX)/m.baseR, b=(y-m.baseY)/m.baseH;
+			if(fabsf(a)>=1.f || b>sqrtf(1.f-a*a)) return false;
+			// Project the cylindrical neck into the fixed metal collar.
+			const float edge=sqrtf(1.f-a*a)-b;
+			const float d=std::min(1.f,std::max(0.f,(y-yCap)/(m.baseY+m.baseH-yCap)));
+			const float tx=610.f+342.f*a;
+			const float ty=942.f+169.f*d-134.f*a*a;
+			const int sy=edge<.21f ? int(1181.f-185.f*(1.f-sqrtf(1.f-a*a))-207.f*edge) : int(ty);
+			const auto row=reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(material->pixels)+sy*material->pitch);
+			c=rgb(row[int(tx)]);
+			const float shadow=.55f+.45f*Clamp((r-1.f)*.78f,0.f,1.f);
+			const float glint=edge<.21f ? 55.f*expf(-powf((a+.51f)*6.f,2.f)) : 0.f;
+			c={c.r*shadow+glint,c.g*shadow+glint,c.b*shadow+glint};
+			return true;
+		};
+		constexpr int samples=3;
+		auto surface=layer.image;
+        // The narrow DAT hit frames end at x=62/72 and y=225/249.
+        // Leave the stationary part of the collar on the table for every phase.
+        auto fixedEdge=[&](int x,int y) {
+            return (m.first==413 && (x>=62*S || y>=225*S)) ||
+                   (m.first==421 && (x>=72*S || y>=249*S));
+        };
+        if(!frame && (m.first==413 || m.first==421)) {
+            for(int y=int(m.y*S);y<int(ceilf((m.baseY+m.baseH)*S));++y)
+                for(int x=int((m.baseX-m.baseR)*S);x<int(ceilf((m.baseX+m.baseR)*S));++x){
+                    if(!fixedEdge(x,y)) continue;
+                    Rgb sum{};
+                    int count=0;
+                    for(int j=0;j<samples;++j) for(int i=0;i<samples;++i) {
+                        Rgb c;
+                        if(!shade((x+(i+.5f)/samples)/S,(y+(j+.5f)/samples)/S,c))continue;
+                        sum.r+=c.r;sum.g+=c.g;sum.b+=c.b;++count;
+                    }
+                    if(count) foot.push_back({x,y,{sum.r/count,sum.g/count,sum.b/count},float(count)/(samples*samples)});
+                }
+        }
+		for(int j=0;j<surface->h;++j)
+		{
+			auto row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(surface->pixels)+j*surface->pitch);
+			for(int i=0;i<surface->w;++i)
+			{
+				int n=0;
+				Rgb sum{};
+				for(int dy=0;dy<samples;++dy)
+					for(int dx=0;dx<samples;++dx)
+					{
+						Rgb c;
+						if(!shade(x0+(i+(dx+.5f)/samples)/S,y0+(j+(dy+.5f)/samples)/S,c)) continue;
+						sum.r+=c.r; sum.g+=c.g; sum.b+=c.b; ++n;
+					}
+				auto& alpha=layer.coverage[j*surface->w+i];
+				// The black target bank overlaps the lower mount, along with
+				// the two front brackets on the purple ramp.
+				const bool front=(m.first==405 && x0+i/float(S)>89.f && y0+j/float(S)>224.f) ||
+					(m.first==413 && x0+i/float(S)<47.f && y0+j/float(S)>216.f);
+				alpha=uint8_t(std::min(front?int(alpha):255,(255*n+4)/(samples*samples)));
+				if(fixedEdge(x0*S+i,y0*S+j))alpha=0;
+                if(n) row[i]=pixel(sum.r/n,sum.g/n,sum.b/n);
+			}
+		}
+		return;
+	}
 }
 
 std::vector<uint32_t> loadSpinnerFrames(const std::string& stem, int w, int h)
@@ -1125,6 +1268,7 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 			  const SurfacePlacement& place)
 {
 	ball.HdBallVisible = false;
+	if(laneProbe38==2)return;
 	if (!ball.Bmp || ball.DirtyRect.Width <= 0) return;
 	auto it = ballPoses.find(&ball);
 	if (it == ballPoses.end()) return;
@@ -1175,6 +1319,9 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 		wear = .972f + .023f*sinf(broad) + .005f*sinf(fine);
 		return vector3{view.X-k*micro.X, view.Y-k*micro.Y, view.Z-k*micro.Z};
 	};
+	const bool nearLane = study38::on && cx*S-plateX>825 && cy*S-plateY>98 && cy*S-plateY<1550;
+	const auto planeNormal=proj::CameraDirection({0,0,1});
+	const float planeDistance=dot(planeNormal,proj::CameraPoint({0,0,0}));
 	const float shadowX = pose.foot.X + .34f * radius, shadowY = pose.foot.Y + .21f * radius;
 	// The finite polished lobe is broader than an HD pixel. Reconstruct its
 	// radiance from a 2x table-resolution grid. Keep direct reflections,
@@ -1206,13 +1353,15 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 			float x = ox + (u + 0.5f) / S, y = oy + (v + 0.5f) / S;
 			if (x < 0 || x >= boardWidth || y < 0 || y >= z.Height) continue;
 			const int sampleIndex = int(y*S)*pitch + int(x*S);
-			const auto geometryDepth = ballOccluders[sampleIndex].depth;
+			auto geometryDepth = ballOccluders[sampleIndex].depth;
 			const auto owner = ballOccluders[sampleIndex].owner;
 			// The two sets of eight HD bat frames have clean, continuous
 			// silhouettes. Native depth samples inside them straddle the ball
 			// centre and would punch square holes through the rubber and face.
 			if (isFlipperFrame(owner)) continue;
-			const float wire = owner == 108 ? RailReflections::ReturnCoverage(int(x*S), int(y*S)) : 0.f;
+			float wire=owner==108 ? RailReflections::ReturnCoverage(int(x*S),int(y*S)) : 0.f;
+            if(nearLane && owner==108)
+                wire=std::max(wire,1.f-study38::floorMask(x,y,geometryDepth,planeDistance,planeNormal));
 			if (wire >= 1.f) continue;
 			const auto view = sphereRay(x, y);
 			const float along = view.X * center3.X + view.Y * center3.Y + view.Z * center3.Z;
@@ -1221,7 +1370,7 @@ void drawBall(render_sprite& ball, size_t index, const zmap_header_type& z, int 
 			const float lateralSquared = crossing.X * crossing.X + crossing.Y * crossing.Y + crossing.Z * crossing.Z;
 			const float coverage = (1.f-wire)*saturate((1.f - sqrtf(lateralSquared / sphereSquared)) * radius * coverageScale + .5f);
 			float shadow = 0;
-			if (geometryDepth != 65535 && geometryDepth > ball.Depth)
+			if (!laneProbe38 && geometryDepth != 65535 && geometryDepth > ball.Depth)
 			{
 				float dx = (x - shadowX) / radius, dy = (y - shadowY) / radius;
 				float d2 = dx * dx + 1.12f * dy * dy;
@@ -1332,13 +1481,20 @@ void HdRenderer::TrackBall(render_sprite* sprite, const vector3& world, float ra
 void HdRenderer::Init(gdrv_bitmap8* native)
 {
 	Shutdown();
+	study38::on=!(SDL_getenv("SPACECADET_VERIFY_DIR") && SDL_getenv("SPACECADET_BASE37"));
 	if (!pb::record_table || pb::FullTiltMode || pb::FullTiltDemoMode) return;
 	char* base = SDL_GetBasePath();
 	const std::string dir = std::string(base ? base : "") + "HD/";
 	SDL_free(base);
 	const auto tableId = pb::record_table->record_labeled("table");
+	const int firstDigit = pb::record_table->record_labeled("font1");
 	const auto tableBmp = tableId >= 0 ? pb::record_table->GetBitmap(tableId) : nullptr;
+	const auto warpId = pb::record_table->record_labeled("a_roll9");
+	const auto warpBmp = warpId >= 0 ? pb::record_table->GetBitmap(warpId) : nullptr;
 	const auto tableZ = tableBmp ? pb::record_table->Groups[tableId]->GetZMap(fullscrn::GetResolution()) : nullptr;
+	std::vector<FootEdge> foot;
+    decals35::Set decals(dir);
+    auto bumperMaterial=readSurface(dir+"bumper-cap.bmp",1254,1254);
 	for (auto group : pb::record_table->Groups)
 	{
 		auto bmp = group->GetBitmap(fullscrn::GetResolution());
@@ -1353,6 +1509,29 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 					 kicker ? bmp->XPosition - tableBmp->XPosition : 0,
 					 kicker ? bmp->YPosition - tableBmp->YPosition : 0);
 		if (art.frames[0].image) ++render::HdAssetCount;
+        decals.install(art.frames[0],art.group);
+		// Share the actual HD ink of the three counters with the message panels.
+		if (firstDigit>=0 && int(art.group)>=firstDigit && int(art.group)<firstDigit+10 && art.frames[0].image)
+			CabinetDisplay::SampleCounterGlyph(*bmp,*art.frames[0].image);
+		if (tableBmp && bumperMaterial && art.frames[0].authored) {
+            const bool shift=(art.group>=396 && art.group<=403) || (art.group>=421 && art.group<=428);
+            if(shift) art.mountX=1;
+            mountBumper(foot,art.frames[0],bumperMaterial,art.group,bmp->XPosition-tableBmp->XPosition+art.mountX,bmp->YPosition-tableBmp->YPosition);
+        }
+		if (art.group==135 && tableBmp && art.frames[0].authored && bmp->Width==11 && bmp->Height==11)
+		{
+			auto& mask=art.frames[0].coverage;
+			const int x0=(bmp->XPosition-tableBmp->XPosition)*S;
+			const int y0=(bmp->YPosition-tableBmp->YPosition)*S;
+			for(int y=0;y<11*S;++y)
+			{
+				const float cut=exitLip(y0+y)-x0;
+				if(y0+y<1124 || y0+y>1159 || cut<6 || cut>11*S-3) continue;
+				auto row=mask.data()+y*11*S;
+				for(int x=int(cut)-4;x<11*S;++x)
+					row[x]=uint8_t(channel(row[int(cut)-5]*Clamp(cut-x+.5f,0.f,1.f)));
+			}
+		}
 		// Lit outlane and sling inserts follow the horizontal mount of
 		// their corresponding unlit lenses baked into the table.
 		if ((art.group == 136 || art.group == 145 || art.group == 146 || art.group == 228) && art.frames[0].authored)
@@ -1367,12 +1546,16 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 			SDL_free(data);
 		}
 		if ((art.group == 484 || art.group == 492) && art.frames[0].authored)
-			art.spinnerFrames = loadSpinnerFrames(dir + "spinner-" + std::to_string(art.group - 3), bmp->Width * S, bmp->Height * S);
+			{
+            art.spinnerFrames = loadSpinnerFrames(dir + "spinner-" + std::to_string(art.group - 3), bmp->Width * S, bmp->Height * S);
+            spinner35::install(art.spinnerFrames, art.group, bmp->Width*S, bmp->Height*S);
+        }
 		if (art.group == 2) cabinet.backglass = art.frames[0].image;
 		if (art.isArc())
 			for (int i = 1; i < 3; ++i)
 				prepareLayer(art.frames[i], stem + "-arc" + std::to_string(i), *bmp, depth);
 	}
+	SDL_FreeSurface(bumperMaterial);
 	if (!render::HdAssetCount)
 	{
 		Shutdown();
@@ -1382,6 +1565,7 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 		if (auto in=SDL_RWFromFile((dir+"plunger-motion.bin").c_str(),"rb"))
 		{
 			if (!readSpringMotion(in,*tableBmp)) springFrames.clear();
+            else spring35::install();
 			SDL_RWclose(in);
 		}
 	pitch = native->Width * S;
@@ -1398,10 +1582,65 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 	if (tableBmp && assets.count(tableBmp))
 	{
 		auto plate=assets[tableBmp].current().image;
+		inserts34::Material glaze;
+        glaze.installLights(dir);
+        // Move each rail marker with its finished glass and coverage.
+        // The corresponding paint moves in screw37::install below.
+        for(auto& entry:assets) {
+            launchStudy::illuminate(entry.second.frames[0],entry.second.group);
+            bars42::install(entry.second.frames[0],entry.second.group);
+            arrows42::install(entry.second.frames[0],entry.second.group,plate);
+        }
+        const auto installDetails = [](SDL_Surface* board) {
+            printedTraces45::install(board);
+            letters42::install(board);
+            arrows42::board(board);
+            bars42::board(board);
+        };
+        auto seatFoot=[&](SDL_Surface* board) {
+            // Restore the ramp lip before the shared off/on lens mask. A
+            // final copy from a neighbouring column would flatten the dome.
+            seatExitLamp(board);
+            glaze.installGlass(board);
+            guides35::install(board);
+            spinner35::installBoard(board);
+            decals.ship(board);
+            meteor36::install(board);
+            if(!board || board->w!=365*S || board->h!=470*S)return;
+            for(const auto& e:foot){
+                auto row=reinterpret_cast<Uint32*>(static_cast<Uint8*>(board->pixels)+e.y*board->pitch);
+                const auto c=rgb(row[e.x]);
+                row[e.x]=pixel(c.r+e.opacity*(e.c.r-c.r),c.g+e.opacity*(e.c.g-c.g),c.b+e.opacity*(e.c.b-c.b),row[e.x]>>24);
+            }
+        };
+        seatFoot(plate);
+		screw37::install(plate);
+        installDetails(plate);
+		spring35::socket(plate);
+
+		auto warpMaterial=readSurface(dir+"space-warp.bmp",1254,1254);
+		auto installWarp = [&](SDL_Surface* board, bool lit) {
+			if (!warpBmp || !assets.count(warpBmp)) return;
+			auto& contact = assets.at(warpBmp).frames[0];
+			if (!contact.authored || !contact.image) return;
+			spaceWarp::paint(warpMaterial,lit ? contact.image : board, lit,
+				lit ? 0 : (warpBmp->XPosition-tableBmp->XPosition)*S,
+				lit ? 0 : (warpBmp->YPosition-tableBmp->YPosition)*S,
+				warpBmp->Width*S,warpBmp->Height*S);
+		};
+		installWarp(plate,false);
+		violetRamp::form(plate);
+		installWarp(nullptr,true);
 		const char* files[]{"107-sdr.bmp","107-release.bmp","107-muted.bmp","107-muted-sdr.bmp"};
 		for (int index=0;plate && index<static_cast<int>(InkPlate::Count);++index) {
 			auto variant=readSurface(dir+files[index],plate->w,plate->h);
 			if (!variant) continue;
+			seatFoot(variant);
+			screw37::install(variant);
+            installDetails(variant);
+			spring35::socket(variant);
+			installWarp(variant,false);
+			violetRamp::form(variant);
 			plateWidth=plate->w; plateHeight=plate->h;
 			auto& delta=inkPlates[index];
 			delta.resize(plateWidth*plateHeight);
@@ -1415,8 +1654,7 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 			}
 			SDL_FreeSurface(variant);
 		}
-		// The same ink lies above all saturation and output variants.
-		printRamp(plate);
+		SDL_FreeSurface(warpMaterial);
 		auto planetMap=readSurface(dir + "poster-planet.bmp",768,384);
 		CabinetEffects::Init(assets[tableBmp].current().image, cabinet.backglass, planetMap);
 		SDL_FreeSurface(planetMap);
@@ -1429,7 +1667,10 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 										 entry.first->YPosition - tableBmp->YPosition, frames);
 			}
 	}
-	RailReflections::Init(dir);
+	const auto shooterPlate=tableBmp && assets.count(tableBmp) ? assets[tableBmp].current().image : nullptr;
+	const bool mapped=study38::on && shooterPlate && shooterPlate->w==1460 && shooterPlate->h==1880;
+	RailReflections::Init(dir,mapped);
+	if (mapped) study38::prepare(shooterPlate);
 	scene.assign(pitch * native->Height * S, 0xff000000u);
 	sceneDepth.assign(scene.size(), 65535);
 	surfaceOwner.assign(scene.size(), 0);
@@ -1441,6 +1682,7 @@ void HdRenderer::Init(gdrv_bitmap8* native)
 
 void HdRenderer::Shutdown()
 {
+	CabinetDisplay::ClearCounterInk();
 	edgeRadius = edgeStrength = 0;
 	RailReflections::Shutdown();
 	TableRelief::Reset();
@@ -1652,17 +1894,16 @@ void HdRenderer::UpdatePlunger(render_sprite& sprite)
 void HdRenderer::RegisterLampMount(render_sprite& sprite)
 {
 	const auto it=assets.find(sprite.Bmp);
-	if (it==assets.end() || !it->second.mountX) return;
+	if (it==assets.end() || (!it->second.mountX && !it->second.mountY)) return;
 	sprite.HdMountX=it->second.mountX;
-	auto mounted=sprite.BmpRect;
-	mounted.XPosition+=sprite.HdMountX;
+	sprite.HdMountY=it->second.mountY;
+	auto mounted=sprite.HdRect();
 	maths::enclosing_box(sprite.BoundingRect,mounted,sprite.BoundingRect);
 }
 
 void HdRenderer::PaintMountedLamp(const render_sprite& sprite, const rectangle_type& dirty)
 {
-	auto mounted=sprite.BmpRect;
-	mounted.XPosition+=sprite.HdMountX;
+	auto mounted=sprite.HdRect();
 	rectangle_type clip{};
 	if (!maths::rectangle_clip(mounted,dirty,&clip)) return;
 	const int sx=clip.XPosition-mounted.XPosition, sy=clip.YPosition-mounted.YPosition;
@@ -1923,8 +2164,8 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		if (it == lamps.end()) it = lamps.emplace(&art.current(), bakeLamp(*sprite, boardWidth, art)).first;
 		auto& lamp = it->second;
 		if (!lamp.texture) continue;
-		const int mountX=sprite->BmpRect.XPosition+sprite->HdMountX;
-		float x = static_cast<float>(mountX), y = static_cast<float>(sprite->BmpRect.YPosition);
+		const auto mount = sprite->HdRect();
+		float x = static_cast<float>(mount.XPosition), y = static_cast<float>(mount.YPosition);
 		auto rect = place.rect(x - lamp.pad, y - lamp.pad, float(lamp.width), float(lamp.height));
 		float contact=sprite==worn ? event.loss : 0.f;
 		if (preview>0 && std::any_of(previewLights.begin(),previewLights.end(),
@@ -1935,7 +2176,7 @@ void HdRenderer::Effects(const std::vector<render_sprite*>& sprites, const std::
 		SDL_SetTextureColorMod(lamp.texture,output,output,output);
 		SDL_RenderCopyF(winmain::Renderer, lamp.texture, nullptr, &rect);
 		if (loss>0.f)
-			shadeSocket(lamp,mountX,sprite->BmpRect.YPosition,
+			shadeSocket(lamp,mount.XPosition,mount.YPosition,
 				sprite->Bmp->Width,sprite->Bmp->Height,art.group+1,place,loss);
 		if (lamp.cores.empty())
 		{

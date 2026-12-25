@@ -51,7 +51,10 @@ public:
 	static DatFile* record_table;
 	static TPinballTable* MainTable;
 	static bool FullTiltMode, FullTiltDemoMode;
-	// Selected before table creation, fixed for the lifetime of that table.
+	// Active game rules are independent of the DAT format and HD renderer.
+	static bool MaxisRules;
+	static bool ManualRules;
+	static bool RulesChanged();
 	static bool FairMode;
 	static std::string DatFileName, BasePath;
 	static ImU32 TextBoxColor;

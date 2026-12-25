@@ -16,6 +16,7 @@ const Choice* find(const char* code);
 bool hasTranslation(Ui key);
 bool hasTranslation(Msg key);
 const char* label(Ui key);
+std::string rulesText(Ui key, bool maxis, bool manual=false);
 const char* tableMessage(Msg key);
 bool international();
 bool denseMatrix();

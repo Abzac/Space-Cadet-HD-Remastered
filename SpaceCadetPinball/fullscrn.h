@@ -27,6 +27,7 @@ public:
 	static int GetResolution();
 	static void SetResolution(int value);
 	static int GetMaxResolution();
+	static int GetRefreshRate();
 	static void window_size_changed();
 	static SDL_Rect GetScreenRectFromPinballRect(SDL_Rect rect);
 	static float GetScreenToPinballRatio();

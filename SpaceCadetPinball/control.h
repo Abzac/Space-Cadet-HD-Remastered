@@ -193,5 +193,6 @@ public:
 	static void UnselectMissionController(MessageCode code, TPinballComponent* caller);
 	static void WaitingDeploymentController(MessageCode code, TPinballComponent* caller);
 private:
+	static void CompleteMission(int baseScore, int progress, Msg result, const char* event);
 	static int extraball_light_flag;
 };

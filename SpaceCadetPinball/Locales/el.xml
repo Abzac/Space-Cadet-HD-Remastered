@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="el">
+  <ui id="ManualRules">Maxis (εγχειρίδιο)</ui>
+  <ui id="AllMissions">Όλες οι αποστολές</ui>
+  <ui id="StartAward">Έναρξη</ui>
+  <ui id="EndAward">Αμοιβή</ui>
+  <ui id="ProgressLights">Φώτα προόδου</ui>
+  <ui id="PadTop">Πάνω</ui>
+  <ui id="PadMiddle">Μέση</ui>
+  <ui id="PadBottom">Κάτω</ui>
+  <ui id="PadAll">Και οι τρεις</ui>
+  <ui id="CurrentMission">Τρέχουσα αποστολή</ui>
+  <ui id="GuideNext">Επόμενο</ui>
+  <ui id="GuideClose">Κλείσιμο</ui>
+  <ui id="RulesLabel">Κανόνες {game}</ui>
+  <ui id="TryRules">Δοκιμή κανόνων {game}</ui>
   <ui id="EventVibration">Δόνηση διαστημικών εφέ</ui>
   <ui id="RumbleStrength">Δόνηση χειριστηρίου</ui>
   <ui id="Listen">Ακρόαση</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Ρυθμίσεις</ui>
   <ui id="SmoothEdges">Εξομάλυνση ακμών</ui>
   <ui id="BallSize">Μέγεθος μπάλας</ui>
+  <ui id="TableRules">Κανόνες τραπεζιού</ui>
+  <ui id="GuideTab">Οδηγός</ui>
+  <ui id="FlightTab">Αποστολές</ui>
   <ui id="SoundBank">Τράπεζα ήχων</ui>
   <ui id="Space">Διάστημα</ui>
   <ui id="Square">Τετράγωνο</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Τρίγωνο</ui>
   <ui id="Up">Πάνω</ui>
   <ui id="WindowHelp"> · Μέγεθος παραθύρου</ui>
+  <ui id="FrameRate">Ρυθμός καρέ</ui>
+  <ui id="AutoFrameRate">Αυτόματα</ui>
   <ui id="WindowSize">Μέγεθος παραθύρου</ui>
   <message id="STRING101">Κερδίσατε επανάληψη</message>
   <message id="STRING102">Η μπίλια κλειδώθηκε</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Σύνολο κερδισμένων βραβεύσεων
 %ld</message>
   <message id="STRING116">Ενεργοποίηση συνόλου  βραβεύσεων</message>
-  <message id="STRING117">Πολλές μπίλιες</message>
+  <message id="STRING117">Βροχή μετεώρων</message>
+  <message id="MaxisJackpot">Τζάκποτ!
+%ld</message>
   <message id="STRING118">Απονομή μπόνους ράμπας</message>
   <message id="STRING119">Ενεργοποιημένα φώτα</message>
   <message id="STRING120">Ενεργοποίηση μπόνους ράμπας</message>
@@ -282,17 +303,17 @@
   <message id="STRING247">Αναπηδήσεις
 Απομένουν: %d</message>
   <message id="STRING248">Βολή στον αγωγό υπερδιαστήματος ή στη ράμπα εκτόξευσης</message>
-  <message id="STRING249">Βολές σε βυθιζόμενους στόχους
-Απομένουν: %d</message>
-  <message id="STRING250">Βολές σε σταθερούς στόχους
-Απομένουν: %d</message>
-  <message id="STRING251">Περάσματα από αεροδιάδρομο
-Απομένουν: %d</message>
-  <message id="STRING252">Στείλτε τη μπίλια στον αγωγό καυσίμων</message>
-  <message id="STRING253">Βολή στη ράμπα εκτόξευσης</message>
-  <message id="STRING254">Βολή στις σημαίες</message>
-  <message id="STRING255">Βολή στη διαστημική σήραγγα</message>
-  <message id="STRING256">Αγωγός υπερδιαστήματος για έξοδο από δίνη</message>
+  <message id="STRING249">Ρίξτε κίτρινους στόχους
+Απομένουν %d</message>
+  <message id="STRING250">Χτυπήστε σταθερούς στόχους
+Απομένουν %d</message>
+  <message id="STRING251">Περάστε από λωρίδες
+Απομένουν %d</message>
+  <message id="STRING252">Φτάστε στον 6ο αισθητήρα καυσίμων</message>
+  <message id="STRING253">Ανεβείτε στη μοβ ράμπα</message>
+  <message id="STRING254">Γυρίστε μια σημαία</message>
+  <message id="STRING255">Μπείτε σε σκουληκότρυπα</message>
+  <message id="STRING256">Τέλος της δίνης στον υπερχώρο</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Σφάλμα:</message>
   <message id="STRING271">Δεν είναι δυνατή η εύρεση άλλων πινάκων.</message>

@@ -39,6 +39,15 @@ float pb::BallMaxSpeed, pb::BallHalfRadius;
 float pb::IdleTimerMs = 0;
 bool pb::FullTiltMode = false, pb::FullTiltDemoMode = false, pb::cheat_mode = false, pb::demo_mode = false, pb::CreditsActive = false;
 bool pb::FairMode = false;
+bool pb::MaxisRules = false;
+bool pb::ManualRules = false;
+
+bool pb::RulesChanged()
+{
+	return FairMode != options::Options.FairRules.V ||
+	       MaxisRules != (FullTiltMode || options::Options.MaxisRules.V) ||
+	       ManualRules != (!FullTiltMode && options::Options.MaxisRules.V == 2);
+}
 std::string pb::DatFileName, pb::BasePath;
 ImU32 pb::TextBoxColor;
 int pb::quickFlag = 0;
@@ -444,6 +453,7 @@ void advanceBalls(MovingBall* balls, size_t count, float sliceStart, float slice
 			auto& a = balls[i];
 			if (!a.free()) continue;
 			auto ball = a.ball;
+			ball->RecordSweep(sliceStart + (sliceDuration - remaining), hit.time);
 			ball->AdvanceOrientation(hit.time);
 			if (hit.time > 0.f || hit.first == &a)
 			{
@@ -498,6 +508,7 @@ void pb::timed_frame(float timeDelta)
 	if (timeDelta <= 0.f) return;
 	for (auto ball : MainTable->BallList)
 	{
+		ball->BeginMotion();
 		if (FairMode) TFlipper::TrackDrainApproach(*ball, *MainTable);
 		if (!ball->ActiveFlag || ball->HasGroupFlag || ball->CollisionComp || ball->Speed >= 0.8f)
 		{
@@ -554,11 +565,14 @@ void pb::timed_frame(float timeDelta)
 		float deltaAngle = 0.f;
 		const int steps = flipper->GetFlipperStepAngle(timeDelta, &deltaAngle);
 		flipper->FrameSweep = deltaAngle * steps;
+		flipper->BeginMotion();
 		slices = std::max(slices, steps);
 	}
 	const float sliceDuration = timeDelta / slices;
 	for (int step = 0; step < slices; ++step)
 	{
+		for (auto flipper : MainTable->FlipperList)
+			if (flipper->FrameSweep != 0.f) flipper->RecordSlice();
 		advanceBalls(freeBalls.data(), count, step * sliceDuration, sliceDuration);
 		for (auto flipper : MainTable->FlipperList)
 			if (flipper->FrameSweep != 0.f) flipper->FlipperCollision(flipper->FrameSweep / slices);

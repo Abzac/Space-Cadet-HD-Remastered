@@ -13,7 +13,12 @@ inline bool compare(FILE* report)
     for (unsigned i : {2u,3u,4u})
     {
         const auto value=HdrOutput::LastMatrix(i);
-        if (!value.litPixels) return false;
+        if (!value.litPixels || value.darkest>=2.f || value.brightest<=160.f || value.litMean<=0.f)
+        {
+            fprintf(report,"  Counter %u: %d lit pixels, peak %.1f, black %.2f nits.\n",
+                    i,value.litPixels,value.brightest,value.darkest);
+            return false;
+        }
         numbers.brightest+=value.brightest/3;
         numbers.litMean+=value.litMean/3;
         numbers.redOverBlue+=value.redOverBlue/3;
@@ -27,7 +32,7 @@ inline bool compare(FILE* report)
         const auto m=HdrOutput::LastMatrix(i);
         fprintf(report,"  %s lenses: peak %.1f, mean lit %.1f nits, linear R/B %.3f, G/B %.3f.\n",
                 i?"Mission":"Status",m.brightest,m.litMean,m.redOverBlue,m.greenOverBlue);
-        ok &= m.litPixels>0 && m.darkest<2 && numbers.brightest>0 &&
+        ok &= m.litPixels>0 && m.darkest<2 && m.brightest>160.f &&
             std::abs(m.brightest/numbers.brightest-1)<.17f &&
             std::abs(m.litMean/numbers.litMean-1)<.27f &&
             std::abs(m.redOverBlue-numbers.redOverBlue)<.10f &&

@@ -2,7 +2,7 @@
 
 namespace cabinetMenuArt
 {
-enum class Icon { None, Play, Settings, Controls, Scores, Help, Power, Back };
+enum class Icon { None, Play, Settings, Controls, Scores, Help, Missions, Power, Back };
 constexpr ImU32 amber=IM_COL32(255,189,99,255), ice=IM_COL32(173,212,231,255);
 static SDL_Texture* portrait{}, *planet{};
 static bool portraitTried{};
@@ -156,6 +156,10 @@ inline void symbol(ImDrawList* dl, Icon kind, ImVec2 c, float scale, ImU32 tint)
 	case Icon::Help:
 		dl->AddCircle(c,6.8f*scale,tint,18,1.4f*scale);
 		line(0,0,0,4);dl->AddCircleFilled(p(0,-3),1*scale,tint,6);break;
+	case Icon::Missions:
+		dl->AddCircle(c,5.6f*scale,tint,20,1.4f*scale);
+		dl->AddCircleFilled(c,1.65f*scale,tint,10);
+		line(-8,0,-4,0); line(4,0,8,0); line(0,-8,0,-4); line(0,4,0,8); break;
 	case Icon::Power:
 		dl->PathArcTo(c,6.f*scale,-.95f,4.1f,14);dl->PathStroke(tint,0,1.6f*scale);line(0,-7,0,0);break;
 	case Icon::Back:

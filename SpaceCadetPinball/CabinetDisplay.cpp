@@ -375,60 +375,120 @@ namespace
     constexpr int lensInset = (lensSize - texels) / 2;
     using Lens = std::array<SDL_Color, lensSize * lensSize>;
 
-    const Lens& cabinetLens()
+    const Lens& fallbackLens()
     {
+        // Symmetric quarter of a lens measured from the ten HD score glyphs.
+        // Unlike a radial glow, its cyan centre has four short violet rays.
         static const Lens lens = [] {
-            // Radius is measured in native pixels; adjacent diodes are two apart.
-            // These sRGB values follow the cool core and violet glass of the score
-            // counter. The same SDR signal goes through the cabinet HDR transfer.
-            struct Stop { float radius; SDL_Color rgb; };
-            constexpr Stop profile[] = {
-                {.30f, {192,246,255,255}}, {.45f, {183,225,255,255}},
-                {.62f, {162,151,253,255}}, {.82f, {144,103,241,255}},
-                {1.00f, {116,70,217,255}}, {1.15f, {55,28,110,255}},
-                {1.30f, {0,0,0,0}}
+            constexpr SDL_Color quarter[6][2] = {
+                {{181,240,255,255},{181,214,254,255}},
+                {{181,214,254,255},{155,171,243,255}},
+                {{172,165,248,255},{115,104,202,255}},
+                {{137,108,224,255},{ 75, 50,148,255}},
+                {{ 94, 57,174,255},{ 51, 24,108,255}},
+                {{ 52, 25, 99,255},{ 37, 16, 72,255}}
             };
             Lens pixels{};
-            for (int y = 0; y < lensSize; ++y)
-                for (int x = 0; x < lensSize; ++x)
+            for (int y=0; y<lensSize; ++y)
+                for (int x=0; x<lensSize; ++x)
                 {
-                    const float dx = (x + .5f - lensSize * .5f) / texels;
-                    const float dy = (y + .5f - lensSize * .5f) / texels;
-                    const float radius = std::sqrt(dx*dx + dy*dy);
-                    const Stop* previous = &profile[0];
-                    for (const auto& stop : profile)
-                    {
-                        if (radius <= stop.radius)
-                        {
-                            const float mix = &stop == previous ? 0.f :
-                                (radius - previous->radius) / (stop.radius - previous->radius);
-                            const auto channel = [mix](Uint8 a, Uint8 b) {
-                                return static_cast<Uint8>(std::lround(a + (b-a)*mix));
-                            };
-                            pixels[y*lensSize+x] = {channel(previous->rgb.r,stop.rgb.r),
-                                channel(previous->rgb.g,stop.rgb.g), channel(previous->rgb.b,stop.rgb.b), 255};
-                            break;
-                        }
-                        previous = &stop;
-                    }
+                    const int dx=std::abs(2*x+1-lensSize)/2;
+                    const int dy=std::abs(2*y+1-lensSize)/2;
+                    if (std::min(dx,dy)<2)
+                        pixels[y*lensSize+x]=quarter[std::max(dx,dy)][std::min(dx,dy)];
                 }
             return pixels;
         }();
         return lens;
     }
 
-    void lightLens(std::vector<SDL_Color>& frame, int width, int height, int left, int top, bool dense)
+    // Each DAT pixel covers 4x4 HD texels. Classify both the original digits
+    // and new lettering by the same layout of neighbouring lit sites.
+    using Block = std::array<SDL_Color,texels*texels>;
+    struct Ink
     {
-        const auto& lens = cabinetLens();
-        const int step=dense ? 2 : 1, size=lensSize/step;
-        for (int y = std::max(0,-top); y < std::min(size,height-top); ++y)
-            for (int x = std::max(0,-left); x < std::min(size,width-left); ++x)
+        Block normal;
+        std::array<SDL_Color,4> compact;
+
+        explicit Ink(const Block& block) : normal(block)
+        {
+            // Approximate linear-light downsampling once per sample. Averaging
+            // sRGB directly dulls narrow strokes at the international dot pitch.
+            for (int i=0;i<4;++i)
             {
-                const auto& source = lens[(y*step)*lensSize+x*step];
-                auto& dest = frame[(top+y)*width+left+x];
-                // Keep the nearer lens. The glass between two lit sites must not
-                // accumulate their light into a third apparent diode.
-                if (source.r+source.g+source.b > dest.r+dest.g+dest.b) dest = source;
+                const auto p=&normal[(i/2)*2*texels+(i%2)*2];
+                const auto mean=[p](Uint8 SDL_Color::*c) {
+                    const auto square=[c](SDL_Color color) { return (color.*c)*(color.*c); };
+                    const int sum=square(p[0])+square(p[1])+square(p[texels])+square(p[texels+1]);
+                    return Uint8(std::lround(std::sqrt(sum*.25)));
+                };
+                compact[i]={mean(&SDL_Color::r),mean(&SDL_Color::g),mean(&SDL_Color::b),255};
+            }
+        }
+    };
+    constexpr int core=16;
+    std::array<std::vector<Ink>,32> counterInk;
+    constexpr int dx[]={-1,1,0,0,-1,1,-1,1};
+    constexpr int dy[]={0,0,-1,1,-1,-1,1,1};
+
+    template<class Lit>
+    int inkType(int x,int y,Lit lit)
+    {
+        if (lit(x,y)) return core;
+        int rays=0, corners=0;
+        for (int i=0;i<4;++i)
+        {
+            if (lit(x-dx[i],y-dy[i])) rays|=1<<i;
+            if (lit(x-dx[i+4],y-dy[i+4])) corners|=1<<i;
+        }
+        // 1..15: rays and bridges. 17..31: only the faint diagonal halo.
+        return rays ? rays : corners ? core+corners : 0;
+    }
+
+    Block fallbackInk(int type)
+    {
+        int x=lensInset, y=lensInset;
+        if (type!=core)
+        {
+            const int mask=type&15;
+            int arm=0;
+            while (!(mask&(1<<arm))) ++arm;
+            if (type>core) arm+=4;
+            x+=dx[arm]*texels;
+            y+=dy[arm]*texels;
+        }
+        Block ink{};
+        for (int j=0;j<texels;++j)
+            std::copy_n(&fallbackLens()[(y+j)*lensSize+x],texels,&ink[j*texels]);
+        return ink;
+    }
+
+    void drawSites(std::vector<SDL_Color>& frame,int width,int height,int top,
+                   const std::vector<SDL_Point>& sites,bool dense)
+    {
+        const int pitch=dense ? texels/2 : texels;
+        const int cols=width/pitch, rows=height/pitch;
+        std::vector<Uint8> cells(cols*rows);
+        const int spacing=texels/pitch;
+        for (auto p : sites)
+            cells[(p.y*spacing)*cols+p.x*spacing]=1;
+        const auto lit=[&](int x,int y) {
+            return x>=0 && y>=0 && x<cols && y<rows && cells[y*cols+x]!=0;
+        };
+        for (int y=0;y<rows;++y)
+            for (int x=0;x<cols;++x)
+            {
+                const int type=inkType(x,y,lit);
+                if (!type) continue;
+                auto& samples=counterInk[type];
+                if (samples.empty()) samples.emplace_back(fallbackInk(type));
+                // Keep the glass fixed to the panel, including across page changes.
+                const uint32_t seed=uint32_t(x)*2654435761u+uint32_t(y)*2246822519u;
+                const auto& ink=samples[seed%samples.size()];
+                const int px=x*pitch+(dense?1:0), py=y*pitch+(dense?1:0);
+                const auto pixels=dense?ink.compact.data():ink.normal.data();
+                for (int j=0;j<pitch && py+j<height;++j)
+                    std::copy_n(pixels+j*pitch,std::min(pitch,width-px),&frame[(top+py+j)*width+px]);
             }
     }
 
@@ -456,14 +516,13 @@ namespace
                 {
                     const int x=marginX+at.x+p.x;
                     const int rowY=1+(int(i)%rowsPerPage)*leading+p.y;
-                    const int y=(int(i)/rowsPerPage)*pageStride+pageGuard+rowY;
-                    if (x<width && rowY<panelHeight) {
-                        const int inset=dense ? 1 : lensInset;
-                        lightLens(pixels,tw,th,x*texels-inset,y*texels-inset,dense);
+                    if (x>=0 && x<width && rowY>=0 && rowY<panelHeight) {
                         sites[i/rowsPerPage].push_back({x,rowY});
                     }
                 }
 
+        for (int page=0;page<pages;++page)
+            drawSites(pixels,tw,panelHeight*texels,(page*pageStride+pageGuard)*texels,sites[page],dense);
         auto texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_STATIC,tw,th);
         if (!texture) return nullptr;
         if (SDL_UpdateTexture(texture,nullptr,pixels.data(),tw*sizeof(SDL_Color))!=0)
@@ -552,6 +611,33 @@ namespace
     }
 }
 
+void CabinetDisplay::ClearCounterInk()
+{
+    for (auto& samples:counterInk) samples.clear();
+}
+
+void CabinetDisplay::SampleCounterGlyph(const gdrv_bitmap8& glyph, const SDL_Surface& surface)
+{
+    if (!glyph.IndexedBmpPtr || surface.w!=glyph.Width*texels || surface.h!=glyph.Height*texels) return;
+    std::vector<SDL_Color> pixels(surface.w*surface.h);
+    if (SDL_ConvertPixels(surface.w,surface.h,surface.format->format,surface.pixels,surface.pitch,
+                          SDL_PIXELFORMAT_RGBA32,pixels.data(),surface.w*sizeof(SDL_Color))!=0) return;
+    auto lit=[&](int x,int y) {
+        return x>=0 && x<glyph.Width && y>=0 && y<glyph.Height &&
+               glyph.IndexedBmpPtr[(glyph.Height-1-y)*glyph.IndexedStride+x]==100;
+    };
+    for (int y=0;y<glyph.Height;++y)
+        for (int x=0;x<glyph.Width;++x)
+        {
+            const int type=inkType(x,y,lit);
+            if (!type) continue;
+            Block ink;
+            for (int j=0;j<texels;++j)
+                std::copy_n(&pixels[(y*texels+j)*surface.w+x*texels],texels,&ink[j*texels]);
+            counterInk[type].emplace_back(ink);
+        }
+}
+
 void CabinetDisplay::PreviewContacts()
 {
     if (options::Options.CabinetWearAmount.V > 0) {
@@ -584,7 +670,9 @@ bool CabinetDisplay::ExportFontSamples(const std::string& path)
         for (char32_t c : std::u32string(U"Ёё×№«»–—‑−“”‘’…·")) writeGlyph(c);
     }
     fprintf(file, "l %d %d %d ", texels, lensSize, lensInset);
-    for (const auto& p : cabinetLens()) fprintf(file, "%02x%02x%02x%02x", p.r, p.g, p.b, p.a);
+    std::vector<SDL_Color> sample(lensSize*lensSize);
+    drawSites(sample,lensSize,lensSize,0,{{1,1}},false);
+    for (const auto& p : sample) fprintf(file, "%02x%02x%02x%02x", p.r, p.g, p.b, p.a);
     fputc('\n', file);
     const bool ok = !ferror(file);
     return fclose(file) == 0 && ok;

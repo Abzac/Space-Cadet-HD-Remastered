@@ -4,7 +4,11 @@ namespace maximizeChecks631
 {
 inline bool checkFrameSize(FILE* report, const std::string& prefix)
 {
+	// F4 has just restored the window. Process its resize before binding an
+	// offscreen target, as capture() does, without drawing a warm-up frame.
+	SDL_PumpEvents();
 	auto renderer = winmain::Renderer;
+	if (SDL_RenderFlush(renderer)!=0) return false;
 	auto previous = SDL_GetRenderTarget(renderer);
 	bool ok = true;
 	for (SDL_Point size : {SDL_Point{2560,1440}, SDL_Point{900,624}})
@@ -16,9 +20,14 @@ inline bool checkFrameSize(FILE* report, const std::string& prefix)
 		{
 			fullscrn::window_size_changed();
 			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-			SDL_RenderClear(renderer);
-			render::PresentVScreen(pb::time_now);
-			rendered = SDL_RenderReadPixels(renderer, nullptr, frame->format->format, frame->pixels, frame->pitch) == 0;
+			rendered = SDL_RenderSetViewport(renderer,nullptr)==0 &&
+				SDL_RenderSetClipRect(renderer,nullptr)==0 && SDL_RenderClear(renderer)==0;
+			if (rendered)
+			{
+				render::PresentVScreen(pb::time_now);
+				rendered = SDL_RenderFlush(renderer)==0 &&
+					SDL_RenderReadPixels(renderer, nullptr, frame->format->format, frame->pixels, frame->pitch) == 0;
+			}
 		}
 		if (rendered)
 		{
@@ -40,9 +49,10 @@ inline bool checkFrameSize(FILE* report, const std::string& prefix)
 				left>=box.x && left<box.x+box.w*.06 && right<box.x+box.w && right>box.x+box.w*.97;
 			fprintf(report,"First frame at %dx%d: canvas %d,%d %dx%d, visible art x %d..%d, y %d..%d.\n",
 				size.x,size.y,box.x,box.y,box.w,box.h,left,right,top,bottom);
-			if (SDL_GetHintBoolean("SPACECADET_CAPTURE_STRIPS631",SDL_FALSE))
+			if (right<0 || SDL_GetHintBoolean("SPACECADET_CAPTURE_STRIPS631",SDL_FALSE))
 				SDL_SaveBMP(frame,(prefix+"first-size-"+std::to_string(size.x)+".bmp").c_str());
 		}
+		if (!rendered) fprintf(report,"Offscreen readback %dx%d failed: %s\n",size.x,size.y,SDL_GetError());
 		ok &= rendered;
 		SDL_SetRenderTarget(renderer,previous);
 		SDL_FreeSurface(frame);

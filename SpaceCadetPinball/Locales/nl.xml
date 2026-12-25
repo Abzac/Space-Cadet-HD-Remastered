@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="nl">
+  <ui id="ManualRules">Maxis (handleiding)</ui>
+  <ui id="AllMissions">Alle missies</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Beloning</ui>
+  <ui id="ProgressLights">Voortgangslampjes</ui>
+  <ui id="PadTop">Boven</ui>
+  <ui id="PadMiddle">Midden</ui>
+  <ui id="PadBottom">Onder</ui>
+  <ui id="PadAll">Alle drie</ui>
+  <ui id="CurrentMission">Huidige missie</ui>
+  <ui id="GuideNext">Volgende</ui>
+  <ui id="GuideClose">Sluiten</ui>
+  <ui id="RulesLabel">Spelregels van {game}</ui>
+  <ui id="TryRules">Probeer de spelregels van {game}</ui>
   <ui id="EventVibration">Trillingen bij ruimte-effecten</ui>
   <ui id="RumbleStrength">Controllertrilling</ui>
   <ui id="Listen">Beluisteren</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Instellingen</ui>
   <ui id="SmoothEdges">Randen verzachten</ui>
   <ui id="BallSize">Balgrootte</ui>
+  <ui id="TableRules">Spelregels</ui>
+  <ui id="GuideTab">Gids</ui>
+  <ui id="FlightTab">Missies</ui>
   <ui id="SoundBank">Klankbank</ui>
   <ui id="Space">Spatie</ui>
   <ui id="Square">Vierkant</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Driehoek</ui>
   <ui id="Up">Omhoog</ui>
   <ui id="WindowHelp"> · Venstergrootte</ui>
+  <ui id="FrameRate">Beeldsnelheid</ui>
+  <ui id="AutoFrameRate">Automatisch</ui>
   <ui id="WindowSize">Venstergrootte</ui>
   <message id="STRING101">Replay toegekend</message>
   <message id="STRING102">Ball Locked</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot toegekend
 %ld</message>
   <message id="STRING116">Jackpot geactiveerd</message>
-  <message id="STRING117">Multibal</message>
+  <message id="STRING117">Meteorenstorm</message>
+  <message id="MaxisJackpot">Jackpot!
+%ld</message>
   <message id="STRING118">Hellingbonus toegekend</message>
   <message id="STRING119">Lampje toegevoegd</message>
   <message id="STRING120">Hellingbonus geactiveerd</message>
@@ -282,17 +303,17 @@ resterend: %d</message>
   <message id="STRING247">Reboundtreffers
 resterend: %d</message>
   <message id="STRING248">Raak hyperspacehelling of lanceerplatform</message>
-  <message id="STRING249">Treffers op drop targets
-resterend: %d</message>
-  <message id="STRING250">Treffers op schietschijfdoelen
-resterend: %d</message>
-  <message id="STRING251">Door banen spelen
-resterend: %d</message>
-  <message id="STRING252">Bal de brandstofhelling op schieten</message>
-  <message id="STRING253">Raak lanceerplatform</message>
-  <message id="STRING254">Raak poorten</message>
-  <message id="STRING255">Raak wormhole</message>
-  <message id="STRING256">Hyperspacehelling om Maelstrom te beëindigen</message>
+  <message id="STRING249">Schiet gele doelen om
+Nog %d</message>
+  <message id="STRING250">Raak vaste doelen
+Nog %d</message>
+  <message id="STRING251">Passeer banen
+Nog %d</message>
+  <message id="STRING252">Bereik brandstofsensor 6</message>
+  <message id="STRING253">Neem de paarse helling</message>
+  <message id="STRING254">Draai een vlag</message>
+  <message id="STRING255">Ga een wormhole in</message>
+  <message id="STRING256">Eindig in Hyperspace</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Fout:</message>
   <message id="STRING271">Kan geen andere kasten vinden.</message>

@@ -13,6 +13,12 @@ class TBall : public TCollisionComponent, public TEdgeSegment
 public :
 	TBall(TPinballTable* table, int groupIndex);
 	void Repaint();
+	struct Pose { vector3 position; BallOrientation orientation; };
+	void BeginMotion() { motion.clear(); }
+	void RecordSweep(float start, float duration);
+	Pose Sample(float alpha) const;
+	void DrawPose(const Pose& pose);
+	vector3 VisualPosition{};
 	void ApplyPlayfieldFriction(float seconds);
 	void AdvanceOrientation(float seconds);
 	void ApplyRailFriction(const vector2& normal, float surfaceTangentSpeed, float normalImpulse, float grip);
@@ -57,4 +63,12 @@ public :
 	bool HadFlipperOpportunity{};
 	const TCollisionComponent* LastImpactSoundPart{};
 	float LastImpactSoundTime{};
+private:
+	struct Sweep
+	{
+		float start, duration;
+		Pose from;
+		vector3 velocity, spin;
+	};
+	std::vector<Sweep> motion;
 };

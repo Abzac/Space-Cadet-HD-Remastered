@@ -1,5 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <language code="sv">
+  <ui id="ManualRules">Maxis (handbok)</ui>
+  <ui id="AllMissions">Alla uppdrag</ui>
+  <ui id="StartAward">Start</ui>
+  <ui id="EndAward">Belöning</ui>
+  <ui id="ProgressLights">Förloppslampor</ui>
+  <ui id="PadTop">Övre</ui>
+  <ui id="PadMiddle">Mitten</ui>
+  <ui id="PadBottom">Nedre</ui>
+  <ui id="PadAll">Alla tre</ui>
+  <ui id="CurrentMission">Aktuellt uppdrag</ui>
+  <ui id="GuideNext">Nästa</ui>
+  <ui id="GuideClose">Stäng</ui>
+  <ui id="RulesLabel">Regler för {game}</ui>
+  <ui id="TryRules">Prova reglerna för {game}</ui>
   <ui id="EventVibration">Vibration vid rymdeffekter</ui>
   <ui id="RumbleStrength">Handkontrollens vibration</ui>
   <ui id="Listen">Lyssna</ui>
@@ -101,6 +115,9 @@
   <ui id="Settings">Inställningar</ui>
   <ui id="SmoothEdges">Jämna ut kanter</ui>
   <ui id="BallSize">Kulstorlek</ui>
+  <ui id="TableRules">Bordsregler</ui>
+  <ui id="GuideTab">Guide</ui>
+  <ui id="FlightTab">Uppdrag</ui>
   <ui id="SoundBank">Ljudbank</ui>
   <ui id="Space">Mellanslag</ui>
   <ui id="Square">Fyrkant</ui>
@@ -114,6 +131,8 @@
   <ui id="Triangle">Triangel</ui>
   <ui id="Up">Upp</ui>
   <ui id="WindowHelp"> · Fönsterstorlek</ui>
+  <ui id="FrameRate">Bildfrekvens</ui>
+  <ui id="AutoFrameRate">Automatisk</ui>
   <ui id="WindowSize">Fönsterstorlek</ui>
   <message id="STRING101">Fortsätt spela om kulan rinner</message>
   <message id="STRING102">Kulan låst</message>
@@ -137,7 +156,9 @@
   <message id="STRING115">Jackpot
 %ld</message>
   <message id="STRING116">Jackpot på</message>
-  <message id="STRING117">Multiball</message>
+  <message id="STRING117">Meteorstorm</message>
+  <message id="MaxisJackpot">Jackpott!
+%ld</message>
   <message id="STRING118">Rampbonus</message>
   <message id="STRING119">Extra lampa</message>
   <message id="STRING120">Rampbonus på</message>
@@ -287,17 +308,17 @@ med tio</message>
   <message id="STRING247">Träffa rebounds
 %d träffar kvar</message>
   <message id="STRING248">Skjut upp kulan i hyperspace-hålan eller i rampen</message>
-  <message id="STRING249">Träffa multi-, medalj-, bonus- eller uppdragstavlor
-%d träffar kvar</message>
-  <message id="STRING250">Träffa returtavlor
-%d träffar kvar</message>
-  <message id="STRING251">Träffa gångar
-%d träffar kvar</message>
-  <message id="STRING252">Skjut upp kulan i bränsledepån</message>
-  <message id="STRING253">Skjut upp kulan i rampen</message>
-  <message id="STRING254">Träffa spinners</message>
-  <message id="STRING255">Skjut in kulan i ett maskhål</message>
-  <message id="STRING256">Avsluta uppdraget Maelstrom genom att skjuta upp kulan i hyperspace-hålan</message>
+  <message id="STRING249">Skjut ned gula mål
+Kvar: %d</message>
+  <message id="STRING250">Träffa fasta mål
+Kvar: %d</message>
+  <message id="STRING251">Passera banor
+Kvar: %d</message>
+  <message id="STRING252">Nå bränslesensor 6</message>
+  <message id="STRING253">Ta den lila rampen</message>
+  <message id="STRING254">Snurra på en flagga</message>
+  <message id="STRING255">Träffa ett maskhål</message>
+  <message id="STRING256">Avsluta i Hyperspace</message>
   <message id="TextBoxUseBitmapFont">0 UseBitmapFont</message>
   <message id="STRING270">Fel:</message>
   <message id="STRING271">Det går inte att hitta fler spelplaner.</message>
