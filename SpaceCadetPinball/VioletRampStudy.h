@@ -159,9 +159,10 @@ struct Turn {
 
 // Paint each plate from the same surface coordinates. Only the fine wear,
 // lighting variation and dye come from the undistorted unprinted stock.
+inline const Turn& geometry() { static const Turn turn; return turn; }
 void form(SDL_Surface* plate) {
     if(!plate || S!=4 || plate->w!=365*S || plate->h!=470*S)return;
-    static const Turn turn;
+    const auto& turn=geometry();
     const bool bare=SDL_getenv("SPACECADET_VIOLET_STUDY") && SDL_getenv("SPACECADET_BARE_RAMP");
     std::vector<Rgb> stock(nx*ny);
     for(int j=0;j<ny;j++) for(int i=0;i<nx;i++) stock[j*nx+i]=rgb(row(plate,y0+j)[x0+i]);

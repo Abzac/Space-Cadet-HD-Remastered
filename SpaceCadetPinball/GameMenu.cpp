@@ -499,7 +499,7 @@ namespace
 		if (music && midi::HasInstrumentChoice())
 		{
 			const char* names[midi::BankCount] = {cabinetLocale::label(Ui::OriginalMIDI), "GeneralUser GS",
-				"Arachno", "FluidR3 GM", "TimGM6mb"};
+				"Arachno", "FluidR3 GM", "TimGM6mb", "Galaxy Edition"};
 			const char* labels[midi::BankCount];
 			int ids[midi::BankCount], count = 0, selected = 0;
 			for (int id = 0; id < midi::BankCount; ++id)

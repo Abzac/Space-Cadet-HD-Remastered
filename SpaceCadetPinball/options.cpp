@@ -131,7 +131,7 @@ optionsStruct options::Options
 			{InputTypes::Keyboard, SDLK_F7}, {}, {}},
 	},
 	{"Sounds", true},
-	{"Music", false},
+	{"Music", true},
 	{"FullScreen", false},
 	{"Players", 1},
 	{"Screen Resolution", -1},
@@ -184,7 +184,7 @@ optionsStruct options::Options
 	{"Analog plunger", true},
 	{"Stick nudge", true},
 	{"Resume countdown", true},
-	{"GeneralUser music bank", 1}, // Preserve 7.0.x profile IDs: MIDI (0) and GeneralUser GS (1).
+	{"GeneralUser music bank", midi::GalaxyBank}, // Preserve 7.0.x profile IDs: MIDI (0) and GeneralUser GS (1).
 };
 
 void options::InitPrimary()

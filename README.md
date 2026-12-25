@@ -4,7 +4,7 @@
 
 ![The Space Cadet table during play, with the original backglass layout and live mission display](docs/screenshots/table.webp)
 
-[What’s new in 7.6 — Christmas Update](docs/releases/7.6.md)
+[7.6.1 — Christmas Update Hotfix](docs/releases/7.6.1.md) · [Christmas Update features](docs/releases/7.6.md)
 
 ## At a glance
 
@@ -76,7 +76,7 @@ https://github.com/user-attachments/assets/46925937-05e4-4691-8196-5baffc88ad2f
 
 **Original MIDI** uses your system’s MIDI synthesizer, so it may sound different from the Windows example in the video. **GeneralUser GS**, **Arachno**, **FluidR3 GM** and **TimGM6mb** are stereo recordings of the same 28-bar loop, matched at about −18.8 LUFS. Switching between these four recordings keeps your place in the music.
 
-New profiles start with **GeneralUser GS** selected and music off. Music and table sounds have separate volume controls, set to **50/128** and **128/128** respectively. Table sounds are on by default.
+New profiles start with music on. The Windows package uses **GeneralUser GS** by default. Existing profiles keep their saved settings. Music and table sounds have separate volume controls, set to **50/128** and **128/128** respectively. Table sounds are on by default.
 
 When music is enabled, the opening light show plays to the sounds of the table. The theme starts after the first ball reaches the plunger and its feed sound finishes. Starting another game keeps the music in the same phrase.
 
@@ -125,7 +125,7 @@ Each language has a UTF-8 XML catalog in `SpaceCadetPinball/Locales` (the `Local
 
 ## Run or build on Windows x64
 
-Windows x64 is the verified platform for 7.6. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
+Windows x64 is the verified platform for 7.6.1. Linux and macOS builds are experimental and untested. You may encounter build errors or differences in fullscreen behaviour, input and audio. The HDR output currently requires Windows.
 
 The repository contains the engine, remastered artwork masters and build recipes. Supply the original Windows game data from your own installation. The original executable, WAV effects, MIDI score and game DAT are distributed separately from this source tree.
 

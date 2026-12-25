@@ -102,7 +102,8 @@ public:
 	static void music_stop();
 	static void SetVolume(int volume);
 	static bool HasInstrumentChoice();
-	static constexpr int BankCount = 5;
+	static constexpr int GalaxyBank = 5;
+	static constexpr int BankCount = GalaxyBank + 1;
 	static bool BankAvailable(int bank);
 	static int SelectedBank();
 	static void SelectBank(int bank);

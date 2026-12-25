@@ -106,13 +106,23 @@ namespace study38
             // intersect. Its lower edge joins the inner red guide.
             if(x<943 && y>=106 && y<183){
                 const float strap=p.x+.695f*p.y;
-                const float beforeStrap=977.f-.61f*p.y-p.x;
                 const float pastStrap=strap-1018.6f;
-                const float low=142.f+.181f*(p.x-828.f)+.00105f*(p.x-840.f)*(p.x-840.f);
-                if(pastStrap<9.f || x<915){
-                    if(p.y<low+18.f || (x>=870 && x<=919 && p.y<176.f))
-                        d=std::max(std::min(beforeStrap,low-p.y),std::min(pastStrap,insideRail(p,throat)-3.5f));
-                }
+                if(pastStrap<9.f && p.y<176.f && x>=877)
+                    d=std::min(pastStrap,insideRail(p,throat)-3.5f);
+            }
+            // The brown finish ends before the strap. The dark blue
+            // paint immediately below it is on the SAME playing surface.
+            // Its only raised boundary is the diagonal red return rail.
+            if(x<921 && y>=106 && y<184 && p.x+.61f*p.y<982.f &&
+               p.y<186.f-.56f*(p.x-827.f)+7.f){
+                const float corner=std::max(0.f,835.f-p.x);
+                const float rail=(184.3f-.56f*(p.x-827.f)+.093f*corner*corner-p.y)*.87f;
+                const float metal=(977.f-.61f*p.y-p.x)*.854f;
+                const float f=p.x-840.f;
+                const float clear=std::min({rail,metal,p.y-(105.7f+.17f*f+.0009f*f*f)});
+                // Skip the wood pigment test even on the black outline.
+                aperture[(y-y0)*w+x-x0]=uint8_t(1+254.f*ease((clear+.82f)/1.64f)+.5f);
+                continue;
             }
             // Between lamps 4 and 5 the ball runs behind the galaxy print.
             // Close the tunnel here instead of depending on unregistered DAT
@@ -155,7 +165,10 @@ namespace study38
                 const float f=ease((p.x-916.f)/5.f)*ease((954.f-p.x)/12.f);
                 d+=f*2.35f*ease((c.g-.48f*c.r)/12.f);
             }
-            if(d>=-.9f && d<8.f && (c.r>2.65f*c.g || c.r<31.f)) d=-1.f;
+            // Inside the two straight runs the dark grain is at floor level.
+            const bool straight=(y>=810 && y<=924 && x>1175) ||
+                                (y>=1020 && y<=1522 && x>1202);
+            if(!straight && d>=-.9f && d<8.f && (c.r>2.65f*c.g || c.r<31.f)) d=-1.f;
             const auto idx=(y-y0)*w+x-x0;
             aperture[idx]=uint8_t(1+254.f*ease((d+.82f)/1.64f)+.5f);
             const float shine=coat(p,c,d);

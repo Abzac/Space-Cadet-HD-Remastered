@@ -97,17 +97,32 @@ struct Material {
         float dx{},dy{};       // remaining displacement inside the frame
     };
     Fit fitGlass(const Seat& s,SpriteArt& art) {
-        if(s.id!=149 && s.id!=230 && s.id!=231)return {};
+        int ix=0,iy=0;
+        // The cleaned #138 seat aligns with the unshifted glass.
+        switch(s.id){
+        case 134: ix=1;iy=-1;break;
+        case 149: ix=1;iy=-2;break;
+        case 165: case 172: case 176: case 182: case 183: case 184: ix=1;break;
+        case 230: case 231: break;
+        default: return {};
+        }
         auto& layer=art.frames[0];
         if(layer.depth.size()!=layer.coverage.size())return {};
         const auto mask=layer.coverage;
         const auto depth=layer.depth;
-        const bool blue=s.id==149;
-        // A: (+1,-2) at 4x. Move the native box too, as the original mask
-        // touches its top and right edges. B: half a texel towards the drain.
-        const float dx=blue?1.f:(s.id==230?.5f:-.5f);
-        const float dy=blue?-2.f:0.f;
-        if(blue){art.mountX=1;art.mountY=-1;}
+        const bool half=s.id==230 || s.id==231;
+#ifdef SPACECADET_CLIP_AUDIT
+        if(s.id==182 && SDL_getenv("SEAM_TRY3"))ix=3;
+#endif
+        // A native slot is four texels wide. Move it only if the substantial
+        // part of the mask would otherwise cross the edge of its own sprite.
+        const float dx=half?(s.id==230?.5f:-.5f):float(ix);
+        const float dy=float(iy);
+        for(int y=0;y<s.h;++y)for(int x=0;x<s.w;++x){
+            if(mask[y*s.w+x]<=fringeAlpha)continue;
+            if(x+ix>=s.w || x+ix<0)art.mountX=ix>0?1:-1;
+            if(y+iy>=s.h || y+iy<0)art.mountY=iy>0?1:-1;
+        }
         Fit fit{art.mountX*S,art.mountY*S,dx-art.mountX*S,dy-art.mountY*S};
         auto at=[&](const std::vector<uint8_t>& m,int x,int y)->int {
             return x>=0 && x<s.w && y>=0 && y<s.h ? m[y*s.w+x] : 0;
@@ -115,7 +130,7 @@ struct Material {
         for(int y=0;y<s.h;++y)for(int x=0;x<s.w;++x){
             const int i=y*s.w+x;
             const int u=x-int(fit.dx),v=y-int(fit.dy);
-            const int next=blue?u:u+(dx>0?-1:1);
+            const int next=half?u+(dx>0?-1:1):u;
             const int a=at(mask,u,v),b=at(mask,next,v);
             layer.coverage[i]=uint8_t((a+b+1)/2);
             if(a||b)layer.depth[i]=depth[v*s.w+(a>=b?u:next)];
@@ -180,6 +195,45 @@ struct Material {
     }
     void installGlass(SDL_Surface* board)const {
         if(!board || board->w!=365*S || board->h!=470*S)return;
+        // Remove the old printed fringe before laying down the fitted glass.
+        // Apply identical weights to all lighting variants. Never move a socket
+        // or sample across the adjacent red rail or cyan line.
+        struct Touch { uint16_t x,y; uint8_t weight,tint; };
+        static constexpr Touch ink[]={
+#include "SocketInk76.inc"
+#include "SocketInk761.inc"
+        };
+        static constexpr int color[][3]={{14,17,26},{18,35,59},{18,29,53}};
+        for(const auto& p:ink){
+            auto& dst=decals35::row(board,p.y)[p.x];
+            const auto old=rgb(dst);
+            const auto& to=color[p.tint];
+            auto mix=[&](float v,int channel){return float((int(v)*(16-p.weight)+to[channel]*p.weight+8)>>4);};
+            dst=pixel(mix(old.r,0),mix(old.g,1),mix(old.b,2),dst>>24);
+        }
+        // A few of the original sockets retain fragments of yellow glass
+        // beyond the replacement gasket. Rejoin only the dark backing in
+        // that sector. Keep the cyan lines and the neighbouring metal intact.
+        auto seatEdge=[&](float x,float y,float a,float b,float nx,float ny,Rgb backing){
+            for(int j=int(y)-16;j<=int(y)+16;++j){
+                auto line=decals35::row(board,j);
+                for(int i=int(x)-19;i<=int(x)+19;++i){
+                    const float u=(i+.5f-x)/a,v=(j+.5f-y)/b;
+                    const float d=(hypotf(u,v)-1.f)*b;
+                    if(d<-.6f || d>4.5f)continue;
+                    const auto prev=rgb(line[i]);
+                    const float fade=ease((38.f-prev.b)/16.f)*ease((55.f-prev.g)/23.f)*
+                        ease((nx*u+ny*v-.14f)*2.1f)*ease((4.5f-d)/1.8f)*ease((d+.6f)/.8f);
+                    if(!fade)continue;
+                    const auto edge=blend({10,13,22},backing,ease((d-.05f)/1.8f));
+                    const auto c=blend(prev,edge,fade);
+                    line[i]=pixel(c.r,c.g,c.b,line[i]>>24);
+                }
+            }
+        };
+        seatEdge(522.5f,349.5f,14.2f,11.f,1,0,{24,31,53});
+        seatEdge(350.8f,189.f,13.8f,11.f,.75f,-.72f,{18,28,53});
+        seatEdge(302.8f,487.f,11.4f,9.7f,-.96f,.55f,{23,32,55});
         // The large white annulus above the right ejector is printed on
         // the backing, outside lite7's own mask. Darken only the mounting.
         // Leave the glass and actual spill light to their existing layers.

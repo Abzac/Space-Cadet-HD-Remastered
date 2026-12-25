@@ -18,7 +18,8 @@ namespace
 	double resumePosition = -1;
 	double recordedPosition()
 	{
-		return Mix_GetMusicType(nullptr) == MUS_OGG ? Mix_GetMusicPosition(nullptr) : -1;
+		const auto type = Mix_GetMusicType(nullptr);
+		return type == MUS_OGG || type == MUS_MP3 ? Mix_GetMusicPosition(nullptr) : -1;
 	}
 }
 MidiTracks midi::active_track, midi::NextTrack;
@@ -64,7 +65,7 @@ void midi::music_play()
 	if (!IsPlaying)
 	{
 		IsPlaying = true;
-		if (play_track(NextTrack, true) && resumePosition >= 0 && Mix_GetMusicType(nullptr) == MUS_OGG)
+		if (play_track(NextTrack, true) && resumePosition >= 0 && Mix_GetMusicType(nullptr) != MUS_MID)
 			Mix_SetMusicPosition(resumePosition);
 		resumePosition = -1;
 		NextTrack = MidiTracks::None;
@@ -123,7 +124,8 @@ int midi::music_init(bool mixOpen, int volume)
 				const auto dir = std::string(base) + "Music/";
 				SDL_free(base);
 				constexpr const char* files[] = {"SpaceCadet-GS.ogg", "SpaceCadet-Arachno.ogg",
-					"SpaceCadet-FluidR3-GM.ogg", "SpaceCadet-TimGM6mb.ogg"};
+					"SpaceCadet-FluidR3-GM.ogg", "SpaceCadet-TimGM6mb.ogg",
+					"mu_GE_Main.mp3"};
 				static_assert(sizeof(files) / sizeof(files[0]) == BankCount - 1, "Bank file count");
 				for (int bank = 1; bank < BankCount; ++bank)
 				{
@@ -180,9 +182,11 @@ void midi::SelectBank(int bank)
 {
 	if (!BankAvailable(bank)) return;
 	const bool switchLive = IsPlaying && active_track == MidiTracks::Track1;
-	const double position = switchLive ? recordedPosition() : -1;
+	// Only the four recordings of the same original MIDI share a timeline.
+	const bool sameArrangement = SelectedBank() != GalaxyBank && bank != GalaxyBank && bank != 0;
+	const double position = switchLive && sameArrangement ? recordedPosition() : -1;
 	options::Options.MusicBank = bank;
-	if (bank == 0) resumePosition = -1;
+	if (!sameArrangement) resumePosition = -1;
 	if (switchLive && play_track(active_track, true) && bank != 0 && position >= 0)
 		Mix_SetMusicPosition(position);
 }

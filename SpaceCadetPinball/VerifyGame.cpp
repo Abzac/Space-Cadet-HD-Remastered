@@ -47,6 +47,14 @@
 #include "TLightRollover.h"
 #include "HdRenderer.h"
 extern int laneProbe38;
+#ifdef SPACECADET_CLIP_AUDIT
+#include "TRamp.h"
+#include "TTableLayer.h"
+#include "TLine.h"
+extern void auditDepth76(FILE* report, const std::string& path, float radius);
+extern bool useOldRamp76;
+extern bool auditBall76(TBall*, FILE*, float x, float y, float z, bool);
+#endif
 #include "score.h"
 #include "MaximizeChecks631.h"
 #include "CabinetScreenshots.h"
@@ -218,6 +226,11 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     fprintf(report,"SDL audio driver: %s\n",audioDriver ? audioDriver : "none");
     inputChecks::windowEvent(SDL_WINDOWEVENT_FOCUS_GAINED);
     inputChecks::finishResumeCountdown();
+#ifdef SPACECADET_CLIP_AUDIT
+    if(const char* mode=SDL_getenv("SPACECADET_RAMP_AUDIT")){
+#include "RampAudit76.inl"
+    }
+#endif
     if (const char* mode=SDL_getenv("SPACECADET_MECH_STUDY"))
     {
         const bool tipCheck=mode[0]=='p';
@@ -1999,13 +2012,11 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
     if (SDL_GetHintBoolean("SPACECADET_VERIFY_MUSIC",SDL_FALSE))
     {
         check("packaged instrument banks are available", mixOpened && midi::HasInstrumentChoice());
-        check("fresh profile uses GeneralUser GS at 50 and table sounds at 128, music initially off",
-              options::Options.MusicBank.V == 1 && !options::Options.Music && options::Options.Sounds &&
+        const bool galaxy = midi::BankAvailable(midi::GalaxyBank);
+        check("fresh profile enables music at 50 and table sounds at 128",
+              midi::SelectedBank() == (galaxy ? midi::GalaxyBank : 1) && options::Options.Music && options::Options.Sounds &&
               options::Options.MusicVolume.V == 50 && options::Options.SoundVolume.V == 128 && Mix_VolumeMusic(-1) == 50);
-        check("bank is silent until enabled", !Mix_PlayingMusic());
-        options::toggle(Menu1::Music);
-        midi::play_track(MidiTracks::Track1, true);
-        check("enabling music during the opening show waits for the first feed", !Mix_PlayingMusic());
+        check("opening waits for the first ball", !Mix_PlayingMusic());
         if (SDL_GetHintBoolean("SPACECADET_VERIFY_SKIP_OPENING",SDL_FALSE))
         {
             Sound::Enable(false);
@@ -2033,14 +2044,33 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         pb::replay_level(false);
         const auto restartPosition = Mix_GetMusicPosition(nullptr);
         check("new game and intro skip keep the current phrase", restartPosition >= 11.9 && restartPosition < 13.);
-        const auto duration = Mix_MusicDuration(nullptr);
+        if (galaxy)
+        {
+            const auto duration = Mix_MusicDuration(nullptr);
+            check("Galaxy Main MP3 is the selected loop", midi::SelectedBank() == midi::GalaxyBank &&
+                  Mix_PlayingMusic() && Mix_GetMusicType(nullptr) == MUS_MP3 && duration > 58.4 && duration < 58.6);
+            const bool sought = Mix_SetMusicPosition(duration - .25) == 0;
+            SDL_Delay(700);
+            const double after = Mix_GetMusicPosition(nullptr);
+            fprintf(report, "Galaxy MP3 duration %.4f, position after loop %.4f.\n", duration, after);
+            check("Galaxy MP3 loops through the end", sought && Mix_PlayingMusic() && after >= 0 && after < 2);
+            Mix_SetMusicPosition(23.);
+            midi::music_stop();
+            check("Galaxy music pauses", !Mix_PlayingMusic());
+            midi::music_play();
+            check("Galaxy music resumes at its own position", Mix_PlayingMusic() &&
+                  Mix_GetMusicPosition(nullptr) >= 22.8 && Mix_GetMusicPosition(nullptr) < 24.);
+            midi::SelectBank(1);
+            check("switch from Galaxy starts the original arrangement at zero", Mix_GetMusicPosition(nullptr) >= 0 && Mix_GetMusicPosition(nullptr) < 1.);
+        }
+        const auto oggDuration = Mix_MusicDuration(nullptr);
         const bool ogg = Mix_PlayingMusic() && Mix_GetMusicType(nullptr) == MUS_OGG;
-        const bool nearEnd = ogg && duration > 58.0 && duration < 59.0 && Mix_SetMusicPosition(duration - .2) == 0;
+        const bool nearEnd = ogg && oggDuration > 58.0 && oggDuration < 59.0 && Mix_SetMusicPosition(oggDuration - .2) == 0;
         SDL_Delay(650);
         const auto loopPosition = Mix_GetMusicPosition(nullptr);
-        fprintf(report, "GeneralUser loop duration %.4f s, playback position after crossing loop %.4f s.\n", duration, loopPosition);
+        fprintf(report, "GeneralUser loop duration %.4f s, playback position after crossing loop %.4f s.\n", oggDuration, loopPosition);
         check("Vorbis theme plays and loops at its musical boundary", nearEnd && Mix_PlayingMusic() && loopPosition >= 0 && loopPosition < 2.);
-        for (int bank = 2; bank < midi::BankCount; ++bank)
+        for (int bank = 2; bank < midi::GalaxyBank; ++bank)
         {
             check("packaged sound bank is selectable", midi::BankAvailable(bank));
             Mix_SetMusicPosition(12.0);
@@ -2064,6 +2094,20 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         midi::SelectBank(1);
         midi::music_play();
         check("pause and resume retain selected bank", Mix_PlayingMusic() && Mix_GetMusicType(nullptr) == MUS_OGG);
+        if (galaxy)
+        {
+            Mix_SetMusicPosition(16.);
+            midi::SelectBank(midi::GalaxyBank);
+            check("Galaxy starts at zero on live switch", Mix_GetMusicType(nullptr) == MUS_MP3 && Mix_PlayingMusic() &&
+                  Mix_GetMusicPosition(nullptr) >= 0 && Mix_GetMusicPosition(nullptr) < 1.);
+            Mix_SetMusicPosition(15.);
+            midi::music_stop();
+            midi::SelectBank(1);
+            midi::music_play();
+            check("paused change to another arrangement resets position", Mix_GetMusicType(nullptr) == MUS_OGG &&
+                  Mix_PlayingMusic() && Mix_GetMusicPosition(nullptr) >= 0 && Mix_GetMusicPosition(nullptr) < 1.);
+            midi::SelectBank(midi::GalaxyBank);
+        }
         midi::music_stop();
         return fclose(report)==0 && passed;
     }
@@ -2124,7 +2168,9 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
             }
             winmain::UpdateFrameRate();
             check("a new profile enables the resume countdown by default", options::Options.ResumeCountdown.V);
-            check("new profiles select GeneralUser GS at volume 50", options::Options.MusicBank.V == 1 && options::Options.MusicVolume.V == 50);
+            check("new profiles use the available default at volume 50",
+                  midi::SelectedBank() == (midi::BankAvailable(midi::GalaxyBank) ? midi::GalaxyBank : 1) &&
+                  options::Options.Music && options::Options.MusicVolume.V == 50);
             inputChecks::tap(SDLK_F3);
             inputChecks::tap(SDLK_ESCAPE);
             auto menuFrame = [&]() { capture("",drawUi,false); };
@@ -2181,11 +2227,14 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
                     menuKey(SDLK_DOWN); menuKey(SDLK_SPACE);
                 }
                 check("keyboard selects a 110% ball in settings",options::Options.BallSize.V==110);
-                if (focusDown("Музыка")) menuKey(SDLK_SPACE);
+                if (focusDown("Музыка") && !options::Options.Music) menuKey(SDLK_SPACE);
                 if (focusDown("##musicBank"))
                 {
+                    capture(prefix+"galaxy-settings.bmp",drawUi,false);
                     menuKey(SDLK_SPACE); menuFrame();
-                    menuKey(SDLK_UP); menuKey(SDLK_SPACE);
+                    capture(prefix+"galaxy-choices.bmp",drawUi,false);
+                    for (int i = midi::SelectedBank(); i > 0; --i) menuKey(SDLK_UP);
+                    menuKey(SDLK_SPACE);
                 }
                 check("instrument bank can be changed in the Russian settings with the keyboard",
                       options::Options.Music && options::Options.MusicBank.V == 0);
@@ -2285,8 +2334,8 @@ bool VerifyGame(const std::string& directory, bool mixOpened, void (*drawUi)())
         }
         return fclose(report)==0 && passed;
     }
-    check("new-profile defaults enable table sounds and mute music",
-          options::Options.Sounds.DefaultValue && !options::Options.Music.DefaultValue);
+    check("new profiles enable table sounds and music, preferring Galaxy when available",
+          options::Options.Sounds.DefaultValue && options::Options.Music.DefaultValue && options::Options.MusicBank.DefaultValue == midi::GalaxyBank);
     auto trace = fopenu((prefix + "trace.csv").c_str(), "wb");
     if (trace)
     {
