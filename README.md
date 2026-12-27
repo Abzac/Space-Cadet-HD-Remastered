@@ -26,7 +26,7 @@ The screenshots on this page were captured in SDR from version **7.6.2** using t
 
 ## The table
 
-https://github.com/user-attachments/assets/eb8e63a9-61d9-4f9d-af39-a0f3922615e8
+https://github.com/user-attachments/assets/1786cb6e-319d-4695-9d2f-1a979f5c0d94
 
 - **Rules and scoring.** Press **Esc** and choose **Table rules** to set the rules for the next game. Each rule set has separate Classic and Meditative high scores. Your previous scores stay with Windows XP.
 - **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork, including all seven pop bumpers, 13 red targets and 97 round and triangular lamp lenses.
@@ -64,7 +64,7 @@ Ball impact sounds are on by default and add speed-sensitive clicks at the rails
 
 Each version plays the same four bars of the Space Cadet theme at matched loudness. With the table sounds muted, it’s easy to hear how the vibraphone and muted guitar change from one version to the next.
 
-https://github.com/user-attachments/assets/46925937-05e4-4691-8196-5baffc88ad2f
+https://github.com/user-attachments/assets/6d4dc6c1-fba1-4cc4-9c03-e47dbaaaf419
 
 **You can choose any of the five versions in the game.** Press **Esc**, open **Settings**, turn on **Music** and pick your favourite under **Instrument bank**.
 
