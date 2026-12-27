@@ -11,29 +11,27 @@
 - **4× upscaled artwork** with HDR and SDR support and three playfield saturation settings.
 - **Dynamic lighting** with soft shadows, warm light in the launch lane and lamp reflections on the steel ball.
 - **Three rule sets** on the familiar table. Windows XP is the default. Choose Maxis Full Tilt! or Maxis (manual) for multiball.
+- **Interactive in-game guides** covering 31 topics and all 17 missions, with highlighted targets on the playfield.
 - **120 Hz physics** with interpolated ball and flipper motion. Auto follows your display up to 240 FPS.
 - **Smoother animations** for the plunger spring and both spinners. Fast shots send the white blades spinning more rapidly before they coast to a stop.
 - **4× as many sound-effect channels** (8 → 32), with all 60 original effects.
 - **[Five music options](#one-theme-five-versions)** — Original MIDI and four selectable SoundFont recordings.
 - **22 languages** for menus, controls, help and the dot-matrix displays.
-- **Controller support** for Xbox, DualShock 4, DualSense and Steam Input.
+- **Controller support** for Xbox, DualShock 4, DualSense and Steam Input, including detailed vibration feedback.
 - **Optional Meditative mode** with unlimited fuel and rearming kickbacks.
 
 The artwork may feel unfamiliar on the first launch, especially if you know the Windows table by heart. Give it a ball or two. The old routes, sounds and lamp cues are good landmarks while your eye adjusts to the new materials.
 
-The screenshots on this page were captured in SDR from version **7.3** using the default **Low** playfield saturation. On an HDR display, the lamps and dot-matrix displays have additional brightness headroom.
+The screenshots on this page were captured in SDR from version **7.6.2** using the default **Low** playfield saturation. On an HDR display, the lamps and dot-matrix displays have additional brightness headroom.
 
 ## The table
 
 https://github.com/user-attachments/assets/eb8e63a9-61d9-4f9d-af39-a0f3922615e8
 
-[Download the gameplay clip (0:27, MP4, 10 MB)][gameplay] · Look for the lightning at the slingshots and the reflections moving across the ball.
-
-[gameplay]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Gameplay.mp4
-
 - **Rules and scoring.** Press **Esc** and choose **Table rules** to set the rules for the next game. Each rule set has separate Classic and Meditative high scores. Your previous scores stay with Windows XP.
-- **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork. The artwork and its masks follow the original mechanisms as they move. Spinner blades rotate about their axles, the plunger spring compresses between its original poses, and raised rails pass in front of the lamps below. HD graphics and lighting stay on. You can toggle edge smoothing in Settings.
-- **Light with a source.** On compatible Windows displays, Direct3D 11 outputs linear scRGB HDR. Lit inserts, the dot-matrix displays and electrical flashes can rise above the brightness of the printed playfield. The steel ball traces reflection rays against relief reconstructed from the original depth data. Nearby lights and metal guides contribute to what you see as it rolls. The game also runs in SDR.
+- **Four-times-resolution artwork.** The HD set combines AI-assisted enlargement with redrawn and aligned artwork, including all seven pop bumpers, 13 red targets and 97 round and triangular lamp lenses.
+- **Depth and occlusion.** Refined depth maps provide smoother contours around ramps, rails, bumpers, flippers and other raised components.
+- **HDR and reflections.** Direct3D 11 supports linear scRGB HDR on compatible Windows displays. The steel ball reflects nearby lights and metal surfaces, with soft shadows based on the playfield lighting map. SDR is also supported.
 - **More precise rebounds.** The solver locates the first contact in each step and uses the outgoing speed for the remaining time. A second contact can happen in the same step. Left and right flipper strokes receive the same angular precision. Friction at the table, rails and flippers gives the ball its own angular velocity. Side spin can change the direction of a glancing rebound, and the polish turns with the ball.
 
 ![An electrical discharge at a slingshot during play](docs/screenshots/electric-rebound.webp)
@@ -67,10 +65,6 @@ Ball impact sounds are on by default and add speed-sensitive clicks at the rails
 Each version plays the same four bars of the Space Cadet theme at matched loudness. With the table sounds muted, it’s easy to hear how the vibraphone and muted guitar change from one version to the next.
 
 https://github.com/user-attachments/assets/46925937-05e4-4691-8196-5baffc88ad2f
-
-[Download the full-quality music comparison (0:42, MP4, 15 MB)][music-comparison]
-
-[music-comparison]: https://raw.githubusercontent.com/Abzac/Space-Cadet-HD-Remastered/master/docs/videos/Space-Cadet-HD-7.3-Music-Comparison.mp4
 
 **You can choose any of the five versions in the game.** Press **Esc**, open **Settings**, turn on **Music** and pick your favourite under **Instrument bank**.
 
